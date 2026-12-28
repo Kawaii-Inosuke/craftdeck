@@ -10,7 +10,7 @@ import { Control, ControlError } from "./control.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, "..");
-const STATE_DIR = path.join(os.homedir(), ".design-canvas");
+export const STATE_DIR = path.join(os.homedir(), ".design-canvas");
 const STATE = path.join(STATE_DIR, "control.json");
 
 export function config() {
@@ -24,7 +24,7 @@ export function config() {
   return {
     port: Number(process.env.DESIGN_CANVAS_PORT || s.port),
     token: process.env.DESIGN_CANVAS_TOKEN || s.token,
-    exe: process.env.DESIGN_CANVAS_APP || s.exe || defaultExe(),
+    exe: process.env.DESIGN_CANVAS_APP || installedExe() || s.exe || defaultExe(),
   };
 }
 
@@ -35,6 +35,20 @@ export function findUp(rel, from = ROOT) {
     if (fs.existsSync(p)) return p;
     if (path.dirname(dir) === dir) return null;
   }
+}
+
+/** In an installed copy (SketchDeck/ai/canvas-mcp, or SketchDeck.app/Contents/Resources/ai/canvas-mcp): the app it came with. */
+function installedExe() {
+  const ai = path.resolve(ROOT, "..");
+  if (path.basename(ai) !== "ai") return null;
+  const exes = [path.join(ai, "..", "lumen.exe"), path.join(ai, "..", "..", "MacOS", "Lumen"), path.join(ai, "..", "lumen")];
+  return exes.map((p) => path.resolve(p)).find((p) => fs.existsSync(p)) || null;
+}
+
+/** The runtime (Node, Python and its packages) an installed copy comes with: the folder this Node is in; null in a build from source. */
+export function runtimeDir() {
+  const dir = path.dirname(process.execPath);
+  return path.basename(dir).startsWith("runtime-") && fs.existsSync(path.join(dir, "python")) ? dir : null;
 }
 
 function defaultExe() {

@@ -154,9 +154,6 @@ pub fn rail(app: &mut FigApp, ui: &mut Ui) -> bool {
                         app.ui.open_left_panel();
                     }
                     app.ui.versions = Default::default();
-                    // Remember whether the window should open on the Agent tab next time.
-                    #[cfg(not(target_arch = "wasm32"))]
-                    app.chat.remember_tab(tb == LeftTab::Agent && !app.ui.left_collapsed);
                 }
                 None => {
                     app.ui.variables.get_or_insert_with(Default::default);
@@ -175,10 +172,10 @@ pub fn left_panel(app: &mut FigApp, ui: &mut Ui) {
         crate::versions::panel(app, ui);
         return;
     }
-    // The Agent tab is the conversation alone: no file header, Pages or Layers.
+    // The Agent tab is the AI apps alone: no file header, Pages or Layers.
     #[cfg(not(target_arch = "wasm32"))]
     if app.ui.left_tab == LeftTab::Agent {
-        crate::chat::panel(app, ui);
+        crate::ai_panel::show(ui);
         return;
     }
     let t = Tokens::get(ui.ctx());
@@ -192,7 +189,7 @@ pub fn left_panel(app: &mut FigApp, ui: &mut Ui) {
     if let Some(title) = match app.ui.left_tab {
         LeftTab::Assets => Some(tr("Assets")),
         LeftTab::Plugins => Some(tr("Plugins")),
-        // Reached only in the browser build, where the tab has no conversation.
+        // Reached only in the browser build, which connects no AI apps.
         LeftTab::Agent => Some(tr("Agent")),
         LeftTab::Icons => Some(tr("Icons")),
         LeftTab::File => None,

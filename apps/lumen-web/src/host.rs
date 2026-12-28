@@ -403,7 +403,7 @@ fn queue_open(fig: &mut FigApp, name: String, bytes: Vec<u8>) {
 fn open_bytes(name: &str, data: &FileData) -> Option<FromHost> {
     let name = crate::hostmode::open_name(name);
     let FileData::Bytes(array) = data else {
-        log::warn!("host file {name} came as a File; Lumen reads bytes only; not opened");
+        log::warn!("host file {name} came as a File; SketchDeck reads bytes only; not opened");
         return None;
     };
     if lumen_ui_egui::browser_can_read(&name, data.size()).is_err() {

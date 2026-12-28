@@ -96,7 +96,7 @@ pub(super) fn paste_own_layers(s: &mut Session, p: &Value) -> Result<Value> {
     use base64::Engine as _;
     const CMD: &str = "edit.pasteLumenLayers";
     let html = string(p, "html").ok_or_else(|| bad(CMD, "pass `html`"))?;
-    let (_, ids) = roots_span(&html).ok_or_else(|| bad(CMD, "the HTML holds no layers copied in Lumen"))?;
+    let (_, ids) = roots_span(&html).ok_or_else(|| bad(CMD, "the HTML holds no layers copied in SketchDeck"))?;
     let roots: Vec<NodeId> = ids.split(',').filter_map(|x| x.trim().parse::<u64>().ok()).map(NodeId).collect();
     let start = html.find(OWN_OPEN).map(|i| i + OWN_OPEN.len()).ok_or_else(|| bad(CMD, "no copied file"))?;
     let len = html.get(start..).and_then(|r| r.find(OWN_CLOSE)).ok_or_else(|| bad(CMD, "no copied file"))?;

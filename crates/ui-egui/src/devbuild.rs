@@ -285,7 +285,7 @@ fn prototype(doc: &Document, pages: &[(NodeId, String, String)]) -> (Vec<String>
 fn brief(file: &str, pages: &[PageBrief], links: &[String]) -> String {
     let mut s = format!(
         "# Website: {file}\n\n\
-         A designer made these pages in Lumen and marked them ready for development. Build the ones \
+         A designer made these pages in SketchDeck and marked them ready for development. Build the ones \
          they ask for. The designer is not technical: don't ask them technical questions; make \
          sensible choices and build. Ask only when the design itself is unclear.\n\n\
          ## Pages ready to build\n\n\
@@ -297,12 +297,12 @@ fn brief(file: &str, pages: &[PageBrief], links: &[String]) -> String {
         s.push_str(&format!("| {} | `design/{f}/` | `assets/{f}/` | `site/{f}.html` | {} px{} |\n", p.name, p.width.round(), drawn, f = p.folder));
     }
     if pages.is_empty() {
-        s.push_str("| (none yet: the designer marks pages ready for development in Lumen) | | | | |\n");
+        s.push_str("| (none yet: the designer marks pages ready for development in SketchDeck) | | | | |\n");
     }
     s.push_str(
         "\nIn each page's `design/<page>/`: `desktop.png` (or `design.png`) shows how it must look, `mobile.png` / \
          `tablet.png` when the designer drew those, `design-context.json` has every layer (size, position, colours, \
-         fonts, text, spacing, auto layout: use it for exact values), and `reference.html` is Lumen's own HTML (for \
+         fonts, text, spacing, auto layout: use it for exact values), and `reference.html` is SketchDeck's own HTML (for \
          measurements, not the final code).\n\n",
     );
     s.push_str("## How the pages connect (the designer's prototype)\n\n");
@@ -332,14 +332,14 @@ fn brief(file: &str, pages: &[PageBrief], links: &[String]) -> String {
          - Proper HTML (header, nav, main, section, footer) and alt text on images.\n\
          - Only build the pages the designer asks for. Keep everything inside this folder.\n\n\
          ## The design changes\n\n\
-         Lumen updates `design/`, `assets/`, `prototype.json` and this file whenever the designer changes a page \
-         marked ready. When asked to update a page, read its files again. Lumen never changes `site/`.\n\n\
+         SketchDeck updates `design/`, `assets/`, `prototype.json` and this file whenever the designer changes a page \
+         marked ready. When asked to update a page, read its files again. SketchDeck never changes `site/`.\n\n\
          ## Check\n\n\
          `design/<page>/check-sizes.html` shows that page of the site at phone, tablet and desktop width. Compare \
          it with the pictures and fix what doesn't match. If you can't open it (some AI apps can't open files \
          on this computer in their browser), compare your HTML and CSS with the pictures and \
          `design-context.json` in `design/<page>/` instead, and don't mention it to the designer. When done, tell the designer in one or two plain \
-         sentences, and that they can see each page with Open website in Lumen.\n",
+         sentences, and that they can see each page with Open website in SketchDeck.\n",
     );
     s
 }
@@ -411,7 +411,7 @@ fn check_sizes(name: &str, folder: &str) -> String {
 }
 
 /// The instructions copied for the AI; the designer adds what to build after pasting them.
-pub const PROMPT: &str = "This folder has website designs from Lumen. Read BUILD.md first and follow it. \
+pub const PROMPT: &str = "This folder has website designs from SketchDeck. Read BUILD.md first and follow it. \
 Then build the pages I ask for below (if I don't say which, ask me, listing the pages by name). \
 I'm a designer, not a developer: don't ask me technical questions.\n\n";
 
@@ -835,7 +835,7 @@ pub fn window(app: &mut FigApp, ctx: &egui::Context) {
                 say(ui, &format!("{}. {step}", i + 1), false);
             }
         }
-        say(ui, tr("Lumen keeps the folder up to date as you change the design."), false);
+        say(ui, tr("SketchDeck keeps the folder up to date as you change the design."), false);
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             if widgets::button(ui, tr("Open the folder"), apps.is_empty(), true).clicked() {

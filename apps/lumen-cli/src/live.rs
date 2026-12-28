@@ -185,11 +185,11 @@ impl LiveBackend {
             },
             move |w: &Window| {
                 let mut a =
-                    Attached::signed_in(&w.addr(), w.token.clone()).map_err(|e| format!("can't reach the Lumen window at {}: {e}", w.addr()))?;
+                    Attached::signed_in(&w.addr(), w.token.clone()).map_err(|e| format!("can't reach the SketchDeck window at {}: {e}", w.addr()))?;
                 checks_within(&mut a)?;
                 let a = a.within(&roots);
                 let a = match timeout {
-                    Some(t) => a.with_timeout(t).map_err(|e| format!("can't reach the Lumen window at {}: {e}", w.addr()))?,
+                    Some(t) => a.with_timeout(t).map_err(|e| format!("can't reach the SketchDeck window at {}: {e}", w.addr()))?,
                     None => a,
                 };
                 Ok(Arc::new(Mutex::new(a)))
@@ -228,7 +228,7 @@ impl Backend for LiveBackend {
     }
 
     fn describe(&self) -> String {
-        "the open Lumen window while agents may use it, otherwise headless".into()
+        "the open SketchDeck window while agents may use it, otherwise headless".into()
     }
 
     fn render_png(&mut self, ids: &[u64], scale: f64) -> Result<Vec<u8>, String> {

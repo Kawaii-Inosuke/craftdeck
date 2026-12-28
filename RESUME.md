@@ -30,7 +30,7 @@ Agreed with the user (final, after changes):
 - Window gap FOUND + FIXED (1.5): a window that STARTS maximized drew its picture 8 px right/down with the restored edge line (PrintWindow showed it; window rect itself was right). External SWP_FRAMECHANGED fixed it, so `apps/lumen/src/window_frame.rs` fit_maximized now adds SWP::FRAMECHANGED. Verified: 3 fresh starts, no gap.
 ### NEXT
 1. 1.2 pre-push checks (CLAUDE.md rule 4): read Mac/Linux paths in devbuild.rs and the clipboard HTML path (arboard on mac/linux), re-read build-lumen.yml, secret check, README section for websites, release build with LUMEN_RELEASE=1.2, About shows 1.2. Then give commit commands (user runs them; no Claude co-author).
-2. If Mac runner capacity keeps cancelling: option B (Intel runner cross-compiling arm64) needs user go-ahead.
+2. PLANNED FOR THE NEXT VERSION (user, 2026-12-24: "plan it with next update only"): build the Mac app on GitHub's Intel runner, cross-compiling for Apple Silicon (aarch64-apple-darwin), because macos-latest (arm64) jobs keep getting cancelled for capacity (1.1, 1.5 needed re-runs). Check first that GitHub still offers an Intel macOS runner, and that cloudflared for arm64 and the .app/.dmg packaging still work when cross-compiled. Test with a workflow_dispatch run before any tag. Explain the plan to the user before changing build-lumen.yml.
 3. After every build, delete old build leftovers (memory: delete-old-builds). User to delete `.build-tmp\ci-check` (blocked for me).
 
 ## BUILT 2026-12-22 (not committed): images in Backblaze B2, the rest on GitHub

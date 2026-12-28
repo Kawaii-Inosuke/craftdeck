@@ -541,15 +541,8 @@ fn request_paint(app: &FigApp, ctx: &Context) {
 /// Work a logic-only callback can do safely: expire deadlines, admit or park screenshot requests,
 /// and answer state-only control requests for hidden windows. Input/geometry are never read here.
 pub fn background(app: &mut FigApp, ctx: &Context) {
-    // The in-app agent's tool calls join the control queue, so routing, screenshots and the
-    // automation roots apply exactly as they do for an attached MCP client.
     #[cfg(not(target_arch = "wasm32"))]
-    {
-        crate::control_async::poll(app, ctx);
-        let roots = app.automation_roots.clone();
-        let calls = app.chat.take_bridge_calls(roots);
-        app.control_queue.extend(calls);
-    }
+    crate::control_async::poll(app, ctx);
     let now = app.clock.now();
     expire(app, ctx, now);
     for r in std::mem::take(&mut app.control_queue) {
@@ -627,8 +620,6 @@ pub fn background(app: &mut FigApp, ctx: &Context) {
     if !waiting.is_empty() {
         crate::repaint_in(ctx, NOT_DRAWING_AFTER);
     }
-    #[cfg(not(target_arch = "wasm32"))]
-    app.chat.pump();
     request_paint(app, ctx);
 }
 
@@ -664,9 +655,6 @@ pub fn drain(app: &mut FigApp, ctx: &Context) {
     // not when its discarded sizing pass runs. Passes after the first (`current_pass_index > 0`)
     // belong to such a frame and never add another count.
     settle_and_issue(app, ctx, viewport, now, epoch, spec);
-    // Answers for the agent's tool calls arrived in this pass: hand them to its thread.
-    #[cfg(not(target_arch = "wasm32"))]
-    app.chat.pump();
     request_paint(app, ctx);
 }
 
@@ -1582,19 +1570,6 @@ fn front_only(session: &Session, front: Option<u64>, method: &str, p: &Value) ->
 
 /// Handle one control method (also used by tests and the headless snapshot tool).
 pub fn handle(app: &mut FigApp, ctx: &Context, method: &str, p: &Value) -> Result<Value, String> {
-    // The in-app agent's calls on the file its turn works in count their undo steps, so the
-    // panel can tell its steps from the person's (Undo answer takes back only the agent's).
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let ours = app.chat.running && p.get("agent").and_then(Value::as_str) == Some(lumen_agent::AGENT_NAME);
-        let before = if ours { app.chat.before_agent_call(&app.session) } else { None };
-        let r = handle_method(app, ctx, method, p);
-        if let Some(before) = before {
-            app.chat.after_agent_call(&app.session, before);
-        }
-        r
-    }
-    #[cfg(target_arch = "wasm32")]
     handle_method(app, ctx, method, p)
 }
 

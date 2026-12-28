@@ -170,7 +170,7 @@ fn ask_name(app: &mut FigApp, ctx: &Context) {
     let mut password: String = ctx.data(|d| d.get_temp(pw_id)).unwrap_or_default();
     let mut error: Option<String> = ctx.data(|d| d.get_temp(err_id));
     let mut done = false;
-    let title = if want_name { tr("Welcome to Lumen") } else { tr("Team password") };
+    let title = if want_name { tr("Welcome to SketchDeck") } else { tr("Team password") };
     window(title, ctx).show(ctx, |ui| {
         ui.set_width(340.0);
         if want_name {

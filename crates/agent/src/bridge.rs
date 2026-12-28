@@ -84,11 +84,11 @@ mod tests {
 
     #[test]
     fn a_call_carries_the_agent_name_and_its_reply() {
-        let (bridge, mut remote) = pair("Lumen Agent", Arc::new(|| {}));
+        let (bridge, mut remote) = pair("SketchDeck Agent", Arc::new(|| {}));
         let t = std::thread::spawn(move || lumen_mcp::Backend::call(&mut remote, "engine.execute", json!({"command": "frame.create"})));
         let call = bridge.calls.recv().expect("a call");
         assert_eq!(call.method, "engine.execute");
-        assert_eq!(call.params["agent"], "Lumen Agent");
+        assert_eq!(call.params["agent"], "SketchDeck Agent");
         call.reply.send(Ok(json!({"id": 7}))).expect("reply");
         assert_eq!(t.join().expect("thread"), Ok(json!({"id": 7})));
     }

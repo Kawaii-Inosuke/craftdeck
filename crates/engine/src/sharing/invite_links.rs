@@ -72,7 +72,7 @@ fn register(s: &mut Session, p: &Value) -> Result<Value> {
 pub fn specs() -> Vec<CommandSpec> {
     vec![spec!(
         "collab.registerLinks",
-        "Open invite links in Lumen",
+        "Open invite links in SketchDeck",
         "{on? (default: switch)} → {on, registered}: make this app the opener of lumen:// invite links (or stop); also the Preferences checkbox",
         false,
         register

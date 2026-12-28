@@ -22,7 +22,7 @@ fn a_copy_pastes_in_another_lumen_with_its_text_and_auto_layout() {
     ex(&mut a, "text.create", json!({"text": "Up from 44.7% a year earlier.", "x": 0, "y": 0, "parent": card}));
     ex(&mut a, "edit.copy", json!({"ids": [card]}));
     let tag = super::own_tag(a.clipboard.layers_generation);
-    let html = super::own_clipboard_html(&a, &tag).expect("the copy carries Lumen layers");
+    let html = super::own_clipboard_html(&a, &tag).expect("the copy carries SketchDeck layers");
     assert_eq!(super::own_clipboard_tag(&html), Some(tag.as_str()));
 
     // Another Lumen: nothing in its engine clipboard, only the system clipboard's HTML.

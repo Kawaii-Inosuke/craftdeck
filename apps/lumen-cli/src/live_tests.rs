@@ -175,7 +175,7 @@ fn a_window_that_doesnt_check_the_roots_gets_no_call() {
     publish(&dir, window_of(TOKEN, &dir, Probe::HangsUp, ran.clone()), TOKEN);
     let error = LiveBackend::new(options(&dir, true)).call("document.inspect", json!({})).unwrap_err();
     assert!(!error.contains("older than"), "{error}");
-    assert!(error.contains("can't reach the Lumen window"), "{error}");
+    assert!(error.contains("can't reach the SketchDeck window"), "{error}");
     assert!(ran.lock().unwrap().is_empty(), "the window ran {:?}", ran.lock().unwrap());
     let _ = std::fs::remove_dir_all(&dir);
 }

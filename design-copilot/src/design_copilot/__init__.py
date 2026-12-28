@@ -14,9 +14,11 @@ from pathlib import Path
 
 
 def load_env_file() -> None:
-    """KEY=value lines from design-copilot/.env (optional free image-site keys); real environment wins."""
-    f = Path(__file__).resolve().parents[2] / ".env"
-    if f.exists():
+    """KEY=value lines from design-copilot/.env, then ~/.design-canvas/.env (optional free image-site keys);
+    real environment wins."""
+    for f in (Path(__file__).resolve().parents[2] / ".env", Path.home() / ".design-canvas" / ".env"):
+        if not f.exists():
+            continue
         for line in f.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:

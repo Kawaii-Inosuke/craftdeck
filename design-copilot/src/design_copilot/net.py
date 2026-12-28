@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 UA = "design-copilot/0.1 (local design tool; https://github.com)"
-CACHE = Path(__file__).resolve().parents[2] / "cache"
+CACHE = Path(os.environ.get("DESIGN_COPILOT_CACHE") or Path(__file__).resolve().parents[2] / "cache")
 
 
 def get(url: str, params: dict | None = None, headers: dict | None = None, timeout: int = 25, retries: int = 2) -> bytes:

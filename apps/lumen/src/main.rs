@@ -33,6 +33,7 @@ mod args;
 #[cfg(test)]
 mod build_channel;
 mod build_flavor;
+mod attach;
 mod control_server;
 mod cursor_theme;
 mod file_watch;
@@ -81,6 +82,8 @@ struct App {
     queue: Arc<Mutex<Vec<ControlRequest>>>,
     /// The control server `--control PORT` started, stopped when the app closes.
     control: Option<control_server::Running>,
+    /// Lets connected AI apps into this window (not with `--control`, which already does).
+    attached: Option<attach::Attached>,
     ctx_slot: Arc<Mutex<Option<egui::Context>>>,
     /// The window title last sent: a viewport command asks for another frame, so it's only sent
     /// when the title changes (sending it every frame kept an idle window redrawing).
@@ -224,6 +227,9 @@ impl eframe::App for App {
         if let Some(control) = self.control.take() {
             control.stop();
         }
+        if let Some(attached) = self.attached.take() {
+            attached.stop();
+        }
         // With the app out of reach (busy), its recovery copies stay for the next start.
         let copies = recovery::lock(&self.recovery).take();
         with_app(|fig| {
@@ -274,13 +280,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// X11/Wayland desktop (its release build has no console), and on standard error in every case (macOS
 /// included: a modal there before the event loop never appears). Always exits 2.
 fn report_launch_profile_error(error: &str) -> ! {
-    eprintln!("Lumen launch profile: {error}");
+    eprintln!("SketchDeck launch profile: {error}");
     if refusal_dialog(build_flavor::COMPILED, desktop_session(), cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_identity() {
-            eprintln!("Lumen launch profile: {error}");
+            eprintln!("SketchDeck launch profile: {error}");
         } else {
             let _ = rfd::MessageDialog::new()
-                .set_title("Lumen Nightly")
+                .set_title("SketchDeck Nightly")
                 .set_description(error)
                 .set_level(rfd::MessageLevel::Error)
                 .set_buttons(rfd::MessageButtons::Ok)
@@ -321,7 +327,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     // A bare version query must not resolve HOME or LOCALAPPDATA.
     if nightly_build && matches!(argv.as_slice(), [arg] if arg == "--version" || arg == "-V") {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "Lumen {}", build_flavor::version(build_flavor::COMPILED, env!("LUMEN_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "SketchDeck {}", build_flavor::version(build_flavor::COMPILED, env!("LUMEN_BUILT_VERSION")));
         return None;
     }
     let launcher_delimited = nightly_build && has_launcher_delimiter(&argv);
@@ -330,7 +336,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
         // Before root validation, logging, the update helper, fonts or any window: a runner reads
         // this line and the process ends. Nothing else may be printed here.
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "Lumen {}", build_flavor::version(build_flavor::COMPILED, env!("LUMEN_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "SketchDeck {}", build_flavor::version(build_flavor::COMPILED, env!("LUMEN_BUILT_VERSION")));
         return None;
     }
     if let Err(error) = initialize_nightly_identity() {
@@ -395,7 +401,7 @@ fn main() -> eframe::Result {
     // answered before any startup effect (`prepare_launch`).
     if !nightly && args.iter().any(|a| a == "--version" || a == "-V") {
         println!(
-            "Lumen {}{}",
+            "SketchDeck {}{}",
             env!("CARGO_PKG_VERSION"),
             option_env!("LUMEN_BUILD_SHA").filter(|s| !s.is_empty()).map(|s| format!(" ({s})")).unwrap_or_default()
         );
@@ -404,14 +410,14 @@ fn main() -> eframe::Result {
     let args = args::parse(&args);
     if let Some(flag) = args.unknown.first() {
         eprintln!(
-            "Lumen: unknown option {flag}\nUsage: lumen [--control PORT] [--automation-read-root DIR]... [--automation-write-root DIR]... [--automation-allow-server URL]... [FILE | lumen://join?...]..."
+            "SketchDeck: unknown option {flag}\nUsage: lumen [--control PORT] [--automation-read-root DIR]... [--automation-write-root DIR]... [--automation-allow-server URL]... [FILE | lumen://join?...]..."
         );
         std::process::exit(2);
     }
     let roots = match args.roots() {
         Ok(r) => r.map(Arc::new),
         Err(e) => {
-            eprintln!("Lumen: {e}");
+            eprintln!("SketchDeck: {e}");
             std::process::exit(2);
         }
     };
@@ -541,15 +547,21 @@ fn main() -> eframe::Result {
             control_server::serve_listener(listener, token, roots, q.clone(), slot.clone(), events.clone())
         }) {
             Ok(running) => {
-                eprintln!("Lumen control server listening on 127.0.0.1:{}", running.port());
+                eprintln!("SketchDeck control server listening on 127.0.0.1:{}", running.port());
                 control = Some(running);
             }
             Err(e) => {
                 log::error!("control server: {e}");
-                eprintln!("Lumen control server on port {p}: {e}");
+                eprintln!("SketchDeck control server on port {p}: {e}");
             }
         }
     }
+    let attached = (!nightly && port.is_none()).then(|| {
+        let (q, slot, events) = (queue.clone(), ctx_slot.clone(), fig.session.events.clone());
+        attach::start(lumen_ui_egui::ai_apps::control_settings, move |listener, token| {
+            control_server::serve_listener(listener, token, None, q.clone(), slot.clone(), events.clone())
+        })
+    });
     let (agent_queue, agent_slot) = (queue.clone(), ctx_slot.clone());
     // Only a `--control` server that started manages the channel; one that failed leaves the window
     // to the launcher's switch.
@@ -614,9 +626,9 @@ fn main() -> eframe::Result {
     let nightly_notice = Arc::new(std::sync::atomic::AtomicBool::new(false));
     if previous_unclean || health_warning {
         let message = if previous_unclean {
-            "The previous Lumen Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
+            "The previous SketchDeck Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
         } else {
-            "Lumen Nightly could not record its session health in its private profile. You can still edit, but detecting an abnormal exit is unavailable."
+            "SketchDeck Nightly could not record its session health in its private profile. You can still edit, but detecting an abnormal exit is unavailable."
         };
         with_app(|fig| fig.toast(message));
     }
@@ -665,6 +677,7 @@ fn main() -> eframe::Result {
             Ok(Box::new(App {
                 queue,
                 control,
+                attached,
                 ctx_slot,
                 title: String::new(),
                 files,
@@ -803,7 +816,7 @@ fn window_chrome(viewport: egui::ViewportBuilder, title_bar: lumen_ui_egui::Titl
 #[cfg(target_os = "macos")]
 fn macos_menu_layout() -> craft_menu::Layout {
     // The build channel's name, so the Nightly's menus say "Lumen Nightly".
-    let name = lumen_ui_egui::channel::name();
+    let name = lumen_ui_egui::channel::display_name();
     let mut bar = craft_menu::MenuBar::default();
     bar.menus.push(craft_menu::Menu::new(
         name,
@@ -820,7 +833,7 @@ fn install_macos_menu(ctx: &egui::Context) -> Option<craft_menu::NativeMenu> {
         return Some(menu);
     }
     log::warn!("macOS menu bar: could not install Window menu; falling back to app menu only");
-    if let Err(e) = craft_menu::mac::install_app_menu(ctx, lumen_ui_egui::channel::name()) {
+    if let Err(e) = craft_menu::mac::install_app_menu(ctx, lumen_ui_egui::channel::display_name()) {
         log::warn!("app menu: kept winit's Quit, which ends the app without asking: {e}");
     }
     None
@@ -960,7 +973,7 @@ mod macos_menu_tests {
             app_menu.children.iter().any(|n| matches!(n, Node::Item(it) if Builtin::of(&it.command) == Some(Builtin::Quit))),
             "App menu keeps craft-menu's guarded Quit item"
         );
-        assert!(app_menu.children.iter().any(|n| matches!(n, Node::Item(it) if it.command.id == "help.about")), "App menu keeps About Lumen");
+        assert!(app_menu.children.iter().any(|n| matches!(n, Node::Item(it) if it.command.id == "help.about")), "App menu keeps About SketchDeck");
 
         let window_menu = layout.bar.menu(MenuRole::Window).expect("macOS menu bar registers a Window menu for OS tiling");
         for kind in [Standard::Minimize, Standard::Zoom, Standard::BringAllToFront] {

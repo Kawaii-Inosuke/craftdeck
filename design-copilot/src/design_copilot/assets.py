@@ -81,7 +81,7 @@ def _one_image(brand: Brand, need: dict) -> dict:
         if not cands:
             return {**out, "error": f"no results ({', '.join(f'{k}: {v}' for k, v in res['errors'].items()) or 'try simpler words'})"}
         with ThreadPoolExecutor(6) as ex:
-            fits = list(ex.map(lambda r: _fit(r, brand), cands))
+            fits = [None] * len(cands) if brand.neutral else list(ex.map(lambda r: _fit(r, brand), cands))
         for r, f in zip(cands, fits):
             r["brand_fit"] = f
         cands.sort(key=lambda r: -(r["score"] + (r["brand_fit"] or 0)))
@@ -96,9 +96,12 @@ def _one_image(brand: Brand, need: dict) -> dict:
                 err = str(e)[:150]
         if not chosen:
             return {**out, "error": f"downloads failed: {err}"}
-        g = grade.auto(brand, need.get("background"), need.get("family"))
-        mode = need.get("grade") or g["recommended"]
-        recipe = g["options"].get(mode, g["recipe"]) if mode != "none" else None
+        if brand.neutral:  # no client colours to grade towards: the photo stays as it is
+            g, mode, recipe = None, "none", None
+        else:
+            g = grade.auto(brand, need.get("background"), need.get("family"))
+            mode = need.get("grade") or g["recommended"]
+            recipe = g["options"].get(mode, g["recipe"]) if mode != "none" else None
         preview = grade.bake(chosen["path"], recipe, max_side=900)["path"] if recipe else chosen["path"]
         alts = [r for r in cands if r is not chosen and r.get("url") != chosen.get("url")][:ALTERNATIVES]
         return {**out, "chosen": _slim(chosen), "path": chosen["path"], "preview": preview,
@@ -198,7 +201,7 @@ def _sheet(imgs: list[dict], icos: list[dict], brand: Brand) -> str | None:
         lines = (len(groups) + 1) // 2
         sec = Image.new("RGB", (W, lines * (tile + 30) + 30), "#FFFFFF")
         d = ImageDraw.Draw(sec)
-        d.text((PAD, 6), "Icons (brand colour + stroke). First = chosen; the others are alternatives.", fill="#111", font=f)
+        d.text((PAD, 6), ("Icons. First" if brand.neutral else "Icons (brand colour + stroke). First") + " = chosen; the others are alternatives.", fill="#111", font=f)
         for k, x in enumerate(groups):
             ox, oy = PAD + (k % 2) * (W // 2), 32 + (k // 2) * (tile + 30)
             d.text((ox, oy), f"{x['name']}: {x['query']}", fill="#111", font=fs)

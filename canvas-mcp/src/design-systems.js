@@ -42,6 +42,19 @@ export function load(id) {
   };
 }
 
+/** The client guide's id for what was asked: "Aptiva", "FCC", "Flipkart Commerce Cloud" → aptiva, fcc. No client → null. */
+export function resolve(name) {
+  const want = String(name ?? "").trim();
+  if (!want || /^(none|null|no client|no brand|n\/a)$/i.test(want)) return null;
+  const key = (v) => String(v).toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const systems = listSystems();
+  const hit = systems.find((s) => s.id === want)
+    || systems.find((s) => [s.id, s.name, String(s.name).replace(/\(.*?\)/g, ""), shortName({ id: s.id, meta: { name: s.name } })].some((v) => key(v) && key(v) === key(want)));
+  if (hit) return hit.id;
+  throw new Error(`there is no guide for the client "${want}" (clients with one: ${systems.map((s) => s.id).join(", ") || "none"}). `
+    + `Tell the user so in one line, then design from their own instructions: same call without design_system. Don't use another client's guide.`);
+}
+
 const WEIGHT = { 100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
 const px = (v) => (typeof v === "number" ? v : parseFloat(String(v)));
 

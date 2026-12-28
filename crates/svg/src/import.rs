@@ -799,7 +799,7 @@ fn too_large(file_bytes: usize) -> ImportError {
     let mb = |b: usize| b as f64 / f64::from(1u32 << 20);
     let size = if file_bytes > MAX_SVG_BYTES { format!("this SVG is {:.0} MB", mb(file_bytes)) } else { "this SVG unpacks to too much".to_string() };
     ImportError(format!(
-        "{size}, and Lumen opens SVGs up to {:.0} MB. Export the frames as separate SVGs, or in Figma use File → Save local copy (.fig) and open that instead",
+        "{size}, and SketchDeck opens SVGs up to {:.0} MB. Export the frames as separate SVGs, or in Figma use File → Save local copy (.fig) and open that instead",
         mb(MAX_SVG_BYTES)
     ))
 }

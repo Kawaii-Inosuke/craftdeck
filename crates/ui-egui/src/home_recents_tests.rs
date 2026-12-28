@@ -341,6 +341,8 @@ fn a_click_selects_a_double_click_opens() {
 #[test]
 fn tab_reaches_the_cards_named_for_screen_readers_arrows_move_and_enter_opens() {
     let (mut u, paths, _) = home("keys");
+    // Room for three columns beside the panel that connects AI apps.
+    u.screen.x += crate::ai_panel::WIDTH;
     u.ctx.enable_accesskit();
     u.frame(vec![]);
     let nodes: Vec<_> = u.frame_output(vec![]).platform_output.accesskit_update.unwrap().nodes.into_iter().map(|(_, n)| n).collect();

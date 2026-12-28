@@ -1,4 +1,5 @@
-; Lumen's Windows installer (Inno Setup 6).
+; SketchDeck's Windows installer (Inno Setup 6). SketchDeck was called Lumen up to 1.5: the program file,
+; AppId, output name and settings folder keep the old name, so installed copies update in place.
 ;
 ; Build: ISCC.exe /DAppVersion=1.2 /DSourceDir=<folder with lumen.exe, team.key, tools\> /O<out> lumen.iss
 ;
@@ -15,17 +16,23 @@
 #ifndef SourceDir
   #define SourceDir "..\..\dist\Lumen"
 #endif
+; The runtime folder's name (ai\runtime-<number>), which changes with the versions in it.
+#define RuntimeSearch FindFirst(SourceDir + "\ai\runtime-*", faDirectory)
+#if !RuntimeSearch
+  #error The AI connection is missing: run packaging\ai-bridge.mjs into <SourceDir>\ai first
+#endif
+#define Runtime FindGetFileName(RuntimeSearch)
 
 [Setup]
 ; Never change AppId: it is how an update finds the installed copy.
 AppId={{7C3F2A9E-4B1D-4E8A-9C55-2F6D8B1A0E47}
-AppName=Lumen
+AppName=SketchDeck
 AppVersion={#AppVersion}
-AppVerName=Lumen {#AppVersion}
-AppPublisher=Lumen
+AppVerName=SketchDeck {#AppVersion}
+AppPublisher=SketchDeck
 VersionInfoVersion={#AppVersion}
-DefaultDirName={autopf}\Lumen
-DefaultGroupName=Lumen
+DefaultDirName={autopf}\SketchDeck
+DefaultGroupName=SketchDeck
 DisableProgramGroupPage=yes
 ; Always ask where to install (an update run from Lumen passes /DIR and is silent).
 DisableDirPage=no
@@ -37,13 +44,15 @@ ArchitecturesInstallIn64BitMode=x64compatible
 OutputBaseFilename=Lumen-Setup
 SetupIconFile=..\..\assets\app-icon\lumen.ico
 UninstallDisplayIcon={app}\lumen.exe
-UninstallDisplayName=Lumen
+UninstallDisplayName=SketchDeck
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
 ; Lumen is closed by the updater before this runs; a by-hand install asks to close it. A silent
 ; update closes what still holds Lumen's files (force) instead of giving up.
 CloseApplications=force
+; ...but not the AI apps' connection: its files stay as they are (see [Files]).
+CloseApplicationsFilterExcludes=node.exe,python*.exe,python*.dll,vcruntime*.dll
 RestartApplications=no
 ; Always a log (%TEMP%\Setup Log <date> #nnn.txt), so a failed update can be looked into.
 SetupLogging=yes
@@ -54,18 +63,28 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 [Files]
 Source: "{#SourceDir}\lumen.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\team.key"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+; What connects AI apps (packaging\ai-bridge.mjs). The AI apps keep its runtime (Node, Python) running, so
+; a runtime folder is never replaced: a new version has another name (ai\runtime-<number>).
+Source: "{#SourceDir}\ai\*"; DestDir: "{app}\ai"; Excludes: "\runtime-*"; Flags: ignoreversion recursesubdirs
+Source: "{#SourceDir}\ai\{#Runtime}\*"; DestDir: "{app}\ai\{#Runtime}"; Flags: onlyifdoesntexist recursesubdirs
 Source: "{#SourceDir}\tools\*"; DestDir: "{app}\tools"; Flags: ignoreversion recursesubdirs skipifsourcedoesntexist
 
+[InstallDelete]
+; The shortcuts from when the app was called Lumen; [Icons] makes the new ones.
+Type: files; Name: "{autoprograms}\Lumen.lnk"
+Type: files; Name: "{autodesktop}\Lumen.lnk"
+
 [Icons]
-Name: "{autoprograms}\Lumen"; Filename: "{app}\lumen.exe"
-Name: "{autodesktop}\Lumen"; Filename: "{app}\lumen.exe"; Tasks: desktopicon
+Name: "{autoprograms}\SketchDeck"; Filename: "{app}\lumen.exe"
+Name: "{autodesktop}\SketchDeck"; Filename: "{app}\lumen.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\lumen.exe"; Description: "Open Lumen"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\lumen.exe"; Description: "Open SketchDeck"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 ; What Lumen itself leaves beside the program (update leftovers). Settings in %APPDATA%\Lumen stay.
 Type: filesandordirs; Name: "{app}\.lumen-update"
+Type: filesandordirs; Name: "{app}\ai"
 Type: files; Name: "{app}\.lumen.exe.old"
 Type: files; Name: "{app}\.lumen-update.log"
 Type: files; Name: "{app}\.lumen-update-result.txt"
@@ -109,11 +128,33 @@ begin
   Script := '$d = ''' + AddBackslash(ExpandConstant('{app}')) + '''; ' +
     'for ($i = 0; $i -lt 60; $i++) { ' +
     '$p = @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($d, [StringComparison]::OrdinalIgnoreCase) ' +
-    '-and -not $_.Path.StartsWith($d + ''.lumen-update\'', [StringComparison]::OrdinalIgnoreCase) }); ' +
+    '-and -not $_.Path.StartsWith($d + ''.lumen-update\'', [StringComparison]::OrdinalIgnoreCase) ' +
+    '-and -not $_.Path.StartsWith($d + ''ai\'', [StringComparison]::OrdinalIgnoreCase) }); ' +
     'if ($p.Count -eq 0) { break }; ' +
     '$p | Where-Object { $_.ProcessName -eq ''cloudflared'' } | Stop-Process -Force -ErrorAction SilentlyContinue; ' +
     'Start-Sleep -Seconds 1 }; Start-Sleep -Seconds 1';
   Exec('powershell.exe', '-NoProfile -NonInteractive -WindowStyle Hidden -Command "' + Script + '"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;
+
+// Runtimes of earlier versions go once no AI app runs them (Windows won't delete a running node.exe).
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Found: TFindRec;
+  Ai: String;
+begin
+  if CurStep <> ssPostInstall then
+    Exit;
+  Ai := ExpandConstant('{app}\ai\');
+  if FindFirst(Ai + 'runtime-*', Found) then
+  try
+    repeat
+      if CompareText(Found.Name, '{#Runtime}') <> 0 then
+        if (not FileExists(Ai + Found.Name + '\node.exe')) or DeleteFile(Ai + Found.Name + '\node.exe') then
+          DelTree(Ai + Found.Name, True, True, True);
+    until not FindNext(Found);
+  finally
+    FindClose(Found);
+  end;
 end;
 
 // Lumen must be able to write to its own folder to update itself.
@@ -127,7 +168,7 @@ begin
     if not DirExists(WizardDirValue) then
       if not ForceDirectories(WizardDirValue) then
       begin
-        MsgBox('Lumen can''t be installed in this folder: you don''t have permission to write there.' #13#10 #13#10 'Choose a folder of your own, for example D:\Lumen.', mbError, MB_OK);
+        MsgBox('SketchDeck can''t be installed in this folder: you don''t have permission to write there.' #13#10 #13#10 'Choose a folder of your own, for example D:\SketchDeck.', mbError, MB_OK);
         Result := False;
         Exit;
       end;
@@ -136,7 +177,7 @@ begin
       DeleteFile(Probe)
     else
     begin
-      MsgBox('Lumen can''t be installed in this folder: you don''t have permission to write there, and Lumen needs to update its own files.' #13#10 #13#10 'Choose a folder of your own, for example D:\Lumen.', mbError, MB_OK);
+      MsgBox('SketchDeck can''t be installed in this folder: you don''t have permission to write there, and SketchDeck needs to update its own files.' #13#10 #13#10 'Choose a folder of your own, for example D:\SketchDeck.', mbError, MB_OK);
       Result := False;
     end;
   end;

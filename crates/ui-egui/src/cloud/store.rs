@@ -111,7 +111,7 @@ impl Store {
     /// The `.lumen` for what GitHub holds (`raw`): put together with its images from the bucket
     /// for a split file, else `raw` itself.
     pub fn unpack(&self, raw: Vec<u8>) -> Res<Vec<u8>> {
-        let needs = || "this file keeps its images in the team's file storage, which this copy of Lumen isn't set up for: install the latest Lumen".to_string();
+        let needs = || "this file keeps its images in the team's file storage, which this copy of SketchDeck isn't set up for: install the latest SketchDeck".to_string();
         let light = match pointer(&raw) {
             Some(p) => {
                 let b2 = self.b2.as_ref().ok_or_else(needs)?;
@@ -257,7 +257,7 @@ pub fn pointer(raw: &[u8]) -> Option<Pointer> {
 }
 
 fn zip_err(e: impl std::fmt::Display) -> String {
-    format!("the file couldn't be read as a Lumen file: {e}")
+    format!("the file couldn't be read as a SketchDeck file: {e}")
 }
 
 /// A name an image can have in a file (see `ImageData::is_valid_key`).

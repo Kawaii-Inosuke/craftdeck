@@ -148,7 +148,7 @@ fn read_fig(path: &std::path::Path, result: &Value) -> lumen_doc::Document {
     assert_eq!(result["format"], "fig");
     assert_eq!(result["bytes"], bytes.len());
     assert!(result["warnings"].is_array());
-    assert!(lumen_format::load_bytes(&bytes).is_err(), "a .fig copy must not contain native Lumen data");
+    assert!(lumen_format::load_bytes(&bytes).is_err(), "a .fig copy must not contain native SketchDeck data");
     lumen_format::fig::import(&bytes, "Copy").unwrap().0
 }
 

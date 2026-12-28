@@ -121,7 +121,7 @@ pub fn team_code(c: &Config) -> String {
 /// What a team code holds.
 pub fn read_team_code(code: &str) -> Result<TeamCode, String> {
     let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
-    let body = code.strip_prefix(CODE_PREFIX).ok_or_else(|| tr("That isn't a Lumen team code (it starts with LUMEN1-)").to_string())?;
+    let body = code.strip_prefix(CODE_PREFIX).ok_or_else(|| tr("That isn't a SketchDeck team code (it starts with LUMEN1-)").to_string())?;
     let bad = || tr("The team code is cut short or mistyped: copy it again").to_string();
     let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(body).map_err(|_| bad())?;
     let v: Value = serde_json::from_slice(&bytes).map_err(|_| bad())?;
@@ -377,7 +377,7 @@ pub fn unlock(app: &mut FigApp, password: &str) -> Result<(), String> {
     let Some(text) = locked(app) else { return Ok(()) };
     let code = lock::unlock(&text, password.trim()).map_err(|e| match e {
         lock::Unlock::WrongPassword => tr("That password isn't right").to_string(),
-        lock::Unlock::Damaged => tr("The team code that came with Lumen is damaged. Ask for a fresh download.").to_string(),
+        lock::Unlock::Damaged => tr("The team code that came with SketchDeck is damaged. Ask for a fresh download.").to_string(),
     })?;
     let team = read_team_code(&code)?;
     let mut c = config(app);
@@ -1269,7 +1269,7 @@ pub fn save_banner(app: &mut FigApp, ctx: &egui::Context, canvas: egui::Rect) ->
     let now = app.now_secs();
     let Some(f) = app.ui.cloud.open.iter().find(|f| f.uid == uid && f.role == Role::Host) else { return 0.0 };
     let (text, bad) = match &f.save_error {
-        Some(why) => (trf("Not saved to the cloud: {why}. Your work is safe in this tab; Lumen keeps trying.", &[("why", why)]), true),
+        Some(why) => (trf("Not saved to the cloud: {why}. Your work is safe in this tab; SketchDeck keeps trying.", &[("why", why)]), true),
         None if f.busy && now - f.busy_since > SLOW_SAVE_SECS => (tr("Saving to the cloud… (a big file can take a few minutes; keep working)").to_string(), false),
         None => return 0.0,
     };

@@ -160,6 +160,10 @@ fn listed_response(ui: &mut Ui, t: &Tokens, id: Id, height: f32, row: &FileRow, 
     resp
 }
 
+/// The window width from which Home shows the panel that connects AI apps.
+#[cfg(not(target_arch = "wasm32"))]
+const AI_PANEL_FROM: f32 = 1000.0;
+
 pub fn show(app: &mut FigApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     dropped(app, ui.ctx());
@@ -174,6 +178,19 @@ pub fn show(app: &mut FigApp, ui: &mut Ui) {
         let border_x = if rtl { side.left() } else { side.right() };
         ui.painter().line_segment([pos2(border_x, side.top()), pos2(border_x, side.bottom())], Stroke::new(1.0, t.border));
         sidebar(app, ui, &t, side);
+        // Connecting AI apps, on the other side; a small window keeps the room for the files.
+        #[cfg(not(target_arch = "wasm32"))]
+        let rect = if rect.width() >= AI_PANEL_FROM {
+            let w = crate::ai_panel::WIDTH;
+            let x = if rtl { rect.min.x } else { rect.max.x - w };
+            let panel = Rect::from_min_size(pos2(x, rect.min.y), vec2(w, rect.height()));
+            let edge = if rtl { panel.right() } else { panel.left() };
+            ui.painter().line_segment([pos2(edge, rect.top()), pos2(edge, rect.bottom())], Stroke::new(1.0, t.border));
+            ui.scope_builder(egui::UiBuilder::new().max_rect(panel), crate::ai_panel::show);
+            if rtl { Rect::from_min_max(pos2(edge, rect.min.y), rect.max) } else { Rect::from_min_max(rect.min, pos2(edge, rect.max.y)) }
+        } else {
+            rect
+        };
         let main =
             if rtl { Rect::from_min_max(rect.min, pos2(side.min.x, rect.max.y)) } else { Rect::from_min_max(pos2(side.max.x, rect.min.y), rect.max) };
         if app.ui.home_view.file_query.trim().is_empty() && app.ui.home_view.section == Section::Online {
@@ -216,7 +233,7 @@ fn dropped(app: &mut FigApp, ctx: &egui::Context) {
     let files = ctx.input(|i| i.raw.dropped_files.clone());
     for f in files {
         if !crate::opens(f.path()) {
-            app.toast(tr("Drop a Lumen, .fig, .jam, .sketch, .json, .svg or image file."));
+            app.toast(tr("Drop a SketchDeck, .fig, .jam, .sketch, .json, .svg or image file."));
             continue;
         }
         crate::pending_open::open_dropped(app, &f);
@@ -398,7 +415,7 @@ fn recents(app: &mut FigApp, ui: &mut Ui, t: &Tokens) {
     ui.horizontal_wrapped(|ui| {
         new_file = action_card(ui, t, Icon::PenNib, tr("New design file"), tr("Start from a blank canvas"));
         new_board = action_card(ui, t, Icon::Board, tr("New board"), tr("Sticky notes, shapes and connectors"));
-        open = action_card(ui, t, Icon::Page, tr("Open file"), tr("Open Lumen files, .svg or images"));
+        open = action_card(ui, t, Icon::Page, tr("Open file"), tr("Open SketchDeck files, .svg or images"));
         // This run started without the last one's windows and tabs.
         if app.restore_offered() {
             restore = action_card(ui, t, Icon::WinRestore, tr("Restore last session"), tr("Reopen its windows and tabs"));

@@ -167,8 +167,8 @@ pub fn specs() -> Vec<CommandSpec> {
         ),
         spec!(
             "edit.pasteLumenLayers",
-            "Paste Lumen layers",
-            "{html (the clipboard's HTML, as Copy in another Lumen wrote it), parent?, x?, y?}  layers copied in another Lumen window, or before Lumen restarted, pasted exactly as edit.paste pastes a copy from another file: text stays text; auto layout, components, styles and variables come along",
+            "Paste SketchDeck layers",
+            "{html (the clipboard's HTML, as Copy in another SketchDeck wrote it), parent?, x?, y?}  layers copied in another SketchDeck window, or before SketchDeck restarted, pasted exactly as edit.paste pastes a copy from another file: text stays text; auto layout, components, styles and variables come along",
             true,
             own_clipboard::paste_own_layers
         ),

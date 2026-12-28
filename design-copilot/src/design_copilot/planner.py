@@ -28,6 +28,8 @@ DEFAULT_SIZE = {"9:16": (1080, 1920), "4:5": (1080, 1350), "16:9": (1920, 1080),
 
 
 def plan(brief: str, brand: Brand, n_slides: int | None = None) -> dict:
+    if brand.neutral:
+        return _plan_neutral(brief, n_slides)
     words = re.findall(r"[a-z0-9:]+", brief.lower())
     fmt = next((f for keys, f in FORMAT_WORDS if any(k in words for k in keys)), None)
     explicit = fmt and any(w in EXPLICIT for w in words)
@@ -64,6 +66,36 @@ def plan(brief: str, brand: Brand, n_slides: int | None = None) -> dict:
         "checklist": _checklist(brand, width, height, m),
     }
     return plan
+
+
+def _plan_neutral(brief: str, n_slides: int | None) -> dict:
+    """No client named: only what the brief itself says, plus a sensible canvas. The look is the user's and the LLM's."""
+    none = Brand(id="", name="", meta={}, body="")
+    words = re.findall(r"[a-z0-9:]+", brief.lower())
+    size = re.search(r"\b(\d{3,5})\s*(?:px)?\s*[x×]\s*(\d{3,5})\b", brief.lower())
+    if size:
+        fmt, width, height, note = "as asked", int(size.group(1)), int(size.group(2)), "the size in the brief"
+    else:
+        fmt = next((f for keys, f in FORMAT_WORDS if f in ASPECT and any(k in words for k in keys)), None)
+        if "infographic" in words and not any(w in EXPLICIT for w in words):
+            fmt, width, height, note = "infographic", 1080, None, "infographic, height fits the content"
+        else:
+            width, height, note = _canvas(fmt, none)
+    points = _points(brief)
+    slides = n_slides or _slide_count(brief) or (min(10, max(3, len(points) + 2)) if "carousel" in words else 1)
+    return {
+        "brand": None,
+        "format": fmt or "default",
+        "canvas": {"width": width, "height": height or "hug (fits content)", "note": note},
+        "slides": slides,
+        "content_points": points,
+        "image_queries": _image_queries(words, none),
+        "icon_queries": [_icon_query(p) for p in points][:8],
+        "checklist": ["Follow the user's instructions on size, colours, fonts, style and layout first.",
+                      "Where they gave none, choose a palette, fonts and layout that suit the subject; use no client's look.",
+                      "Readable text: contrast of at least 4.5:1, or 3:1 for large text.",
+                      "No overlapping or cut-off text; consistent margins and alignment."],
+    }
 
 
 def _slide_count(brief: str) -> int | None:

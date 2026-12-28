@@ -20,8 +20,11 @@ jobs:
             name: Lumen-windows
           - os: ubuntu-22.04
             name: Lumen-linux
-          - os: macos-latest # Apple Silicon (M1 and newer)
+          # The app is for Apple Silicon (M1 and newer), built on GitHub's Intel Macs: jobs for its Apple
+          # Silicon Macs kept being cancelled (too few machines). GitHub offers these until fall 2027.
+          - os: macos-15-intel
             name: Lumen-mac
+            target: aarch64-apple-darwin
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     defaults:
@@ -38,6 +41,8 @@ jobs:
           ref: d45308b704a4c60e3538c38294b911ba6fa514f0
           path: craft-libs
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: figma-opensource -> target
@@ -70,7 +75,23 @@ jobs:
         shell: bash
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then export LUMEN_RELEASE="${GITHUB_REF_NAME#v}"; fi
-          cargo build --release -p lumen
+          cargo build --release -p lumen ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
+
+      # ---------- What connects AI apps (Claude, Codex, Cursor ...), with its own Node and Python ----------
+      - uses: actions/setup-node@v4
+        if: runner.os != 'Linux'
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        if: runner.os != 'Linux'
+        with:
+          python-version: "3.12"
+      - name: AI connection
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          python -m pip install --quiet uv==0.13.1
+          node packaging/ai-bridge.mjs --platform ${{ runner.os == 'Windows' && 'win32-x64' || 'darwin-arm64' }} --out ai-bridge
 
       # ---------- Windows: Lumen-Setup.exe (installer), plus the zip older Lumens update from ----------
       - name: Package (Windows)
@@ -84,8 +105,9 @@ jobs:
           Copy-Item target/release/lumen.exe "$out/"
           Invoke-WebRequest https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe -OutFile "$out/tools/cloudflared.exe"
           if ($env:TEAM_LOCK) { Set-Content "$out/team.key" $env:TEAM_LOCK.Trim() -NoNewline -Encoding ascii }
-          # Lumen 1.0 updates from this zip; 1.1 and later use Lumen-Setup.exe.
+          # Lumen 1.0 updates from this zip (the program alone); 1.1 and later use Lumen-Setup.exe.
           Compress-Archive -Path "$out/*" -DestinationPath "dist/${{ matrix.name }}.zip"
+          Move-Item ai-bridge "$out/ai"
 
           # Inno Setup, a fixed version, checked against its known checksum.
           Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe -OutFile innosetup.exe
@@ -122,7 +144,7 @@ jobs:
           cat > "$app/local.lumen.desktop" <<'DESKTOP'
           [Desktop Entry]
           Type=Application
-          Name=Lumen
+          Name=SketchDeck
           Comment=Design app
           Exec=lumen %F
           Icon=local.lumen
@@ -153,7 +175,9 @@ jobs:
           app=dist/Lumen.app
           bin="$app/Contents/MacOS"
           mkdir -p "$bin/tools" "$app/Contents/Resources"
-          cp target/release/lumen "$bin/Lumen"
+          cp target/${{ matrix.target }}/release/lumen "$bin/Lumen"
+          file "$bin/Lumen" | grep -q arm64
+          mv ai-bridge "$app/Contents/Resources/ai"
 
           # Tunnel tool
           curl -fsSL -o cf.tgz https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-arm64.tgz
@@ -175,8 +199,8 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
-            <key>CFBundleName</key><string>Lumen</string>
-            <key>CFBundleDisplayName</key><string>Lumen</string>
+            <key>CFBundleName</key><string>SketchDeck</string>
+            <key>CFBundleDisplayName</key><string>SketchDeck</string>
             <key>CFBundleIdentifier</key><string>app.lumen.design</string>
             <key>CFBundleExecutable</key><string>Lumen</string>
             <key>CFBundleIconFile</key><string>Lumen</string>
@@ -195,13 +219,14 @@ jobs:
           # The zip is what Lumen updates from.
           ditto -c -k --keepParent "$app" "dist/${{ matrix.name }}.zip"
 
-          # Lumen.dmg for first installs: open it and drag Lumen into Applications.
+          # Lumen.dmg for first installs: open it and drag SketchDeck into Applications. (Updates swap the
+          # Lumen.app from the zip into whatever name the installed app has.)
           mkdir dmg
-          ditto "$app" dmg/Lumen.app
+          ditto "$app" dmg/SketchDeck.app
           ln -s /Applications dmg/Applications
           # hdiutil sometimes reports "resource busy" on build machines: try a few times.
           for i in 1 2 3 4 5; do
-            hdiutil create -volname Lumen -srcfolder dmg -ov -format UDZO dist/Lumen.dmg && break
+            hdiutil create -volname SketchDeck -srcfolder dmg -ov -format UDZO dist/Lumen.dmg && break
             sleep 10
           done
           test -s dist/Lumen.dmg
@@ -217,10 +242,11 @@ jobs:
             figma-opensource/dist/*.AppImage
           retention-days: 7
 
-  # On a version tag (v1.0, v1.1 ...): put the three downloads on the Releases page for good.
+  # On a version tag (v1.0, v1.1 ...): put the downloads on the Releases page for good. If the Mac build failed
+  # or was cancelled, Windows is released without it: "Re-run failed jobs" adds the Mac files to the same release.
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -229,9 +255,11 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      - name: Never release without the Windows installer
+        run: test -s out/Lumen-Setup.exe
       - uses: softprops/action-gh-release@v2
         with:
-          name: Lumen ${{ github.ref_name }}
+          name: SketchDeck ${{ github.ref_name }}
           files: |
             out/*.exe
             out/*.dmg

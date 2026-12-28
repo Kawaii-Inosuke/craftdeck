@@ -645,7 +645,7 @@ fn every_figjam_shape_kind_maps_or_stays_a_frame() {
             assert_eq!(frame.board, Some(lumen_doc::BoardItem::Shape { shape }), "{kind}");
         } else {
             assert!(frame.board.is_none(), "{kind}");
-            assert!(warnings.iter().any(|w| w.contains(kind) && w.contains("no Lumen outline")), "{kind}: {warnings:?}");
+            assert!(warnings.iter().any(|w| w.contains(kind) && w.contains("no SketchDeck outline")), "{kind}: {warnings:?}");
         }
     }
     assert_eq!(mapped, 30);

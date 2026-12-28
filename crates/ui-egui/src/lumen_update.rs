@@ -104,7 +104,7 @@ pub fn tick(_app: &mut FigApp, ctx: &Context) {
             let _ = std::fs::remove_file(update_result(&dir));
             if code.trim() != "0" {
                 log::warn!("update: the installer ended with {} (log: {})", code.trim(), update_log(&dir).display());
-                s.phase = Phase::Failed(tr("Lumen's files couldn't be replaced").to_string());
+                s.phase = Phase::Failed(tr("SketchDeck's files couldn't be replaced").to_string());
             }
         }
         std::thread::spawn(|| {
@@ -157,11 +157,11 @@ pub fn window_ui(app: &mut FigApp, ctx: &Context) {
             let r = r.clone();
             let mut later = false;
             let mut now = false;
-            window(tr("Update Lumen"), ctx).show(ctx, |ui| {
+            window(tr("Update SketchDeck"), ctx).show(ctx, |ui| {
                 ui.set_width(340.0);
-                ui.label(RichText::new(trf("Lumen {new} is ready. You have {old}.", &[("new", &r.version), ("old", &version().unwrap_or_default())])).font(regular(12.5)).color(t.text));
+                ui.label(RichText::new(trf("SketchDeck {new} is ready. You have {old}.", &[("new", &r.version), ("old", &version().unwrap_or_default())])).font(regular(12.5)).color(t.text));
                 ui.add_space(6.0);
-                ui.label(RichText::new(tr("Updating closes Lumen, after your cloud files finish uploading, and opens the new version.")).font(regular(11.5)).color(t.text_secondary));
+                ui.label(RichText::new(tr("Updating closes SketchDeck, after your cloud files finish uploading, and opens the new version.")).font(regular(11.5)).color(t.text_secondary));
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
                     now = widgets::button(ui, tr("Update now"), true, true).clicked();
@@ -181,12 +181,12 @@ pub fn window_ui(app: &mut FigApp, ctx: &Context) {
                 Ok(Ok(())) => close_app = true,
                 Ok(Err(e)) => next = Some(Phase::Failed(e)),
                 Err(_) => {
-                    window(tr("Update Lumen"), ctx).show(ctx, |ui| {
+                    window(tr("Update SketchDeck"), ctx).show(ctx, |ui| {
                         ui.set_width(340.0);
                         let line = if release.size > 0 {
-                            trf("Downloading Lumen {new}… {pct}%", &[("new", &release.version), ("pct", &(got * 100 / release.size.max(1)).min(100).to_string())])
+                            trf("Downloading SketchDeck {new}… {pct}%", &[("new", &release.version), ("pct", &(got * 100 / release.size.max(1)).min(100).to_string())])
                         } else {
-                            trf("Downloading Lumen {new}…", &[("new", &release.version)])
+                            trf("Downloading SketchDeck {new}…", &[("new", &release.version)])
                         };
                         ui.label(RichText::new(line).font(regular(12.5)).color(t.text));
                         ui.add_space(8.0);
@@ -198,11 +198,11 @@ pub fn window_ui(app: &mut FigApp, ctx: &Context) {
         Phase::Failed(e) => {
             let e = e.clone();
             let mut ok = false;
-            window(tr("Update Lumen"), ctx).show(ctx, |ui| {
+            window(tr("Update SketchDeck"), ctx).show(ctx, |ui| {
                 ui.set_width(340.0);
                 ui.label(RichText::new(trf("The update didn't work: {why}", &[("why", &e)])).font(regular(12.5)).color(t.text));
                 ui.add_space(6.0);
-                ui.label(RichText::new(tr("Lumen carries on as it is. You can get the new version from the Releases page.")).font(regular(11.5)).color(t.text_secondary));
+                ui.label(RichText::new(tr("SketchDeck carries on as it is. You can get the new version from the Releases page.")).font(regular(11.5)).color(t.text_secondary));
                 ui.add_space(12.0);
                 ok = widgets::button(ui, tr("OK"), true, true).clicked();
             });
@@ -293,7 +293,7 @@ fn target() -> Result<PathBuf, String> {
     if let Some(image) = appimage() {
         return Ok(image);
     }
-    let exe = std::env::current_exe().map_err(|e| format!("Lumen's own file wasn't found: {e}"))?;
+    let exe = std::env::current_exe().map_err(|e| format!("SketchDeck's own file wasn't found: {e}"))?;
     let exe = exe.canonicalize().unwrap_or(exe);
     // Windows writes a canonical path in its long form (`\\?\D:\…`, `\\?\UNC\server\…`): the
     // installer refuses a folder with `?` in it, so it gets the usual form (Lumen 1.1 to 1.3 sent the
@@ -306,7 +306,7 @@ fn target() -> Result<PathBuf, String> {
             .and_then(Path::parent)
             .filter(|b| b.extension().is_some_and(|e| e == "app"))
             .map(Path::to_path_buf)
-            .ok_or_else(|| "Lumen isn't running from Lumen.app".to_string())
+            .ok_or_else(|| "SketchDeck isn't running from its app".to_string())
     } else {
         Ok(exe)
     }
@@ -332,10 +332,10 @@ fn old_of(target: &Path) -> PathBuf {
 /// Download, unpack, swap, and arrange the restart.
 fn install(r: &Release, done: &AtomicU64) -> Result<(), String> {
     let target = target()?;
-    let dir = target.parent().ok_or("Lumen's folder wasn't found")?.to_path_buf();
+    let dir = target.parent().ok_or("SketchDeck's folder wasn't found")?.to_path_buf();
     let work = dir.join(".lumen-update");
     let _ = std::fs::remove_dir_all(&work);
-    std::fs::create_dir_all(&work).map_err(|e| format!("Lumen can't write in its folder ({e}). Ask for the new version to be installed by hand."))?;
+    std::fs::create_dir_all(&work).map_err(|e| format!("SketchDeck can't write in its folder ({e}). Ask for the new version to be installed by hand."))?;
 
     // Download
     let archive = work.join(asset_name().unwrap_or("update"));
@@ -373,7 +373,7 @@ fn install(r: &Release, done: &AtomicU64) -> Result<(), String> {
         }
         let old = old_of(&target);
         let _ = std::fs::remove_file(&old);
-        std::fs::rename(&target, &old).map_err(|e| format!("Lumen couldn't move itself aside ({e})"))?;
+        std::fs::rename(&target, &old).map_err(|e| format!("SketchDeck couldn't move itself aside ({e})"))?;
         if let Err(e) = std::fs::rename(&archive, &target) {
             let _ = std::fs::rename(&old, &target);
             return Err(format!("the new version couldn't be put in place ({e})"));
@@ -396,7 +396,7 @@ fn install(r: &Release, done: &AtomicU64) -> Result<(), String> {
         out.join("Lumen").join("lumen")
     };
     if !fresh.exists() {
-        return Err("the download didn't hold Lumen".into());
+        return Err("the download didn't hold SketchDeck".into());
     }
     // The team code: a release brings the current locked one (a new password reaches everyone
     // this way); a download without one keeps the code already here.
@@ -419,7 +419,7 @@ fn install(r: &Release, done: &AtomicU64) -> Result<(), String> {
     } else {
         let _ = std::fs::remove_file(&old);
     }
-    std::fs::rename(&target, &old).map_err(|e| format!("Lumen couldn't move itself aside ({e})"))?;
+    std::fs::rename(&target, &old).map_err(|e| format!("SketchDeck couldn't move itself aside ({e})"))?;
     if let Err(e) = std::fs::rename(&fresh, &target) {
         let _ = std::fs::rename(&old, &target);
         return Err(format!("the new version couldn't be put in place ({e})"));
@@ -480,7 +480,9 @@ fn waiter_script(pid: u32, setup: &Path, dir: &Path, exe: &Path, version: &str) 
     let quote = |s: &str| s.replace('\'', "''");
     let prefix = format!("{}\\", dir.to_string_lossy().trim_end_matches('\\'));
     let work = format!("{prefix}.lumen-update\\");
-    let line1 = trf("Updating Lumen to {version}…", &[("version", &version)]);
+    // The AI apps keep their connection (ai\runtime-*) running: an update never replaces that folder.
+    let ai = format!("{prefix}ai\\");
+    let line1 = trf("Updating SketchDeck to {version}…", &[("version", &version)]);
     let line2 = tr("It opens again by itself in a moment.");
     let script = format!(
         "Wait-Process -Id {pid} -ErrorAction SilentlyContinue; \
@@ -488,7 +490,7 @@ fn waiter_script(pid: u32, setup: &Path, dir: &Path, exe: &Path, version: &str) 
          try {{ \
            Add-Type -AssemblyName System.Windows.Forms, System.Drawing; \
            [Windows.Forms.Application]::EnableVisualStyles(); \
-           $f = New-Object Windows.Forms.Form; $f.Text = 'Lumen'; $f.StartPosition = 'CenterScreen'; \
+           $f = New-Object Windows.Forms.Form; $f.Text = 'SketchDeck'; $f.StartPosition = 'CenterScreen'; \
            $f.FormBorderStyle = 'FixedDialog'; $f.ControlBox = $false; $f.TopMost = $true; \
            $f.AutoScaleMode = 'Font'; $f.ClientSize = New-Object Drawing.Size(380, 110); \
            $l = New-Object Windows.Forms.Label; $l.Dock = 'Fill'; $l.TextAlign = 'MiddleCenter'; \
@@ -500,7 +502,8 @@ fn waiter_script(pid: u32, setup: &Path, dir: &Path, exe: &Path, version: &str) 
            do {{ if ($f) {{ [Windows.Forms.Application]::DoEvents() }}; Start-Sleep -Milliseconds 100 }} while ((Get-Date) -lt $end) }}; \
          for ($i = 0; $i -lt 60; $i++) {{ \
            $p = @(Get-Process | Where-Object {{ $_.Path -and $_.Path.StartsWith('{prefix}', [StringComparison]::OrdinalIgnoreCase) \
-             -and -not $_.Path.StartsWith('{work}', [StringComparison]::OrdinalIgnoreCase) }}); \
+             -and -not $_.Path.StartsWith('{work}', [StringComparison]::OrdinalIgnoreCase) \
+             -and -not $_.Path.StartsWith('{ai}', [StringComparison]::OrdinalIgnoreCase) }}); \
            if ($p.Count -eq 0) {{ break }}; \
            $p | Where-Object {{ $_.ProcessName -eq 'cloudflared' }} | Stop-Process -Force -ErrorAction SilentlyContinue; \
            Pump 1000 }}; \
@@ -516,6 +519,7 @@ fn waiter_script(pid: u32, setup: &Path, dir: &Path, exe: &Path, version: &str) 
         line2 = quote(line2),
         prefix = quote(&prefix),
         work = quote(&work),
+        ai = quote(&ai),
         setup = q(setup),
         dir = q(dir),
         log = q(&update_log(dir)),
@@ -546,7 +550,7 @@ fn register_app_menu() {
     // Desktop entry quoting: the path in double quotes, with ", `, $ and \ escaped.
     let path = image.to_string_lossy().replace('\\', "\\\\\\\\").replace('"', "\\\\\"").replace('`', "\\\\`").replace('$', "\\\\$");
     let entry = format!(
-        "[Desktop Entry]\nType=Application\nName=Lumen\nComment=Design app\nExec=\"{path}\" %F\nIcon=local.lumen\nTerminal=false\nCategories=Graphics;2DGraphics;VectorGraphics;\nStartupWMClass=local.lumen\n"
+        "[Desktop Entry]\nType=Application\nName=SketchDeck\nComment=Design app\nExec=\"{path}\" %F\nIcon=local.lumen\nTerminal=false\nCategories=Graphics;2DGraphics;VectorGraphics;\nStartupWMClass=local.lumen\n"
     );
     let file = data.join("applications/local.lumen.desktop");
     if std::fs::read_to_string(&file).is_ok_and(|old| old == entry) {
@@ -570,7 +574,7 @@ fn relaunch_after_exit(target: &Path) -> Result<(), String> {
         let start = if cfg!(target_os = "macos") { format!("open -n '{}'", p.replace('\'', "'\\''")) } else { format!("'{}' &", p.replace('\'', "'\\''")) };
         Command::new("sh").arg("-c").arg(format!("while kill -0 {pid} 2>/dev/null; do sleep 1; done; {start}")).spawn()
     };
-    spawned.map(|_| ()).map_err(|e| format!("the new version is in place but couldn't be started; open Lumen again ({e})"))
+    spawned.map(|_| ()).map_err(|e| format!("the new version is in place but couldn't be started; open SketchDeck again ({e})"))
 }
 
 /// PowerShell running `script`, with no window. The script goes in encoded (UTF-16LE, base64), so

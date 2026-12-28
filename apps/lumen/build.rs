@@ -55,9 +55,9 @@ fn main() {
         if std::path::Path::new(ico).exists() {
             res.set_icon(ico);
         }
-        res.set("ProductName", if nightly { "Lumen Nightly" } else { "Lumen" })
-            .set("FileDescription", if nightly { "Lumen Nightly" } else { "Lumen" })
-            .set("CompanyName", "Lumen")
+        res.set("ProductName", if nightly { "SketchDeck Nightly" } else { "SketchDeck" })
+            .set("FileDescription", if nightly { "SketchDeck Nightly" } else { "SketchDeck" })
+            .set("CompanyName", "SketchDeck")
             .set("OriginalFilename", "lumen.exe")
             .set("InternalName", "lumen");
         if nightly {

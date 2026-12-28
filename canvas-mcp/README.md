@@ -1,6 +1,6 @@
 # Design Canvas MCP
 
-Lets Claude (Desktop or Code) design inside the open design app (the Lumen build in `../figma-opensource`).
+Lets AI apps (Claude, Codex, Cursor and others) design inside the open design app (the SketchDeck build in `../figma-opensource`).
 
 - Works in the file you name in the prompt ("in the pricing deck"), or else in the file you have in front. If no file is open, it creates one. A named file is edited in place without switching your tab, so you can keep working in another file. If a name matches several files or none, Claude asks instead of guessing.
 - Every new design is a new top-level frame placed in free canvas space to the right of what is already there. "Make another one" never touches the existing design.
@@ -13,24 +13,15 @@ Lets Claude (Desktop or Code) design inside the open design app (the Lumen build
 Claude ──stdio MCP──> src/server.js ──TCP 127.0.0.1:7979 (token)──> app window
 ```
 
-If the app is not running, the connector starts it with `--control 7979` and a token it keeps in `~/.design-canvas/control.json`. If you start the app yourself, use the same port and token:
-
-```powershell
-$env:LUMEN_CONTROL_TOKEN = (Get-Content ~/.design-canvas/control.json | ConvertFrom-Json).token
-& "..\figma-opensource\target\release\lumen.exe" --control 7979
-```
+The port and token are in `~/.design-canvas/control.json`. An open window answers there once an AI app has been connected (`apps/lumen/src/attach.rs`). If no window is open, the connector starts the app.
 
 Overrides: `DESIGN_CANVAS_APP` (path to the app exe), `DESIGN_CANVAS_PORT`, `DESIGN_CANVAS_TOKEN`.
 
-## Claude Desktop
+## Connecting an AI app
 
-In `%APPDATA%\Claude\claude_desktop_config.json`, under `mcpServers`:
+In SketchDeck, on Home (right side) or the Agent tab of a file: click **Connect** next to the AI app, then close and reopen that app. It works with Claude, Claude Code, Codex, Cursor, VS Code, Windsurf and Antigravity. For another app, **Copy** gives the setup text to paste in its MCP settings (`crates/ui-egui/src/ai_apps.rs`).
 
-```json
-"design-canvas": { "command": "C:\\Program Files\\nodejs\\node.exe", "args": ["d:\\91Ninjas work projects\\design system\\canvas-mcp\\src\\server.js"] }
-```
-
-Claude Code: `claude mcp add design-canvas -- node "d:/91Ninjas work projects/design system/canvas-mcp/src/server.js"`
+Installed copies carry everything in their `ai` folder, with their own Node and Python: `packaging/ai-bridge.mjs` makes it. An app that is already open is used as it is; it is started only when none is open.
 
 ## Tools
 
@@ -48,6 +39,10 @@ Claude Code: `claude mcp add design-canvas -- node "d:/91Ninjas work projects/de
 
 Every tool that touches a file takes an optional `file`: a name as the user says it, a partial name ("beta" finds "Beta Deck"), an id from `list_files`, or a path.
 
+## Design skills
+
+`skills/*.md` are short guides (understanding a brief, learning from an inspiration image, posts, slides, logos and more). Claude sees the list when it connects and reads the ones it needs with `read_skill`, so designers install nothing. To add one, put a new `.md` file there with `name`, `description`, `when` and `order` at the top, then restart Claude. Sources and licences are in `skills/CREDITS.txt`.
+
 ## Adding a design system
 
 Make a folder `design-systems/<id>/` containing:
@@ -61,8 +56,10 @@ Make a folder `design-systems/<id>/` containing:
 
 ```powershell
 npm install
+node test/skills.js           # the design skills reach Claude (no app needed)
 npm run smoke                 # MCP handshake + design systems (no app needed)
 node test/smoke.js --app      # drives the app: FCC install, two designs side by side, an edit
+node test/installed-live.js <app folder> <empty folder>   # an installed copy: connect, then design in the open window
 node test/multifile.js        # several open files: named file vs file in front, no tab switching
 ```
 

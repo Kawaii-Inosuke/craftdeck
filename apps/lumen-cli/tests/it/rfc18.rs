@@ -217,7 +217,7 @@ fn a_server_key_flag_and_an_unreachable_app_fail_with_exit_1_and_a_message() {
     assert!(!got.err.contains("secret-key") && got.out.is_empty(), "{} {}", got.err, got.out);
     let got = invoke(["mcp", "--attach", "127.0.0.1:1"]);
     assert_eq!(got.code, 1, "{}", got.err);
-    assert!(got.err.contains("can't reach the Lumen app at 127.0.0.1:1"), "{}", got.err);
+    assert!(got.err.contains("can't reach the SketchDeck app at 127.0.0.1:1"), "{}", got.err);
     let _ = std::fs::remove_dir_all(dir);
 }
 

@@ -42,7 +42,7 @@ for want in ("palette", "font", "contrast", "casing", "margin", "cut-off", "logo
 check(r["verdict"] == "needs fixes" and r["fix_commands"], f"score {r['score']}, {len(r['fix_commands'])} fix commands")
 check("image-grade" not in rules, "graded photo (brand colour + luminosity) is recognised as graded")
 cmds = {c["command"] for c in r["fix_commands"]}
-check(cmds <= {"fill.set", "stroke.set", "node.set", "text.set", "node.delete"}, f"fix commands are engine commands: {cmds}")
+check(cmds <= {"fill.set", "stroke.set", "node.set", "text.set", "edit.delete", "transform.move"}, f"fix commands are engine commands: {cmds}")
 
 # Grading
 opts = grade.auto(fcc, background="#0B1F4B")
@@ -50,6 +50,18 @@ check(opts["recommended"] == "mono" and opts["recipe"]["blend"] == "luminosity",
 check(grade.auto(fcc, background="#FFFFFF")["recommended"] == "wash", "light background -> wash")
 cmds = grade.app_commands(5, opts["recipe"])
 check(cmds[0]["params"]["blend"] == "luminosity" and cmds[1]["command"] == "image.adjust", "editable grade commands")
+
+# No client named: the same agents, held to nothing but legibility and layout
+free = B.none()
+p = planner.plan("Instagram story for a coffee shop, warm colours", free)
+check((p["canvas"]["width"], p["canvas"]["height"]) == (1080, 1920) and p["brand"] is None, f"no client: story canvas {p['canvas']}")
+check(planner.plan("a poster, 800x1200", free)["canvas"]["height"] == 1200, "no client: the size in the brief wins")
+check(planner.plan("something nice", free)["canvas"]["width"] == 1080, "no client: default canvas")
+nr = observer.review(tree, free)
+nrules = {f["rule"] for f in nr["findings"]}
+check(not nrules & {"palette", "font", "type-scale", "logo", "format", "margin", "casing", "image-grade", "wrap", "content"}, f"no client: no brand checks {nrules}")
+check("contrast" in nrules, "no client: unreadable text is still found")
+check(server.brand(None).neutral and server.brand("").neutral and not server.brand("fcc").neutral, "server: no design system = no client")
 
 if "--sheet" in sys.argv:
     out, photo = sys.argv[sys.argv.index("--sheet") + 1: sys.argv.index("--sheet") + 3]
@@ -68,6 +80,9 @@ if "--sheet" in sys.argv:
     print("grade sheet:", out)
 
 if not offline:
+    fa = server.fetch_assets(None, images=[{"name": "hero", "query": "coffee cup"}], icons=[{"name": "cup", "query": "coffee"}])
+    hero = fa["images"][0]  # a photo site refusing downloads is not this test's business
+    check(fa["icons"][0].get("icon") and (hero.get("grade", {}).get("mode") == "none" or "downloads failed" in hero.get("error", "")), f"no client: assets fetched ungraded ({hero.get('error') or 'photo ok'})")
     ic = server.find_icons("chart", design_system="fcc")
     check(ic["icons"] and all(":" in i["icon"] for i in ic["icons"]), f"icons: {[i['icon'] for i in ic['icons'][:4]]}")
     svg = server.get_icon(ic["icons"][0]["icon"], design_system="fcc")

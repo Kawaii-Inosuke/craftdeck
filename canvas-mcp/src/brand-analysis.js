@@ -17,6 +17,9 @@ function uvPath() {
   return fs.existsSync(local) ? local : "uv";
 }
 
+/** Whether this copy has the brand analysis (installed copies don't: guides are made on the team lead's computer). */
+export const AVAILABLE = fs.existsSync(path.join(AGENTS_DIR, "pyproject.toml"));
+
 export function slug(s) {
   return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "brand";
 }

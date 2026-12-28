@@ -680,7 +680,7 @@ fn clipboard_text(read: Result<String, arboard::Error>) -> Result<Option<String>
 /// Native Save as filters; other callers keep their existing combined filter.
 fn save_filters<'a>(exts: &'a [&'a str]) -> Vec<(&'static str, &'a [&'a str])> {
     if exts == ["lumen", "fig"] {
-        vec![("Lumen (.lumen)", &exts[..1]), (lumen_ui_egui::i18n::tr(".fig (experimental)"), &exts[1..])]
+        vec![("SketchDeck (.lumen)", &exts[..1]), (lumen_ui_egui::i18n::tr(".fig (experimental)"), &exts[1..])]
     } else {
         vec![("File", exts)]
     }
@@ -981,7 +981,7 @@ mod save_filter_tests {
         let extensions = ["lumen", "fig"];
         assert_eq!(
             save_filters(&extensions),
-            vec![("Lumen (.lumen)", &extensions[..1]), (lumen_ui_egui::i18n::tr(".fig (experimental)"), &extensions[1..])]
+            vec![("SketchDeck (.lumen)", &extensions[..1]), (lumen_ui_egui::i18n::tr(".fig (experimental)"), &extensions[1..])]
         );
     }
 

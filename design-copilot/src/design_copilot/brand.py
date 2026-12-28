@@ -35,10 +35,20 @@ class Brand:
     casing: str = "sentence"
     past: list[str] = field(default_factory=list)
 
+    @property
+    def neutral(self) -> bool:
+        """No client: the user's own instructions decide colours, fonts and layout."""
+        return not self.id
+
     def summary(self) -> dict:
         return {"id": self.id, "name": self.name, "palette": self.palette, "fonts": self.fonts, "styles": self.styles,
                 "formats": self.formats, "margin": self.margin, "logo": self.logo, "families": [f["name"] for f in self.families],
                 "icon": self.icon, "casing": self.casing}
+
+
+def none() -> Brand:
+    """The stand-in when the user named no client: no palette, fonts, formats, logo or rules to hold a design to."""
+    return Brand(id="", name="", meta={}, body="", casing="any", icon={"style": "line"})
 
 
 def available(root: Path = DS_ROOT) -> list[str]:

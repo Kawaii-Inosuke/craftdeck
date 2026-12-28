@@ -222,9 +222,9 @@ fn mcp(plan: McpPlan, io: &mut Io) -> CliResult<i32> {
         McpPlan::Attach { addr, timeout } => {
             errln!(
                 io,
-                "lumen-cli: `mcp --attach` is deprecated and goes in a future release: `lumen-cli mcp` with the automation roots finds the open Lumen window while agents may use it"
+                "lumen-cli: `mcp --attach` is deprecated and goes in a future release: `lumen-cli mcp` with the automation roots finds the open SketchDeck window while agents may use it"
             );
-            let no_app = |e: std::io::Error| format!("can't reach the Lumen app at {addr}: {e} (start it with `lumen --control PORT`)");
+            let no_app = |e: std::io::Error| format!("can't reach the SketchDeck app at {addr}: {e} (start it with `lumen --control PORT`)");
             let mut b = lumen_mcp::Attached::connect(&addr).map_err(no_app)?;
             if let Some(token) = attach_token(&addr, &live::control_app()) {
                 b = b.with_token(token);
@@ -448,7 +448,7 @@ mod mcp_roots_tests {
             let argv = std::iter::once("lumen-cli".to_string()).chain(args.iter().cloned()).map(Into::into).collect();
             let Ok(crate::args::Cli { command: crate::args::Command::Mcp(a), .. }) = crate::args::parse(argv) else { panic!("{args:?}") };
             assert!(!matches!(mcp_plan(&a, &|_| false), Err(CliError::Usage(_))), "{args:?}");
-            assert!(!matches!(mcp_plan(&a, &|_| true), Err(CliError::Usage(_))), "{args:?} with agents on in Lumen");
+            assert!(!matches!(mcp_plan(&a, &|_| true), Err(CliError::Usage(_))), "{args:?} with agents on in SketchDeck");
         }
     }
 

@@ -341,7 +341,7 @@ fn mcp_takes_the_window_route_once_agents_are_allowed_in_the_app() {
     let window_route = |out: &std::process::Output| {
         let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
         assert!(out.status.success(), "{stderr}");
-        stderr.contains("open Lumen window")
+        stderr.contains("open SketchDeck window")
     };
     assert!(!window_route(&serve(&d, true)), "nothing allowed: a headless session");
     std::fs::write(d.join("state.json"), r#"{"prefs":{"agents":{"controlPort":7979}}}"#).unwrap();

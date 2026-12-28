@@ -244,7 +244,7 @@ pub fn command(turn: &Turn<'_>, files: &[PathBuf]) -> Command {
                     "headers": {"Authorization": format!("Bearer {}", turn.mcp_token)},
                 }},
                 "agent": {"lumen": {
-                    "description": "Designs in the open Lumen window",
+                    "description": "Designs in the open SketchDeck window",
                     "mode": "primary",
                     "prompt": turn.system,
                     "tools": {"*": false, "lumen_*": true},
@@ -915,7 +915,7 @@ mod tests {
             model: "",
             session: None,
             prompt: "Reply with the two words on the next two lines, joined by one space, and nothing else:\nALPHA\nBRAVO",
-            system: "This is a test of Lumen.\nAnswer briefly; \"quotes\" & 100% stay as they are.",
+            system: "This is a test of SketchDeck.\nAnswer briefly; \"quotes\" & 100% stay as they are.",
             mcp_url: "http://127.0.0.1:1/mcp",
             mcp_token: "t",
             workdir: &dir,

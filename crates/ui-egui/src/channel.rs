@@ -31,16 +31,15 @@ pub fn is_nightly() -> bool {
     channel().nightly
 }
 
-/// The app's name: the window title, About and the launcher's dialog say "Lumen Nightly" for
-/// the Nightly build, so a window is never mistaken for the stable app's.
+/// The app's internal name, which also keys its saved window state: it stays "Lumen" whatever the
+/// app is called. People see [`display_name`].
 pub fn name() -> &'static str {
     if is_nightly() { "Lumen Nightly" } else { "Lumen" }
 }
 
-/// The name people see: window titles and dialogs ("Lumen", "Lumen Nightly"). [`name`] stays the
-/// internal name, which also keys the app's saved window state.
+/// The name people see: window titles and dialogs ("SketchDeck", "SketchDeck Nightly").
 pub fn display_name() -> &'static str {
-    if is_nightly() { "Lumen Nightly" } else { crate::app_info::NAME }
+    if is_nightly() { "SketchDeck Nightly" } else { crate::app_info::NAME }
 }
 
 /// The commit this Nightly was built from, for its About window and a bug report.
@@ -52,8 +51,8 @@ pub fn commit() -> Option<&'static str> {
 /// built from.
 pub fn describe() -> String {
     match (is_nightly(), commit()) {
-        (true, Some(commit)) => format!("{} · commit {commit}", name()),
-        _ => name().to_string(),
+        (true, Some(commit)) => format!("{} · commit {commit}", display_name()),
+        _ => display_name().to_string(),
     }
 }
 

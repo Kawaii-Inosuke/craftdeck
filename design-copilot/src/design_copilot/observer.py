@@ -32,11 +32,13 @@ def review(tree: dict, brand: Brand, copy: str | None = None) -> dict:
             _check_text(n, nodes, frame, fb, brand, add)
         if n is not frame:
             _check_bounds(n, fb, frame, brand, add)
-        _check_images(n, add)
+        if not brand.neutral:
+            _check_images(n, add)
     _check_logo(nodes, brand, add)
     _check_overlap(nodes, add)
     _check_edges(nodes, frame, add)
-    _check_wrap(nodes, frame, brand, add)
+    if not brand.neutral:  # without a guide, a narrow headline beside a picture may be what the user asked for
+        _check_wrap(nodes, frame, brand, add)
     banded = _check_banding(frame, nodes, add)
     if banded:  # the bands go away with the gradient fix: don't also report (and "fix") each band's colour
         findings[:] = [f for f in findings if not (f["rule"] == "palette" and f["node"] in banded)]
@@ -49,7 +51,7 @@ def review(tree: dict, brand: Brand, copy: str | None = None) -> dict:
     score = max(0, 100 - sum(min(v, RULE_CAP) for v in per_rule.values()))
     fixes = [c for f in findings if f.get("fix") for c in (f["fix"] if isinstance(f["fix"], list) else [f["fix"]])]
     return {"design": frame.get("name"), "id": frame.get("id"), "score": score,
-            "verdict": "on brand" if score >= 85 and not any(f["severity"] == "error" for f in findings) else "needs fixes",
+            "verdict": ("looks good" if brand.neutral else "on brand") if score >= 85 and not any(f["severity"] == "error" for f in findings) else "needs fixes",
             "findings": sorted(findings, key=lambda f: -SEVERITY[f["severity"]]),
             "fix_commands": fixes}
 
@@ -254,7 +256,7 @@ def _check_text(n, nodes, frame, fb, brand, add):
             if c < need and _accepted_pair(brand, fills[0][1], bg):
                 add("info", "contrast", n, f"text {fills[0][1]} on {bg} is {c:.1f}:1, below {need}:1, but the brand uses this pair on purpose (accepted_contrast)")
             elif c < need:
-                best = max(list(brand.palette.values()) + ["#FFFFFF"], key=lambda h: contrast(h, bg))
+                best = max(list(brand.palette.values()) + ["#FFFFFF"] + (["#111111"] if brand.neutral else []), key=lambda h: contrast(h, bg))
                 add("error", "contrast", n, f"text {fills[0][1]} on {bg} has contrast {c:.1f}:1 (needs {need}:1)",
                     {"command": "fill.set", "params": {"ids": [n["id"]], "index": fills[0][0], "color": best}})
     # Casing
@@ -295,13 +297,13 @@ def _check_bounds(n, fb, frame, brand, add):
     fx, fy, fw, fh = fb
     if x >= fx + fw or y >= fy + fh or x + w <= fx or y + h <= fy:
         add("error", "off-canvas", n, "layer is entirely outside the artboard",
-            {"command": "node.delete", "params": {"ids": [n["id"]]}})
+            {"command": "edit.delete", "params": {"ids": [n["id"]]}})
         return
     out = (x < fx - 1) or (y < fy - 1) or (x + w > fx + fw + 1) or (y + h > fy + fh + 1)
     full_bleed = w >= fw * 0.9 or h >= fh * 0.9
     if out and not full_bleed and frame.get("clip"):
         add("warn", "cut-off", n, "layer runs past the artboard edge and is cut off")
-    if n.get("type") == "TEXT":
+    if n.get("type") == "TEXT" and not brand.neutral:
         m = brand.margin * (fw / brand.formats[0]["width"] if brand.formats and brand.formats[0]["width"] else 1)
         left, right = x - fx, fx + fw - (x + w)
         if left < m * 0.85:

@@ -4,6 +4,14 @@ import net from "node:net";
 
 export class ControlError extends Error {}
 
+/** The AI app's name, shown in the window beside what it draws. */
+let agentName = "AI";
+const NAMES = [[/claude/i, "Claude"], [/codex|openai|chatgpt/i, "Codex"], [/cursor/i, "Cursor"], [/visual studio|vscode|copilot/i, "VS Code"],
+  [/windsurf|codeium/i, "Windsurf"], [/antigravity/i, "Antigravity"], [/gemini/i, "Gemini"]];
+export function setAgent(client) {
+  if (client) agentName = NAMES.find(([re]) => re.test(client))?.[1] || String(client).slice(0, 24);
+}
+
 export class Control {
   constructor({ port, token, host = "127.0.0.1" }) {
     this.port = port;
@@ -83,7 +91,7 @@ export class Control {
   }
 
   execute(command, params = {}, { document, timeoutMs } = {}) {
-    const p = { command, params, agent: "Claude" };
+    const p = { command, params, agent: agentName };
     if (document != null) p.document = document;
     return this.request("engine.execute", p, { timeoutMs });
   }

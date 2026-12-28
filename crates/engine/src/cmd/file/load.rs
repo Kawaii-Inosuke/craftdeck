@@ -10,7 +10,7 @@ pub(crate) fn recovered(path: &str) -> Result<DocState> {
 /// A recovery copy's bytes as a document with unsaved changes and no path (the browser keeps its
 /// copies in the page's storage, not in files).
 pub(crate) fn recovered_from(bytes: &[u8]) -> Result<DocState> {
-    let loaded = lumen_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
+    let loaded = lumen_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(lumen_format::message(&e)))?;
     Ok(DocState::new(loaded.doc, None).with_versions(loaded.versions).with_branches(loaded.branches).unsaved())
 }
 
@@ -130,7 +130,7 @@ fn load_any(
             Ok((lumen_format::Loaded { issues: notes, ..doc.into() }, false, false))
         }
         "penpot" => {
-            let (mut doc, mut notes) = lumen_format::penpot::import(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
+            let (mut doc, mut notes) = lumen_format::penpot::import(bytes).map_err(|e| EngineError::Other(lumen_format::message(&e)))?;
             expand_penpot_raw_svgs(&mut doc, &mut notes);
             // Penpot imports stay offline: referenced fonts must be installed locally.
             // The format reader stays platform-agnostic. Font availability is checked here,
@@ -143,7 +143,7 @@ fn load_any(
             Ok((lumen_format::Loaded { issues: font_notes, ..doc.into() }, true, false))
         }
         "xd" => {
-            let (mut doc, notes) = lumen_format::xd::import(bytes, &file_stem(name_hint)).map_err(|e| EngineError::Other(e.to_string()))?;
+            let (mut doc, notes) = lumen_format::xd::import(bytes, &file_stem(name_hint)).map_err(|e| EngineError::Other(lumen_format::message(&e)))?;
             // Measuring the text needs the installed fonts known first.
             lumen_text::fontdb::scan_system_fonts();
             match_font_families(&mut doc);
@@ -175,7 +175,7 @@ fn load_any(
                 optical_size_follows_text_size(&mut doc);
                 return Ok((lumen_format::Loaded { issues: warnings, ..doc.into() }, true, false));
             }
-            let mut loaded = lumen_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(e.to_string()))?;
+            let mut loaded = lumen_format::load_bytes_with_versions(bytes).map_err(|e| EngineError::Other(lumen_format::message(&e)))?;
             // Older files saved an untouched default title even after the user chose a filename.
             if loaded.doc.name.is_empty() || loaded.doc.name == "Untitled" {
                 loaded.doc.name = file_stem(name_hint);
@@ -795,7 +795,7 @@ fn missing_penpot_font_warnings(doc: &Document, families: &[String]) -> Vec<Stri
         .join(", ");
     let extra = if count > 8 { format!(" and {} more", count - 8) } else { String::new() };
     vec![format!(
-        "Penpot: {count} font family/families are not installed or embedded: {names}{extra}. Lumen uses fallback fonts for display, but preserves the original family names; install the licensed fonts and reopen the file to restore text metrics."
+        "Penpot: {count} font family/families are not installed or embedded: {names}{extra}. SketchDeck uses fallback fonts for display, but preserves the original family names; install the licensed fonts and reopen the file to restore text metrics."
     )]
 }
 

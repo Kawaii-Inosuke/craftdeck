@@ -16,7 +16,7 @@ const WIDTH: f32 = 240.0;
 pub fn badge(app: &mut FigApp, ui: &mut Ui, t: &Tokens, center: egui::Pos2, size: f32) -> Rect {
     let r = Rect::from_center_size(center, Vec2::splat(size));
     let name = lumen_engine::live::display_name(&app.session.prefs);
-    let tip = if name.is_empty() { tr("Your name and About Lumen").to_owned() } else { trf("{name}: your name and About Lumen", &[("name", &name)]) };
+    let tip = if name.is_empty() { tr("Your name and About SketchDeck").to_owned() } else { trf("{name}: your name and About SketchDeck", &[("name", &name)]) };
     let resp = ui.interact(r, ui.scope_id().with("account"), Sense::click()).on_hover_text(tip.as_str());
     if resp.hovered() {
         ui.painter().rect_filled(r, egui::CornerRadius::same(5), t.hover);

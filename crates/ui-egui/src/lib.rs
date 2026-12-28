@@ -22,9 +22,9 @@ pub mod canvas;
 pub mod app_info;
 pub mod channel;
 #[cfg(not(target_arch = "wasm32"))]
-pub mod chat;
+pub mod ai_apps;
 #[cfg(not(target_arch = "wasm32"))]
-mod claude_desktop;
+mod ai_panel;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cloud;
 #[cfg(not(target_arch = "wasm32"))]
@@ -80,8 +80,6 @@ mod board_picker_tests;
 mod board_ui_tests;
 #[cfg(test)]
 mod bound_paint_chip_tests;
-#[cfg(all(test, not(target_arch = "wasm32")))]
-mod chat_tests;
 #[cfg(test)]
 mod cjk_ui_size_tests;
 #[cfg(test)]
@@ -1078,9 +1076,6 @@ pub struct FigApp {
     /// Off-UI-thread workers for slow control requests (`file.save` and `ui.render`).
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) async_control: control_async::AsyncControl,
-    /// The in-app agent's panel: its conversation, the provider settings and the worker thread.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub chat: chat::Chat,
     /// Windows a control request waits for: the window's pass count when the wait began and the
     /// app-clock time it began, to tell a window that stopped drawing ([`control::background`]).
     control_waits: std::collections::BTreeMap<u64, (u64, f64)>,

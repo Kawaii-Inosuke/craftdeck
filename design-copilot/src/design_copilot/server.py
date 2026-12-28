@@ -13,7 +13,9 @@ from .net import get
 _brands: dict[str, tuple[float, B.Brand]] = {}
 
 
-def brand(id_: str) -> B.Brand:
+def brand(id_: str | None) -> B.Brand:
+    if not id_:
+        return B.none()
     p = B.DS_ROOT / id_ / "DESIGN.md"
     mtime = p.stat().st_mtime if p.exists() else 0
     if id_ not in _brands or _brands[id_][0] != mtime:
@@ -85,7 +87,7 @@ def get_icon(icon, color=None, size=96, stroke=None, design_system=None):
     return icons.fetch(icon, color or "#000000", size, stroke)
 
 
-def fetch_assets(design_system, images=None, icons=None):
+def fetch_assets(design_system=None, images=None, icons=None):
     return assets.fetch_assets(brand(design_system), images, icons)
 
 
@@ -98,7 +100,7 @@ METHODS = {
     "logo": logo,
     "brands": lambda: B.available(),
     "brand": lambda design_system: brand(design_system).summary(),
-    "plan": lambda brief, design_system, slides=None: planner.plan(brief, brand(design_system), slides),
+    "plan": lambda brief, design_system=None, slides=None: planner.plan(brief, brand(design_system), slides),
     "find_images": find_images,
     "get_image": get_image,
     "grade_options": grade_options,
@@ -106,7 +108,7 @@ METHODS = {
     "editable_grade": editable_grade,
     "find_icons": find_icons,
     "get_icon": get_icon,
-    "review": lambda tree, design_system, copy=None: observer.review(tree, brand(design_system), copy),
+    "review": lambda tree, design_system=None, copy=None: observer.review(tree, brand(design_system), copy),
     "ping": lambda: "pong",
 }
 

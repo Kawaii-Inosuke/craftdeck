@@ -13,7 +13,7 @@ use crate::live_tests::{Harness, has_text, text_center, texts};
 /// The window's agents link with the suite's flag `mcp_flag`; the launcher lets no agents in, so no
 /// server starts.
 fn with_agents(h: &mut Harness, mcp_flag: bool) {
-    h.app.agents = Some(Agents::new(None, "Lumen test".into(), AgentSwitch::fixed(mcp_flag, false), Box::new(|_, _| None)));
+    h.app.agents = Some(Agents::new(None, "SketchDeck test".into(), AgentSwitch::fixed(mcp_flag, false), Box::new(|_, _| None)));
 }
 
 /// Preferences, then AI agents… from them.

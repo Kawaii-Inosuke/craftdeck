@@ -52,11 +52,11 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub fn window_failed(error: &str, backend_set: bool, tried: Option<&str>) -> String {
     let hint = if let Some(apis) = tried {
         trf(
-            "Lumen tried {apis}, then again with lower requirements on the power-saving GPU. Updating the graphics driver often helps.",
+            "SketchDeck tried {apis}, then again with lower requirements on the power-saving GPU. Updating the graphics driver often helps.",
             &[("apis", &apis)],
         )
     } else if backend_set {
-        tr("WGPU_BACKEND is set and names the graphics API to use; unsetting it lets Lumen choose.").to_string()
+        tr("WGPU_BACKEND is set and names the graphics API to use; unsetting it lets SketchDeck choose.").to_string()
     } else if cfg!(windows) {
         // Direct3D 12 and OpenGL are both offered, but wgpu keeps the Direct3D 12 adapter it picked
         // even when its device then fails, so naming OpenGL alone can still help.
@@ -65,7 +65,7 @@ pub fn window_failed(error: &str, backend_set: bool, tried: Option<&str>) -> Str
 
 set WGPU_BACKEND=gl
 lumen.exe",
-            tr("Updating the graphics driver often helps. To use OpenGL only, start Lumen from a Command Prompt with:")
+            tr("Updating the graphics driver often helps. To use OpenGL only, start SketchDeck from a Command Prompt with:")
         )
     } else {
         tr("Updating the graphics driver often helps. WGPU_BACKEND (vulkan, gl, metal) names another graphics API to try.").to_string()
@@ -76,7 +76,7 @@ lumen.exe",
 {hint}
 
 {}",
-        trf("Lumen couldn't open its window: {error}", &[("error", &error)]),
+        trf("SketchDeck couldn't open its window: {error}", &[("error", &error)]),
         tr("If it keeps happening, note this message.").to_string()
     )
 }
@@ -306,7 +306,7 @@ pub fn show(app: &mut FigApp, ctx: &Context) {
                 }
                 // Where the app registers itself as the opener of invite links (Windows).
                 if let Some(on) = app.session.invite_links_on() {
-                    if crate::widgets::checkbox(ui, on, tr("Open invite links in Lumen")) {
+                    if crate::widgets::checkbox(ui, on, tr("Open invite links in SketchDeck")) {
                         app.run("collab.registerLinks", json!({"on": !on}));
                     }
                     crate::widgets::label(
@@ -346,40 +346,6 @@ pub fn show(app: &mut FigApp, ctx: &Context) {
                         }
                     }
                 });
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    ui.label(tr("Language"));
-                    // Each language by its own name; System follows the OS (the browser on the web).
-                    let langs = || {
-                        [("system", tr("System"))]
-                            .into_iter()
-                            .chain(i18n::languages().iter().filter(|l| crate::cjk::can_show(l.code)).map(|l| (l.code, l.name)))
-                    };
-                    let on = |code: &str| app.session.prefs.language.eq_ignore_ascii_case(code);
-                    let selected = langs().find(|(code, _)| on(code)).map_or(tr("System"), |(_, name)| name);
-                    let resp = crate::widgets::dropdown(ui, selected, 220.0, None);
-                    let mut pick = None;
-                    // Vertical-only fallback: keep the menu anchored to the dropdown's start edge.
-                    let alt = if ui.style().right_to_left { &[egui::RectAlign::TOP_END] } else { &[egui::RectAlign::TOP_START] };
-                    crate::right::menu_popup(&resp).align_alternatives(alt).show(|ui| {
-                        egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
-                            for (code, name) in langs() {
-                                if crate::right::menu_check(ui, on(code), name, "") {
-                                    pick = Some(code);
-                                    ui.close();
-                                }
-                            }
-                        });
-                    });
-                    if let Some(code) = pick {
-                        app.run("pref.language", json!({"language": code}));
-                        ui.ctx().request_repaint();
-                    }
-                });
-                if let Some(lang) = i18n::current().filter(|l| l.draft) {
-                    let note = trf("{language}: draft translation, waiting for a native speaker's review.", &[("language", &lang.name)]);
-                    crate::widgets::label(ui, &note, t.text_secondary);
-                }
                 // Whether agents may use the open window and what they may do, in a window of its own.
                 #[cfg(not(target_arch = "wasm32"))]
                 if app.agents.is_some() {

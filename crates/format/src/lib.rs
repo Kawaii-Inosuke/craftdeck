@@ -219,6 +219,16 @@ fn stored_dimensions(bytes: &[u8]) -> Result<(u32, u32), String> {
     }
 }
 
+/// What a format error says to the person: the shared format library's own messages name the app
+/// it was written for.
+pub fn message(e: &FormatError) -> String {
+    match e {
+        FormatError::Io(_) => e.to_string(),
+        FormatError::Corrupt(why) => format!("not a valid SketchDeck file: {why}"),
+        FormatError::Newer(v) => format!("this file was saved by a newer SketchDeck (format version {v})"),
+    }
+}
+
 /// Register encoded image bytes with the document; returns the hash and pixel size. A camera raw
 /// file is developed first and the document keeps the developed picture (see [`raw`]).
 pub fn add_image(doc: &mut Document, bytes: Vec<u8>) -> Result<(String, u32, u32), FormatError> {
@@ -987,7 +997,7 @@ fn read_image_index_dims(text: &str) -> BTreeMap<String, (u32, u32)> {
     impl<'de> serde::de::Visitor<'de> for MapVisitor {
         type Value = BTreeMap<String, (u32, u32)>;
         fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            f.write_str("a Lumen document object")
+            f.write_str("a SketchDeck document object")
         }
         fn visit_map<A: serde::de::MapAccess<'de>>(self, mut m: A) -> Result<Self::Value, A::Error> {
             let mut dims = BTreeMap::new();
