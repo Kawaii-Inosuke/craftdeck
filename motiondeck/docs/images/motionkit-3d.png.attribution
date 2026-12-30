@@ -1,0 +1,8 @@
+asset:        motionkit-3d.png
+title:        Motion Classic 3D
+author:       Motion contributors
+source:       original work (headless render of the Motion UI via crates/ui-egui/examples/snapshot.rs)
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-10-01 by Claude (agent) for the Dojo team
+notes:        Screenshot of Motion only, showing procedurally generated demo content from crates/engine/src/demo.rs and built-in effects. Motion Classic 3D: the demo "3D Showcase" composition in Custom View 1, showing intersecting 3D planes, spot-light shadows, the camera frustum and light wireframes.

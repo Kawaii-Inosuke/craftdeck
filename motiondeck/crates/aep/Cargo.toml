@@ -1,0 +1,26 @@
+[package]
+name = "motionkit-aep"
+description = "After Effects projects: the .aep (RIFX 'Egg!') / .aepx container as a lossless chunk tree with a typed view, import into a MotionDeck project and export back to .aep with every chunk built in code; each reports everything it does not carry over"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-mime = { workspace = true }
+dojo-aep = { workspace = true }
+dojo-cms = { workspace = true }
+motionkit-time = { workspace = true }
+motionkit-color = { workspace = true }
+motionkit-keyframe = { workspace = true }
+motionkit-project = { workspace = true }
+motionkit-effects = { workspace = true }
+log = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

@@ -1,0 +1,37 @@
+[package]
+name = "motionkit-automation"
+description = "MotionDeck MCP server (JSON-RPC 2.0 over stdio) over a headless session or bridged to the running app's control channel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-jsonrpc = { workspace = true }
+dojo-mime = { workspace = true }
+motionkit-engine = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+image = { workspace = true }
+motionkit-model = { workspace = true }
+# `motionkit-cli mcp` in the open window: the shared live client and agent settings
+# (`dojo-control`), and the challenge handshake of the window's control server (`dojo-automation`).
+dojo-automation = { workspace = true, features = ["agents"] }
+dojo-control = { workspace = true, features = ["agents"] }
+# The `--control` token file's "written at" time in messages.
+chrono = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[target.'cfg(any(unix, windows))'.dependencies]
+cap-std = { workspace = true }
+same-file = { workspace = true }
+
+[dev-dependencies]
+motionkit-script = { workspace = true }
+motionkit-host = { workspace = true }
+tempfile = { workspace = true }

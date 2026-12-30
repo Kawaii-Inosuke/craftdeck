@@ -1,0 +1,8 @@
+asset:        dojo-logo.svg
+title:        Dojo wordmark (symbol + "DOJO"), dark ink for light backgrounds
+author:       Dojo Team
+source:       original work (first-party Dojo brand asset supplied by the Dojo Team)
+license:      LicenseRef-Dojo-Trademark — Dojo name, wordmark and logos are trademarks of the Dojo Team, not open source; usable only unmodified and only in the context of Video, under docs/brand/LICENSE-brand.txt. Not covered by the project's MIT OR Apache-2.0 license.
+license-file: docs/brand/LICENSE-brand.txt
+added:        2026-10-01 by Claude (agent) for the Dojo team
+notes:        SVG. Bundled in the app (About dialog, Home screen) and shown in the README header. First-party brand mark: the one exception to the open-licence rule (`AGENTS.md`, `## This repository`: attribution). Forks and modified versions must remove it (docs/brand/LICENSE-brand.txt).

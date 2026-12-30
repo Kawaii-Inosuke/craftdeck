@@ -1,0 +1,8 @@
+asset:        motionkit-render-queue.png
+title:        Motion Render Queue panel with the demo compositions queued for H.264 and ProRes export
+author:       Motion contributors
+source:       original work (headless render of the Motion UI via crates/ui-egui/examples/snapshot.rs)
+license:      MIT OR Apache-2.0
+license-file:
+added:        2026-10-01 by Claude (agent) for the Dojo team
+notes:        Screenshot of Motion only, showing procedurally generated demo content from crates/engine/src/demo.rs and built-in effects. Motion Render Queue panel with the demo compositions queued for H.264 and ProRes export.

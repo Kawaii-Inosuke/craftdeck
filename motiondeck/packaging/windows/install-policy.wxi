@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Include xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Choose scope before launch checks and directory costing. Never move an existing copy. -->
+  <!-- Only for me leaves ALLUSERS unset. Publishing ALLUSERS=2 here makes FindRelatedProducts treat the run as
+       per-machine and skip the existing per-user copy, so an interactive upgrade installs beside it
+       (two registered products, and uninstall leaves files behind). Checked with real msiexec runs. -->
+  <Property Id="INSTALLFOLDER" Secure="yes" />
+  <Property Id="DOJO_SCOPE" Value="user" Secure="yes" />
+  <Property Id="DOJO_U_DIR" Secure="yes"><RegistrySearch Id="DOJO_U_DIRSearch" Root="HKCU" Key="Software\MotionDeck" Name="InstallDir" Type="raw" /></Property>
+  <SetProperty Id="DOJO_USER_DIR" Action="DojoUFromDIR" Value="[DOJO_U_DIR]" After="AppSearch" Sequence="both" Condition="NOT DOJO_USER_DIR AND DOJO_U_DIR" />
+  <Property Id="DOJO_U_FOLDER" Secure="yes"><RegistrySearch Id="DOJO_U_FOLDERSearch" Root="HKCU" Key="Software\MotionDeck" Name="InstallFolder" Type="raw" /></Property>
+  <SetProperty Id="DOJO_USER_DIR" Action="DojoUFromFOLDER" Value="[DOJO_U_FOLDER]" After="DojoUFromDIR" Sequence="both" Condition="NOT DOJO_USER_DIR AND DOJO_U_FOLDER" />
+  <Property Id="DOJO_U_PATH" Secure="yes"><RegistrySearch Id="DOJO_U_PATHSearch" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\motionkit.exe" Name="Path" Type="raw" /></Property>
+  <SetProperty Id="DOJO_USER_DIR" Action="DojoUFromPATH" Value="[DOJO_U_PATH]" After="DojoUFromFOLDER" Sequence="both" Condition="NOT DOJO_USER_DIR AND DOJO_U_PATH" />
+  <Property Id="DOJO_U_EXEFOLDER" Secure="yes"><RegistrySearch Id="DOJO_ULegacyFolder" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\motionkit.exe" Type="file" /></Property>
+  <Property Id="DOJO_U_EXE" Secure="yes"><RegistrySearch Id="DOJO_ULegacyExe" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\motionkit.exe" Type="file"><FileSearch Id="DOJO_ULegacyFile" Name="motionkit.exe" /></RegistrySearch></Property>
+  <SetProperty Id="DOJO_USER_DIR" Action="DojoUFromLegacyExe" Value="[DOJO_U_EXEFOLDER]" After="DojoUFromPATH" Sequence="both" Condition="NOT DOJO_USER_DIR AND DOJO_U_EXEFOLDER AND DOJO_U_EXE" />
+  <Property Id="DOJO_USER_DIR" Secure="yes" />
+  <Property Id="DOJO_M_DIR" Secure="yes"><RegistrySearch Id="DOJO_M_DIRSearch" Root="HKLM" Key="Software\MotionDeck" Name="InstallDir" Type="raw" /></Property>
+  <SetProperty Id="DOJO_MACHINE_DIR" Action="DojoMFromDIR" Value="[DOJO_M_DIR]" After="DojoUFromLegacyExe" Sequence="both" Condition="NOT DOJO_MACHINE_DIR AND DOJO_M_DIR" />
+  <Property Id="DOJO_M_FOLDER" Secure="yes"><RegistrySearch Id="DOJO_M_FOLDERSearch" Root="HKLM" Key="Software\MotionDeck" Name="InstallFolder" Type="raw" /></Property>
+  <SetProperty Id="DOJO_MACHINE_DIR" Action="DojoMFromFOLDER" Value="[DOJO_M_FOLDER]" After="DojoMFromDIR" Sequence="both" Condition="NOT DOJO_MACHINE_DIR AND DOJO_M_FOLDER" />
+  <Property Id="DOJO_M_PATH" Secure="yes"><RegistrySearch Id="DOJO_M_PATHSearch" Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\motionkit.exe" Name="Path" Type="raw" /></Property>
+  <SetProperty Id="DOJO_MACHINE_DIR" Action="DojoMFromPATH" Value="[DOJO_M_PATH]" After="DojoMFromFOLDER" Sequence="both" Condition="NOT DOJO_MACHINE_DIR AND DOJO_M_PATH" />
+  <Property Id="DOJO_M_EXEFOLDER" Secure="yes"><RegistrySearch Id="DOJO_MLegacyFolder" Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\motionkit.exe" Type="file" /></Property>
+  <Property Id="DOJO_M_EXE" Secure="yes"><RegistrySearch Id="DOJO_MLegacyExe" Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\motionkit.exe" Type="file"><FileSearch Id="DOJO_MLegacyFile" Name="motionkit.exe" /></RegistrySearch></Property>
+  <SetProperty Id="DOJO_MACHINE_DIR" Action="DojoMFromLegacyExe" Value="[DOJO_M_EXEFOLDER]" After="DojoMFromPATH" Sequence="both" Condition="NOT DOJO_MACHINE_DIR AND DOJO_M_EXEFOLDER AND DOJO_M_EXE" />
+  <Property Id="DOJO_MACHINE_DIR" Secure="yes" />
+  <SetProperty Id="DOJO_SCOPE" Action="DojoPreferMachineScope" Value="machine" After="DojoMFromLegacyExe" Sequence="ui" Condition="ALLUSERS = 1 OR (DOJO_MACHINE_DIR AND NOT DOJO_USER_DIR)" />
+  <SetProperty Id="INSTALLFOLDER" Action="DojoRestoreUserFolder" Value="[DOJO_USER_DIR]" Before="CostInitialize" Sequence="both" Condition="NOT INSTALLFOLDER AND ALLUSERS &lt;&gt; 1 AND DOJO_USER_DIR" />
+  <!-- The wizard can change the context after Windows Installer has already resolved Program Files for the first one.
+       Give the new-install folder explicitly so Everyone never lands in the profile and Only for me never lands in Program Files. -->
+  <?if $(sys.BUILDARCH) = x86 ?>
+  <SetProperty Id="INSTALLFOLDER" Action="DojoDefaultMachineFolder" Value="[%ProgramFiles(x86)]\CraftDeck\MotionDeck\" After="DojoRestoreUserFolder" Sequence="ui" Condition="NOT INSTALLFOLDER AND ALLUSERS = 1 AND VersionNT64" />
+  <SetProperty Id="INSTALLFOLDER" Action="DojoDefaultMachineFolder32" Value="[%ProgramFiles]\CraftDeck\MotionDeck\" After="DojoDefaultMachineFolder" Sequence="ui" Condition="NOT INSTALLFOLDER AND ALLUSERS = 1 AND NOT VersionNT64" />
+  <SetProperty Id="INSTALLFOLDER" Action="DojoDefaultUserFolder" Value="[LocalAppDataFolder]Programs\CraftDeck\MotionDeck\" After="DojoDefaultMachineFolder32" Sequence="ui" Condition="NOT INSTALLFOLDER AND ALLUSERS &lt;&gt; 1" />
+  <?else?>
+  <SetProperty Id="INSTALLFOLDER" Action="DojoDefaultMachineFolder" Value="[%ProgramW6432]\CraftDeck\MotionDeck\" After="DojoRestoreUserFolder" Sequence="ui" Condition="NOT INSTALLFOLDER AND ALLUSERS = 1" />
+  <SetProperty Id="INSTALLFOLDER" Action="DojoDefaultUserFolder" Value="[LocalAppDataFolder]Programs\CraftDeck\MotionDeck\" After="DojoDefaultMachineFolder" Sequence="ui" Condition="NOT INSTALLFOLDER AND ALLUSERS &lt;&gt; 1" />
+  <?endif?>
+  <SetProperty Id="INSTALLFOLDER" Action="DojoRestoreMachineFolder" Value="[DOJO_MACHINE_DIR]" Before="DojoRestoreUserFolder" Sequence="both" Condition="NOT INSTALLFOLDER AND ALLUSERS = 1 AND DOJO_MACHINE_DIR" />
+  <Launch Condition="Installed OR ALLUSERS &lt;&gt; 1 OR NOT DOJO_USER_DIR" Message="This app is already installed for your account. Choose Only for me to update it, or uninstall that copy before changing who it is installed for." />
+  <Launch Condition="Installed OR ALLUSERS = 1 OR NOT DOJO_MACHINE_DIR" Message="This app is already installed for everyone. Choose Everyone to update it, or pass ALLUSERS=1 to msiexec. Uninstall that copy before changing who it is installed for." />
+  <UI>
+    <TextStyle Id="DojoScopeText" FaceName="Segoe UI" Size="9" />
+    <TextStyle Id="DojoScopeTitle" FaceName="Segoe UI" Size="12" Bold="yes" />
+    <Dialog Id="DojoScopeDlg" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes">
+      <Control Id="Title" Type="Text" X="20" Y="15" Width="330" Height="30" Text="{\DojoScopeTitle}Who should use [ProductName]?" />
+      <Control Id="Info" Type="Text" X="20" Y="50" Width="330" Height="30" Text="{\DojoScopeText}An update keeps the existing folder. New copies use the CraftDeck folder under Programs." />
+      <Control Id="Scope" Type="RadioButtonGroup" X="20" Y="88" Width="330" Height="60" Property="DOJO_SCOPE">
+        <RadioButtonGroup Property="DOJO_SCOPE">
+          <RadioButton Value="user" X="0" Y="0" Width="330" Height="20" Text="Only for me (no administrator permission needed)" />
+          <RadioButton Value="machine" X="0" Y="30" Width="330" Height="20" Text="Everyone on this computer (asks an administrator)" />
+        </RadioButtonGroup>
+      </Control>
+      <Control Id="Next" Type="PushButton" X="214" Y="182" Width="66" Height="20" Default="yes" Text="Next">
+        <Publish Property="ALLUSERS" Value="1" Order="1" Condition="DOJO_SCOPE = &quot;machine&quot;" />
+        <Publish Property="ALLUSERS" Value="{}" Order="2" Condition="DOJO_SCOPE = &quot;user&quot;" />
+        <Publish Property="MSIINSTALLPERUSER" Value="{}" Order="3" Condition="DOJO_SCOPE = &quot;machine&quot;" />
+        <Publish Property="MSIINSTALLPERUSER" Value="1" Order="4" Condition="DOJO_SCOPE = &quot;user&quot;" />
+        <Publish Event="EndDialog" Value="Return" Order="5" />
+      </Control>
+      <Control Id="Cancel" Type="PushButton" X="290" Y="182" Width="60" Height="20" Cancel="yes" Text="Cancel"><Publish Event="EndDialog" Value="Exit" /></Control>
+    </Dialog>
+  </UI>
+  <InstallUISequence>
+    <Show Dialog="DojoScopeDlg" After="DojoPreferMachineScope" Condition="NOT Installed AND NOT REMOVE AND UILevel = 5" />
+    <!-- Related-product discovery runs once, so full UI must choose its context first. -->
+    <FindRelatedProducts After="DojoScopeDlg" />
+  </InstallUISequence>
+</Include>

@@ -1,0 +1,18 @@
+[package]
+name = "motionkit-psd"
+description = "Photoshop PSD/PSB reader (layers, groups, masks, blend modes, text, layer effects, adjustment layers; 8/16/32-bit, RGB/CMYK/Gray/Lab/Indexed, raw/RLE/ZIP) and a minimal writer, from Adobe's published file format specification"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-psd = { workspace = true }
+dojo-codepage = { workspace = true }
+
+[dev-dependencies]
+dojo-psd = { workspace = true, features = ["testgen"] }
+miniz_oxide = "0.9"

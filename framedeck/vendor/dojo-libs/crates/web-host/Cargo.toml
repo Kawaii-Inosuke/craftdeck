@@ -1,0 +1,35 @@
+[package]
+name = "dojo-web-host"
+description = "The host messages between a DojoVideo91 app's web build and the page that hosts it: one contract and one bridge for every app."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+# Already in every web build's Cargo.lock through eframe.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+dojo-host = { workspace = true }
+dojo-platform = { workspace = true, features = ["browser"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "Blob",
+    "CustomEvent",
+    "CustomEventInit",
+    "Document",
+    "Element",
+    "Event",
+    "EventTarget",
+    "File",
+    "FileList",
+    "HtmlElement",
+    "HtmlInputElement",
+    "Location",
+    "MessageEvent",
+    "Node",
+    "Window",
+] }
+
+[lints]
+workspace = true

@@ -1,0 +1,40 @@
+[package]
+autotests = false
+name = "dojo-keymap"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Keyboard bindings for the DojoEffects91 suite: chords, keymaps, conflicts, overrides and shortcut-set import"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The `.kys` reader.
+dojo-xml = { workspace = true }
+egui = { workspace = true, optional = true }
+dojo-i18n = { workspace = true }
+dojo-host = { workspace = true }
+# Chords and command refs are held in `Tracked` models.
+dojo-tracked = { workspace = true }
+dojo-ui-macros = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+global-hotkey = { version = "0.9", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+dojo-win32 = { workspace = true, optional = true }
+
+# The systems where global-hotkey grabs keys through X11.
+[target.'cfg(any(target_os = "linux", target_os = "dragonfly", target_os = "freebsd", target_os = "openbsd", target_os = "netbsd"))'.dependencies]
+x11rb = { version = "0.13.1", optional = true }
+
+[features]
+# The egui key conversions.
+egui = ["dep:egui", "dojo-host/ui"]
+# System-wide hotkeys (the `global` module); not built for wasm32.
+global = ["dep:dojo-win32", "dep:global-hotkey", "dep:x11rb"]

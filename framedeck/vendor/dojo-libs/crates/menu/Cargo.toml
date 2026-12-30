@@ -1,0 +1,39 @@
+[package]
+name = "dojo-menu"
+description = "A DojoVideo91 app's menus: layouts for macOS, Windows, Linux and the web, shortcuts from dojo-keymap, a macOS backend (in dojo-window), and key equivalents fed back to egui."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+# All tests share the integration binary, including the AppKit main-thread probe.
+test = false
+
+[dependencies]
+dojo-behavior = { workspace = true }
+dojo-host = { workspace = true }
+dojo-i18n = { workspace = true, features = ["collate"] }
+dojo-keymap = { workspace = true, features = ["egui"] }
+dojo-quit = { workspace = true, features = ["ui"] }
+dojo-theme = { workspace = true }
+dojo-ui = { workspace = true }
+dojo-window = { workspace = true, features = ["appkit"] }
+egui = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[features]
+suite = ["screen-testing", "dojo-ui/suite"]
+screen-testing = ["dojo-ui/testing"]
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+harness = false
+required-features = ["screen-testing"]
+
+# The test reads AppKit's menu bar back and feeds it real events, through safe objc2 calls.
+[lints]
+workspace = true

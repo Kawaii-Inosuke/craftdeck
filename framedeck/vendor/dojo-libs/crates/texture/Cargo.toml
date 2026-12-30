@@ -1,0 +1,33 @@
+[package]
+name = "dojo-texture"
+description = "Bounded linear float image planes and texture sampling"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+dds = ["dep:dds", "dep:bytemuck"]
+parallel = ["dep:rayon"]
+png = ["dep:dojo-image-codecs"]
+tiff = ["dep:dojo-image-codecs"]
+hdr = ["dep:dojo-hdr"]
+exr = ["dep:dojo-exr", "dojo-exr/decode"]
+decode = ["png", "tiff", "hdr", "exr"]
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-exr = { workspace = true, optional = true }
+dojo-hdr = { workspace = true, optional = true }
+dojo-image-codecs = { workspace = true, optional = true }
+rayon = { workspace = true, optional = true }
+thiserror = { workspace = true }
+
+# Same decoder used by MaterialDojo; no parallel backend enabled.
+dds = { version = "0.2.0", default-features = false, optional = true }
+bytemuck = { workspace = true, optional = true }
+

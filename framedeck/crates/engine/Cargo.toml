@@ -1,0 +1,68 @@
+[package]
+name = "videokit-engine"
+description = "Video engine façade: session, command registry, history, media pool"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# Speech-to-text with Whisper (candle, CPU). Off by default and in wasm builds.
+whisper = ["dojo-asr/candle"]
+# Speech-model downloads over HTTPS.
+speech-download = ["dojo-asr/download"]
+# Natural voices for Text to Speech: Kokoro-82M on candle (CPU) and their download.
+neural-voices = ["videokit-tts/kokoro", "videokit-tts/download", "speech-download"]
+
+[dependencies]
+# `control`: the agent settings saved in the preferences (`integrations`); no UI and no network, every target.
+dojo_video91 = { workspace = true, features = ["keymap", "control"] }
+videokit-time = { workspace = true }
+videokit-geom = { workspace = true }
+videokit-color = { workspace = true }
+videokit-frame = { workspace = true }
+videokit-media = { workspace = true }
+dojo-media = { workspace = true, features = ["mxf", "serde"] }
+videokit-codecs = { workspace = true }
+videokit-project = { workspace = true }
+videokit-edit = { workspace = true }
+videokit-render = { workspace = true }
+videokit-scopes = { workspace = true }
+videokit-text = { workspace = true }
+videokit-audio-dsp = { workspace = true }
+videokit-export = { workspace = true }
+videokit-format = { workspace = true }
+videokit-interchange = { workspace = true }
+videokit-captions = { workspace = true }
+dojo-asr = { workspace = true }
+videokit-tts = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+roxmltree = { workspace = true }
+chrono = { workspace = true }
+dojo-docpath = { workspace = true }
+dojo-docx = { workspace = true }
+dojo-wordmodel = { workspace = true }
+dojo-xml = { workspace = true }
+dojo-zip = { workspace = true }
+web-time = "1"
+image = { version = "0.25", default-features = false, features = ["png", "gif"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+dirs = "7"
+
+[dev-dependencies]
+videokit-testkit = { workspace = true }
+tempfile = "3"
+videokit-audio-dsp = { workspace = true, features = ["test-util"] }
+rayon = { workspace = true }
+videokit-dng = { workspace = true, features = ["writer"] }
+videokit-isobmff = { workspace = true }
+# Matroska files with a Dolby Vision configuration for the Dolby Vision tests
+videokit-matroska = { workspace = true }

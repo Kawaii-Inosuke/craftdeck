@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <?ifndef HasDojoFontLicences ?>
+  <?define HasDojoFontLicences=0 ?>
+  <?endif?>
+  <Package Name="FrameDeck" Manufacturer="Learning Machines LLC" Version="$(var.Version)" UpgradeCode="31E6FB14-9DBC-41DD-B24B-26B71FB31B62" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="FrameDeck video editor" Manufacturer="Learning Machines LLC" />
+    <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of FrameDeck is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="VideoIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="VideoIcon.ico" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="DojoSuiteFolder" Name="CraftDeck">
+        <Directory Id="INSTALLFOLDER" Name="FrameDeck" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="FrameDeck" Level="1">
+      <?if $(var.HasDojoFontLicences) = 1 ?>
+      <ComponentGroupRef Id="DojoFontLicences" />
+      <?endif?>
+      <ComponentGroupRef Id="VideoFiles" />
+    </Feature>
+  <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" Condition="NOT Installed" />
+    </UI>
+  </Package>
+
+  <Fragment>
+    <?if $(var.HasDojoFontLicences) = 1 ?>
+    <ComponentGroup Id="DojoFontLicences" Directory="INSTALLFOLDER">
+      <Files Include="$(var.DocsDir)\**" />
+    </ComponentGroup>
+    <?endif?>
+    <ComponentGroup Id="VideoFiles" Directory="INSTALLFOLDER">
+      <Component Id="VideoApp" Guid="15933017-925B-4963-8992-52000EB26AAA">
+        <File Id="VideoNotice" Source="$(var.BinDir)\NOTICE" KeyPath="no" />
+        <File Id="VideoExe" Source="$(var.BinDir)\videokit.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="FrameDeck" Description="FrameDeck video editor" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="VideoIcon.ico" IconIndex="0" />
+        </File>
+
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\videokit.exe" Value="[#VideoExe]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\FrameDeck" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <Component Id="VideoCli">
+        <File Id="VideoCliExe" Source="$(var.BinDir)\videokit-cli.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

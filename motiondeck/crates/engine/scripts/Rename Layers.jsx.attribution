@@ -1,0 +1,7 @@
+asset:        Rename Layers.jsx
+title:        Motion sample script (Rename Layers)
+author:       Motion contributors
+source:       original work
+license:      MIT OR Apache-2.0
+added:        2026-10-03 by Motion contributors (M13.1)
+notes:        Written from scratch for Motion against the documented scripting behaviour; not derived from any Adobe sample.

@@ -1,0 +1,170 @@
+//! Software updates. CraftDeck, the suite launcher, installs and updates MotionDeck, so the app's
+//! own updater is switched off: it never checks a server (not at start, not on request), opens no
+//! prompt, and there is no Check for Updates menu item. A request to check
+//! (`app.checkForUpdates`) answers "Updates are managed by CraftDeck." The updater's dialogs stay
+//! for a status a test puts in place.
+
+use crate::MotionApp;
+
+#[cfg(not(target_arch = "wasm32"))]
+use dojo_ui::dialog::DialogResult;
+#[cfg(not(target_arch = "wasm32"))]
+use dojo_update::stack_dialogs::{CheckChoice, UpdateCheckDialog};
+#[cfg(not(target_arch = "wasm32"))]
+use dojo_update::updater::{Action, Status, Updater};
+
+pub(crate) struct Runtime {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) updater: Updater,
+    pub(crate) manual_window_open: bool,
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) status_message: Option<String>,
+}
+
+impl Default for Runtime {
+    fn default() -> Self {
+        Self {
+            #[cfg(not(target_arch = "wasm32"))]
+            updater: Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")),
+            manual_window_open: false,
+            #[cfg(target_arch = "wasm32")]
+            status_message: None,
+        }
+    }
+}
+
+impl MotionApp {
+    /// Kept for the desktop host: the app never checks for updates at start (CraftDeck updates it),
+    /// whatever `on` says.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn set_startup_update_check(&mut self, on: bool) {
+        let _ = on;
+    }
+}
+
+/// Restart to Update. With unsaved changes the result dialog closes and the window is asked to
+/// close, so the unsaved-changes prompt opens. Cancel there leaves the update ready. An open
+/// startup prompt keeps its own Restart to Update and save-first note, so the window stays open.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn restart_to_update(rt: &mut Runtime, ctx: &egui::Context, clean: bool) {
+    if clean {
+        rt.updater.restart_to_update();
+        return;
+    }
+    rt.manual_window_open = false;
+    rt.updater.dismiss_status();
+    if rt.updater.prompt_open() {
+        return;
+    }
+    // Without a prompt this only takes the close a finished installation queued, so a save after
+    // Cancel does not close the app.
+    let _ = rt.updater.take_close(true);
+    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+}
+
+/// The answer to every update check: CraftDeck updates the app.
+pub(crate) const MANAGED: &str = "Updates are managed by CraftDeck.";
+
+/// A request to check for updates: never checks; says CraftDeck manages updates.
+pub(crate) fn check(app: &mut MotionApp) -> Result<(), String> {
+    app.ui.status = MANAGED.into();
+    Err(MANAGED.into())
+}
+
+pub(crate) fn tick(app: &mut MotionApp, ctx: &egui::Context) {
+    #[cfg(not(target_arch = "wasm32"))]
+    app.updates_rt.updater.tick(ctx);
+    #[cfg(target_arch = "wasm32")]
+    let _ = (app, ctx);
+}
+
+/// Whether the check result dialog shows this frame: whenever the status is not idle, or while a
+/// requested check runs (`check_requested`; the app requests none).
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn result_window_open(open: bool, status: &Status, check_requested: bool) -> bool {
+    !matches!(status, Status::Idle) || (open && check_requested)
+}
+
+/// One pass of the update flow, before the dialog host runs: answers the result dialog closed in
+/// the last pass, drives the update prompt, and keeps the result dialog open and current while it
+/// the updater has something to report.
+pub(crate) fn show(app: &mut MotionApp, ctx: &egui::Context) {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        // The restart helper is scheduled before the app closes, so no update starts over unsaved work.
+        let clean = !app.session.is_dirty();
+        // Answered before the dialog is kept open below, so a dismissed outcome does not open again at once.
+        match app.framework_dialogs.take::<UpdateCheckDialog>() {
+            // No check runs: CraftDeck updates the app.
+            Some(DialogResult::Ok(CheckChoice::CheckNow | CheckChoice::CheckAgain)) => app.ui.status = MANAGED.into(),
+            Some(DialogResult::Ok(CheckChoice::RestartToUpdate)) => restart_to_update(&mut app.updates_rt, ctx, clean),
+            Some(DialogResult::Ok(CheckChoice::Update)) => {
+                app.updates_rt.updater.request_install(clean);
+            }
+            Some(DialogResult::Ok(CheckChoice::Download)) => ctx.open_url(egui::OpenUrl::new_tab(crate::UPDATE_APP.releases_url())),
+            // Closing the dialog dismisses the outcome it showed.
+            Some(_) => {
+                app.updates_rt.manual_window_open = false;
+                app.updates_rt.updater.dismiss_status();
+            }
+            None => {}
+        }
+        match app.updates_rt.updater.run(&mut app.framework_dialogs, clean) {
+            Action::OpenUrl(url) => ctx.open_url(egui::OpenUrl::new_tab(url)),
+            Action::Close => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            _ => {}
+        }
+        let rt = &mut app.updates_rt;
+        rt.manual_window_open = result_window_open(rt.manual_window_open, rt.updater.status(), false);
+        let shows = rt.manual_window_open;
+        let (status, installing, message) = (rt.updater.status().clone(), rt.updater.is_installing(), rt.updater.status_message());
+        let dialogs = &mut app.framework_dialogs;
+        if shows && !dialogs.is_open::<UpdateCheckDialog>() {
+            dialogs.open(UpdateCheckDialog::new(env!("CARGO_PKG_VERSION")));
+        } else if !shows && dialogs.is_open::<UpdateCheckDialog>() {
+            dialogs.cancel::<UpdateCheckDialog>(ctx);
+        }
+        if let Some(dialog) = dialogs.get_mut::<UpdateCheckDialog>() {
+            dialog.set_status(status);
+            dialog.set_installing(installing);
+            dialog.set_message(message);
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    if app.updates_rt.manual_window_open && app.updates_rt.status_message.is_some() {
+        let mut open = true;
+        let mut close = false;
+        egui::Window::new(crate::i18n::tr("Check for Updates"))
+            .open(&mut open)
+            .resizable(false)
+            .collapsible(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
+            .show(ctx, |ui| {
+                if let Some(msg) = &app.updates_rt.status_message {
+                    ui.label(msg);
+                }
+                ui.add_space(8.0);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.button(crate::i18n::tr("Close")).clicked() {
+                        close = true;
+                    }
+                });
+            });
+        if !open || close {
+            app.updates_rt.manual_window_open = false;
+            app.updates_rt.status_message = None;
+        }
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod tests {
+    #[test]
+    fn an_update_check_says_craftdeck_manages_updates() {
+        let mut app = crate::MotionApp::new(motionkit_engine::Session::default());
+        assert_eq!(super::check(&mut app).unwrap_err(), "Updates are managed by CraftDeck.");
+        assert_eq!(app.ui.status, "Updates are managed by CraftDeck.");
+        assert!(!app.updates_rt.manual_window_open, "no check result dialog opens");
+    }
+}

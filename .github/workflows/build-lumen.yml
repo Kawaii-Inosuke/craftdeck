@@ -29,23 +29,24 @@ jobs:
     timeout-minutes: 150
     defaults:
       run:
-        working-directory: figma-opensource
+        working-directory: repo/sketchdeck
     steps:
-      # The app and craft-libs sit side by side, the same as on the dev machine.
+      # One repo holds all CraftDeck apps; SketchDeck is in sketchdeck/ and finds craft-libs at ../craft-libs,
+      # so craft-libs is checked out inside the repo folder (it's gitignored there), the same as on the dev machine.
       - uses: actions/checkout@v4
         with:
-          path: figma-opensource
+          path: repo
       - uses: actions/checkout@v4
         with:
           repository: storytold/craft-libs
           ref: d45308b704a4c60e3538c38294b911ba6fa514f0
-          path: craft-libs
+          path: repo/craft-libs
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: figma-opensource -> target
+          workspaces: repo/sketchdeck -> target
 
       - name: Linux libraries
         if: runner.os == 'Linux'
@@ -235,11 +236,11 @@ jobs:
         with:
           name: ${{ matrix.name }}
           path: |
-            figma-opensource/dist/*.zip
-            figma-opensource/dist/*.tar.gz
-            figma-opensource/dist/*.exe
-            figma-opensource/dist/*.dmg
-            figma-opensource/dist/*.AppImage
+            repo/sketchdeck/dist/*.zip
+            repo/sketchdeck/dist/*.tar.gz
+            repo/sketchdeck/dist/*.exe
+            repo/sketchdeck/dist/*.dmg
+            repo/sketchdeck/dist/*.AppImage
           retention-days: 7
 
   # On a version tag (v1.0, v1.1 ...): put the downloads on the Releases page for good. If the Mac build failed

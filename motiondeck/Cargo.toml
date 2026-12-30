@@ -1,0 +1,281 @@
+[workspace]
+exclude = ["vendor"]
+resolver = "3"
+members = ["crates/*", "apps/*", "xtask"]
+default-members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "0.27.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+
+[workspace.dependencies]
+dojo-platform = { path = "vendor/dojo-libs/crates/platform" }
+dojo-zip = { path = "vendor/dojo-libs/crates/zip" }
+dojo-preview-policy = { path = "vendor/dojo-libs/crates/preview-policy" }
+dojo-timeline = { path = "vendor/dojo-libs/crates/timeline", default-features = false }
+dojo-mime = { path = "vendor/dojo-libs/crates/mime", version = "0.1.0" }
+dojo-cms = { path = "vendor/dojo-libs/crates/cms", version = "0.1.0" }
+dojo-pdf = { path = "vendor/dojo-libs/crates/pdf", version = "=0.1.0", default-features = false, features = ["read"] }
+dojo-docpath = { path = "vendor/dojo-libs/crates/docpath", version = "0.1.0" }
+dojo-jsonrpc = { path = "vendor/dojo-libs/crates/jsonrpc", version = "0.1.0" }
+dojo-ecproj-format = { path = "vendor/dojo-libs/crates/ecproj-format", version = "0.1.0" }
+dojo-ps = { path = "vendor/dojo-libs/crates/ps", version = "0.1.0", default-features = false, features = ["read"] }
+dojo-exr = { path = "vendor/dojo-libs/crates/exr", version = "0.1.0" }
+dojo-gif = { path = "vendor/dojo-libs/crates/gif", version = "0.1.0" }
+dojo-tga = { path = "vendor/dojo-libs/crates/tga", version = "0.1.0" }
+dojo-codepage = { path = "vendor/dojo-libs/crates/codepage", version = "0.1.0" }
+dojo-svg = { path = "vendor/dojo-libs/crates/svg", version = "0.1.0" }
+dojo-webp = { path = "vendor/dojo-libs/crates/webp", version = "0.1.0" }
+dojo-lottie = { path = "vendor/dojo-libs/crates/lottie", version = "0.1.0" }
+dojo-mesh = { path = "vendor/dojo-libs/crates/mesh", version = "0.1.0", default-features = false, features = ["stl", "obj", "gltf", "fbx"] }
+dojo-texture = { path = "vendor/dojo-libs/crates/texture", version = "0.1.0", default-features = false }
+dojo-aep = { path = "vendor/dojo-libs/crates/aep", version = "0.1.0" }
+# dojo-update: app-specific pretend versions apply to startup and manual checks.
+dojo-update = { path = "vendor/dojo-libs/crates/update", version = "=0.1.0", features = ["ui"] }
+dojo-nightly = { path = "vendor/dojo-libs/crates/nightly" }
+# internal
+# Time is dojo-libs' dojo-time (dojo/motion#4675), named `motionkit_time` in code. Keep its rev with
+# dojo-media-source, dojo-frame and dojo-timeline: their APIs take dojo-time's `Tick`, and one rev makes it the same type.
+motionkit-time = { path = "vendor/dojo-libs/crates/time", package = "dojo-time", version = "0.1.0" }
+motionkit-geom = { path = "crates/geom" }
+motionkit-color = { path = "crates/color" }
+motionkit-raster = { path = "crates/raster" }
+motionkit-path = { path = "crates/path" }
+motionkit-keyframe = { path = "crates/keyframe" }
+motionkit-project = { path = "crates/project" }
+motionkit-text = { path = "crates/text" }
+motionkit-effects = { path = "crates/effects" }
+motionkit-track = { path = "crates/track" }
+motionkit-segment = { path = "crates/segment" }
+motionkit-sam2 = { path = "crates/sam2" }
+motionkit-model = { path = "crates/model" }
+motionkit-render = { path = "crates/render" }
+motionkit-gpu = { path = "crates/gpu" }
+motionkit-media = { path = "crates/media" }
+motionkit-export = { path = "crates/export" }
+motionkit-expr = { path = "crates/expr" }
+motionkit-lottie = { path = "crates/lottie" }
+motionkit-interchange = { path = "crates/interchange" }
+motionkit-pdf = { path = "crates/pdf" }
+motionkit-psd = { path = "crates/psd" }
+motionkit-aep = { path = "crates/aep" }
+motionkit-svg = { path = "crates/svg" }
+motionkit-engine = { path = "crates/engine" }
+motionkit-host = { path = "crates/host" }
+motionkit-ui-egui = { path = "crates/ui-egui" }
+motionkit-automation = { path = "crates/automation" }
+motionkit-script = { path = "crates/script" }
+motionkit-plugin = { path = "crates/plugin" }
+motionkit-helper-host = { path = "crates/helper-host" }
+
+# foundation
+thiserror = "2"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+log = "0.4"
+# The process's own memory use for the memory accountant (#3301; MIT OR Apache-2.0).
+memory-stats = "1.2"
+# All date/time conversion goes through chrono (no hand-rolled calendar code beyond the 400-year range extension; AGENTS.md).
+chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+rayon = "1"
+# std::time::Instant/SystemTime on native; the browser clock on wasm32 (std's panic there).
+web-time = "1"
+gif = "0.14"
+# Only `proptest!`, `prop_assert!` and the prelude strategies are used: no forked or timed-out cases, no `bits` strategies.
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+# scripting (expressions)
+boa_engine = { version = "0.22", default-features = false }
+# WebAssembly effect plug-ins (sandboxed interpreter; MIT/Apache-2.0, pure Rust)
+wasmi = { version = "2", default-features = false, features = ["std", "validate", "wat", "deterministic", "portable-dispatch"] }
+
+# geometry / fonts
+kurbo = { version = "0.13", features = ["serde"] }
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+skrifa = { version = "0.44", default-features = false, features = ["std"] }
+harfrust = { version = "0.12", default-features = false, features = ["std"] }
+exr = "1.74"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+rustix = { version = "1.1", features = ["fs", "process"] }
+same-file = "1.0"
+winapi-util = "0.1"
+cap-std = "4"
+libc = "0.2"
+winx = "0.36.4"
+tempfile = "3.27"
+
+# codecs + containers shared by the DojoEffects91 apps (crates/media, crates/export); keep all in sync, with
+# videokit-media's dojo-libs rev: their types cross between the two.
+dojo-media = { path = "vendor/dojo-libs/crates/media", version = "0.1.0", default-features = false, features = ["isobmff", "matroska"] }
+dojo-media-source = { path = "vendor/dojo-libs/crates/media-source", version = "0.1.0" }
+dojo-frame = { path = "vendor/dojo-libs/crates/frame", version = "0.1.0" }
+dojo-color = { path = "vendor/dojo-libs/crates/color", version = "0.1.0" }
+dojo-color-transform = { path = "vendor/dojo-libs/crates/color-transform", version = "0.1.0" }
+dojo-audio = { path = "vendor/dojo-libs/crates/audio", version = "0.1.0", default-features = false, features = ["aac-decode", "aac-encode", "alac-decode", "opus-decode", "opus-encode", "ac3-decode", "mp3-decode", "mpa-decode"] }
+dojo-video = { path = "vendor/dojo-libs/crates/video", version = "0.1.0", features = ["h264-decode", "h264-encode", "prores", "hevc-encode", "vp9-encode", "av1", "threads"] }
+# Video builds these too, at its rev: one build each.
+dojo-dpx = { path = "vendor/dojo-libs/crates/dpx", version = "0.1.0" }
+dojo-psd = { path = "vendor/dojo-libs/crates/psd", version = "0.1.0" }
+
+# footage decoding: Video's pure-Rust crates, pinned to a revision (plan/adr/0001).
+# Only `crates/media`, `crates/export` and `crates/interchange` may depend on these.
+# At this rev, on Video's main, its reader gives an untagged Dolby Vision movie its base layer's
+# colour.
+videokit-codecs = { path = "vendor/video-snapshot/crates/codecs", package = "videokit-codecs" }
+videokit-media = { path = "vendor/video-snapshot/crates/media", package = "videokit-media" }
+videokit-frame = { path = "vendor/video-snapshot/crates/frame", package = "videokit-frame" }
+videokit-color = { path = "vendor/video-snapshot/crates/color", package = "videokit-color" }
+videokit-time = { path = "vendor/video-snapshot/crates/time", package = "videokit-time" }
+# timeline interchange (EDL, FCP7 XML, FCPXML, OTIO) for Premiere Pro interop (crates/interchange only)
+videokit-interchange = { path = "vendor/video-snapshot/crates/interchange", package = "videokit-interchange" }
+videokit-project = { path = "vendor/video-snapshot/crates/project", package = "videokit-project" }
+videokit-geom = { path = "vendor/video-snapshot/crates/geom", package = "videokit-geom" }
+
+# gpu (the same wgpu eframe / egui-wgpu use)
+wgpu = { version = "30.0.1", features = ["fragile-send-sync-non-atomic-wasm"] }
+bytemuck = "1"
+pollster = "1"
+half = "2.7"
+
+# ui
+# Shared frontend components; keep this dependency above the engine boundary.
+# Shared UI and the complete egui family select reviewed immutable commits below.
+dojo-ui = { path = "vendor/dojo-libs/crates/ui", version = "0.1.0" }
+dojo-behavior = { path = "vendor/dojo-libs/crates/behavior" }
+dojo-host = { path = "vendor/dojo-libs/crates/host" }
+dojo-keymap = { path = "vendor/dojo-libs/crates/keymap" }
+dojo-theme = { path = "vendor/dojo-libs/crates/theme" }
+dojo-window = { path = "vendor/dojo-libs/crates/window" }
+# Agents in the open window through the Dojo Launcher's switch: the link host and the Agents
+# page (`dojo-automation`), and the CLI's live client and agent settings (`dojo-control`).
+dojo-automation = { path = "vendor/dojo-libs/crates/automation" }
+dojo-control = { path = "vendor/dojo-libs/crates/control" }
+# `default_fonts` and `monochrome_emoji_fonts` are explicit: the app's `FontDefinitions::default()`
+# and its `✔`/`▣` chrome glyphs need both, and kittest's own dev-dependencies do not propagate.
+egui = { version = "0.37", default-features = false, features = ["default_fonts", "monochrome_emoji_fonts"] }
+eframe = { version = "0.37", default-features = false }
+# Resizable table columns (About ▸ Contributors / Models); no image loaders.
+egui_extras = { version = "0.37", default-features = false }
+egui_kittest = "0.37"
+rfd = "0.17"
+cpal = { path = "vendor/cpal" }
+# The operating system's interface language (MIT/Apache-2.0, no dependencies on desktop).
+
+# Local co-development against a Video checkout next to this repo: uncomment.
+# [patch."https://github.com/dojo/video"]
+# videokit-codecs = { path = "../videokit/crates/codecs" }
+# videokit-media = { path = "../videokit/crates/media" }
+# videokit-frame = { path = "../videokit/crates/frame" }
+# videokit-color = { path = "../videokit/crates/color" }
+# videokit-time = { path = "../videokit/crates/time" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+needless_range_loop = "allow"
+type_complexity = "allow"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev]
+opt-level = 0
+# Panics and backtraces keep file and line; full debug info only made the many test binaries large.
+debug = "line-tables-only"
+
+# Same settings as `dev`, but with full debug info for interactive debugger sessions: local
+# variables, parameters and column breakpoints work. Use `--profile dev-full` when debugging;
+# everything else stays on the fast default. See CONTRIBUTING.md, "Setup".
+# Keep recursion-guarded expression/script crates at opt-level = 1 to prevent stack overflow.
+[profile.dev.package.motionkit-expr]
+opt-level = 1
+
+[profile.dev.package.motionkit-script]
+opt-level = 1
+
+[profile.dev-full]
+inherits = "dev"
+debug = true
+
+# Pixel hot loops: keep debug builds interactive.
+[profile.dev.package.motionkit-raster]
+opt-level = 3
+
+[profile.dev.package.motionkit-render]
+opt-level = 3
+
+[profile.dev.package.motionkit-gpu]
+opt-level = 3
+
+[profile.dev.package.motionkit-effects]
+opt-level = 3
+
+[profile.dev.package.motionkit-track]
+opt-level = 3
+
+[profile.dev.package.motionkit-path]
+opt-level = 3
+
+[profile.dev.package.motionkit-media]
+opt-level = 3
+
+[profile.dev.package.motionkit-export]
+opt-level = 3
+
+# dojo-libs codec hot loops.
+[profile.dev.package.dojo-video]
+opt-level = 3
+
+[profile.dev.package.dojo-audio]
+opt-level = 3
+
+[profile.dev.package.dojo-media]
+opt-level = 3
+
+# Video codec hot loops (same settings as Video's own workspace).
+[profile.dev.package.videokit-h264]
+opt-level = 3
+
+[profile.dev.package.videokit-hevc]
+opt-level = 3
+
+[profile.dev.package.videokit-vp9]
+opt-level = 3
+
+[profile.dev.package.videokit-dnx]
+opt-level = 3
+
+[profile.dev.package.videokit-av1]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[patch.crates-io]
+hayro-syntax = { path = "vendor/dojo-libs/vendor/hayro-syntax", version = "=0.7.2" }
+hayro-jbig2 = { path = "vendor/dojo-libs/vendor/hayro-jbig2", version = "=0.3.0" }
+linesweeper = { path = "vendor/dojo-libs/vendor/linesweeper", version = "=0.5.0" }
+ecolor = { path = "vendor/egui/crates/ecolor" }
+emath = { path = "vendor/egui/crates/emath" }
+epaint = { path = "vendor/egui/crates/epaint" }
+epaint_default_fonts = { path = "vendor/egui/crates/epaint_default_fonts" }
+egui = { path = "vendor/egui/crates/egui" }
+egui-winit = { path = "vendor/egui/crates/egui-winit" }
+egui-wgpu = { path = "vendor/egui/crates/egui-wgpu" }
+egui_glow = { path = "vendor/egui/crates/egui_glow" }
+egui_extras = { path = "vendor/egui/crates/egui_extras" }
+egui_kittest = { path = "vendor/egui/crates/egui_kittest" }
+eframe = { path = "vendor/egui/crates/eframe" }
+# Patch a crate only together with the dependency that needs it: an unused patch makes the Nix
+# build, which uses vendored sources, fail (`cargo xtask lock-patches`).
+winit = { path = "vendor/winit" }

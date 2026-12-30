@@ -1,0 +1,8 @@
+# CraftDeck: Git LFS turned off for this vendored copy (its test snapshots were never downloaded; builds don't need them).
+* text=auto eol=lf
+Cargo.lock linguist-generated=false
+
+# Exclude some small files from LFS:
+crates/eframe/data/* !filter !diff !merge text=auto eol=lf
+crates/egui_demo_lib/data/* !filter !diff !merge text=auto eol=lf
+crates/egui/assets/* !filter !diff !merge text=auto eol=lf

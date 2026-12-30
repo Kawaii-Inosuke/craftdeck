@@ -1,0 +1,40 @@
+[package]
+name = "dojo-font-os-windows"
+description = "The Win32 calls dojo-font-store needs to make its fonts available to every app of the user on Windows: the HKCU font registry, AddFontResourceW and RemoveFontResourceW, and the WM_FONTCHANGE broadcast; and the files of the fonts GDI has loaded. Empty on other systems."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[features]
+# `PrivateFont`, which loads a font for this process only, for other crates' tests.
+test-support = []
+
+[package.metadata.dojo_video91]
+reads = ["crates/font-subset/tests/data/ubuntu/Ubuntu-Regular.ttf"]
+
+[target.'cfg(windows)'.dependencies]
+windows-registry = "0.6.1"
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_Packaging_Appx",
+    "Win32_UI_WindowsAndMessaging",
+] }
+# DirectWrite is COM, which windows-sys does not wrap: `gdi_font_files` asks DirectWrite's GDI
+# interop for the files of fonts GDI has loaded. Already in the build through dojo-platform.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_DirectWrite", "Win32_Graphics_Gdi"] }
+
+[lints.rust]
+unsafe_code = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(dojo_pdf_unicode_fixtures)"] }
+
+[lints.cargo]
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

@@ -1,0 +1,43 @@
+[package]
+name = "videokit-export"
+description = "Export pipeline: parallel render → encode → mux, presets, progress/cancel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-audio = { workspace = true }
+dojo-jpeg = { path = "../../vendor/dojo-libs/crates/jpeg" }
+dojo-exr = { workspace = true }
+dojo-png = { path = "../../vendor/dojo-libs/crates/png" }
+dojo-tga = { workspace = true }
+dojo-tiff = { workspace = true, features = ["plain-rgba16"] }
+dojo-dpx = { workspace = true }
+dojo-video = { workspace = true, features = ["rawvideo"] }
+videokit-time = { workspace = true }
+videokit-frame = { workspace = true }
+videokit-color = { workspace = true }
+videokit-media = { workspace = true }
+dojo-media = { workspace = true, features = ["mxf", "matroska"] }
+videokit-codecs = { workspace = true }
+videokit-project = { workspace = true }
+videokit-render = { workspace = true }
+videokit-audio-dsp = { workspace = true }
+videokit-geom = { workspace = true }
+videokit-text = { workspace = true }
+videokit-isobmff = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+rayon = { workspace = true }
+log = { workspace = true }
+web-time = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "tiff", "bmp"] }
+
+[dev-dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+videokit-testkit = { workspace = true }

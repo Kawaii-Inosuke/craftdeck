@@ -1,0 +1,57 @@
+[package]
+name = "dojo-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Runtime, contract, components, patterns and shell of the dojo_effects91 UI library, on egui"
+autotests = false
+
+[lib]
+# Every test lives in the `it` integration binary, so `cargo test` builds the library once.
+test = false
+
+[lints]
+workspace = true
+
+[features]
+suite = ["testing", "dojo-ui-contract/suite", "dojo-ui-widgets/suite", "dojo-ui-panels/suite", "dojo-ui-canvas/suite", "dojo-ui-patterns/suite", "dojo-ui-shell/suite"]
+default = []
+# `shell::app`: the eframe entry point.
+app = ["dojo-ui-shell/app"]
+# `dojo_ui::testing`: the fixture and suite runner, with every crate's test helpers.
+testing = [
+    "dojo-ui-contract/testing",
+    "dojo-ui-widgets/testing",
+    "dojo-ui-panels/testing",
+    "dojo-ui-canvas/testing",
+    "dojo-ui-patterns/testing",
+    "dojo-ui-shell/testing",
+]
+# `dojo_ui::testing::snapshot`: stories rendered to images offscreen (desktop only).
+snapshot = ["testing", "dojo-ui-contract/snapshot"]
+# Draw colour glyphs (COLR, sbix, CBDT), e.g. colour emoji.
+color_fonts = ["dojo-ui-contract/color_fonts"]
+# Find installed fonts for characters the app's faces lack (desktop only).
+system_fonts = ["dojo-ui-contract/system_fonts"]
+# `share`, `account`: the share dialog and the account menu (dojo-cloud-ui).
+share = ["dojo-cloud-ui/share"]
+# `cloud`: Open and Save against cloud storage (dojo-cloud-ui).
+cloud = ["share", "dojo-cloud-ui/cloud"]
+# `esign`: the request-signatures dialog (dojo-cloud-ui).
+esign = ["dojo-cloud-ui/esign"]
+
+[dependencies]
+dojo-ui-contract = { workspace = true }
+dojo-ui-widgets = { workspace = true }
+dojo-ui-panels = { workspace = true }
+dojo-ui-canvas = { workspace = true }
+dojo-ui-patterns = { workspace = true }
+dojo-ui-shell = { workspace = true }
+dojo-cloud-ui = { workspace = true }
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+harness = false

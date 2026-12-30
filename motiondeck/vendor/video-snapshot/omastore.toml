@@ -1,0 +1,11 @@
+kind = "app"
+categories = ["AudioVideo", "Video", "AudioVideoEditing"]
+icon = "assets/app-icon/hicolor/256x256/apps/com.dojo.videokit.png"
+
+[linux.x86_64]
+asset = "videokit-{version}-linux-x86_64.tar.gz"
+exec = "videokit-{version}-linux-x86_64/bin/videokit"
+
+[linux.aarch64]
+asset = "videokit-{version}-linux-aarch64.tar.gz"
+exec = "videokit-{version}-linux-aarch64/bin/videokit"

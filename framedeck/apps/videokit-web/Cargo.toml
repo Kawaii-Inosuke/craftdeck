@@ -1,0 +1,80 @@
+[package]
+name = "videokit-web"
+description = "Video in the browser (wasm32): eframe web runner, WebGPU/WebGL2, Blob media, OPFS, WebAudio, WebCodecs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Everything is wasm32-only: on other targets this crate is empty (so `cargo test --workspace`
+# and clippy stay cheap). Build with `cargo xtask web` (see docs/web.md).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+videokit-engine = { workspace = true }
+# The host messages (dojo/dojo-libs): one contract and one bridge for the web builds.
+# The page command API (dojo/dojo-libs#413): the request plumbing behind window.videokit.
+dojo_video91 = { workspace = true, features = ["automation", "platform-browser", "web-api", "web-host", "font-catalog"] }
+videokit-ui-egui = { workspace = true }
+videokit-media = { workspace = true }
+videokit-codecs = { workspace = true }
+videokit-frame = { workspace = true }
+videokit-color = { workspace = true }
+videokit-isobmff = { workspace = true }
+videokit-format = { workspace = true }
+videokit-text = { workspace = true }
+videokit-time = { workspace = true }
+egui = { workspace = true }
+eframe = { workspace = true, features = ["default_fonts", "wgpu"] }
+serde_json = { workspace = true }
+log = { workspace = true }
+wasm-bindgen = "=0.2.129"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-time = "1"
+web-sys = { version = "0.3", features = [
+    "AbortController",
+    "AbortSignal",
+    "AudioContext",
+    "AudioContextOptions",
+    "AudioContextState",
+    "AudioDestinationNode",
+    "AudioNode",
+    "AudioWorklet",
+    "AudioWorkletNode",
+    "AudioWorkletNodeOptions",
+    "BaseAudioContext",
+    "Blob",
+    "BlobPropertyBag",
+    "CustomEvent",
+    "CustomEventInit",
+    "Document",
+    "Element",
+    "Event",
+    "EventTarget",
+    "File",
+    "FileList",
+    "FileSystemDirectoryHandle",
+    "FileSystemFileHandle",
+    "FileSystemGetDirectoryOptions",
+    "FileSystemGetFileOptions",
+    "FileSystemWritableFileStream",
+    "HtmlCanvasElement",
+    "ImageData",
+    "Location",
+    "MessageEvent",
+    "MessagePort",
+    "Navigator",
+    "OffscreenCanvas",
+    "OffscreenCanvasRenderingContext2d",
+    "RequestInit",
+    "Response",
+    "StorageManager",
+    "UrlSearchParams",
+    "Window",
+    "WritableStream",
+] }

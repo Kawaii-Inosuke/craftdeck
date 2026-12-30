@@ -1,0 +1,65 @@
+[package]
+name = "videokit"
+description = "Video desktop app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+default-run = "videokit"
+build = "build.rs"
+
+[lints]
+workspace = true
+
+[features]
+# Speech-to-text is on in release builds (G19): the model itself is not bundled, it is
+# downloaded once after the user confirms (size, source and licence shown).
+default = ["whisper"]
+# Speech-to-text (Text panel ▸ Transcribe) with Whisper on the CPU, and model downloads.
+whisper = ["videokit-engine/whisper", "videokit-engine/speech-download"]
+# Natural Text to Speech voices (Kokoro-82M on the CPU, downloaded on first use).
+neural-voices = ["videokit-engine/neural-voices"]
+
+[dependencies]
+# Agents in the open window: the agent link and the Dojo Launcher's switch (`automation-agents`).
+dojo_video91 = { workspace = true, features = ["ui-app", "automation", "automation-agents", "control-protocol", "dialogs", "gpu-startup", "platform-clipboard-system", "font-catalog", "update", "nightly"] }
+videokit-engine = { workspace = true }
+videokit-export = { workspace = true }
+# The durable no-follow session record (nightly_session.rs).
+videokit-format = { workspace = true }
+videokit-project = { workspace = true }
+videokit-render = { workspace = true }
+videokit-time = { workspace = true }
+videokit-gpu = { workspace = true }
+videokit-ui-egui = { workspace = true }
+videokit-platform = { workspace = true }
+# process_identity.rs's identity error; the workspace's own thiserror.
+thiserror = { workspace = true }
+egui = { workspace = true }
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "clipboard", "wayland", "x11"] }
+serde_json = { workspace = true }
+log = { workspace = true }
+rfd = { workspace = true }
+cpal = { path = "../../vendor/cpal" }
+chrono = { workspace = true, features = ["clock"] }
+
+[target.'cfg(all(target_os = "linux", target_pointer_width = "64"))'.dependencies]
+# Wait for the opt-in NVDEC Vulkan adapter before creating the window.
+pollster = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Files opened from Finder, and the Dock's Quit, arrive as Apple events.
+dojo_video91 = { workspace = true, features = ["platform-apple-events"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString", "NSArray"] }
+
+# Icon + VERSIONINFO for videokit.exe (build.rs); only needed when building on Windows.
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+# process_identity.rs: the explicit AppUserModelID a nightly install needs for its own taskbar
+# identity, separate from stable (MIT).
+winsafe = { version = "0.0.29", features = ["user", "shell"] }
+
+# GhostBSD ships a PulseAudio server.
+[target.'cfg(target_os = "freebsd")'.dependencies]
+cpal = { path = "../../vendor/cpal", features = ["pulseaudio"] }

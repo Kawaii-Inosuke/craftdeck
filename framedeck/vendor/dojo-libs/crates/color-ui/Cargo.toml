@@ -1,0 +1,44 @@
+[package]
+name = "dojo-color-ui"
+description = "Colour for DojoVideo91 apps: the colour picker, wells, swatch tables, ramps and the hex field."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+autotests = false
+
+[lib]
+# The lib's test target is the crate's one test executable: its trials and, with `screen-testing`, the
+# screen tests in tests/it.
+harness = false
+
+[lints]
+workspace = true
+
+[features]
+suite = ["screen-testing", "dojo-ui/suite", "drawingml"]
+default = []
+# A colour menu over a DrawingML scheme.
+drawingml = ["ui", "dep:dojo-drawingml"]
+# The colour widgets (`dojo_color_ui::ui`).
+ui = ["dep:dojo-behavior", "dep:dojo-keymap", "dep:dojo-ui", "dep:egui", "dep:dojo-settings", "dep:dojo-window", "dojo-platform/screen", "dep:serde_json"]
+# Screenshot and input tests of the widgets with egui_kittest (desktop only).
+screen-testing = ["ui", "dojo-ui/testing"]
+
+[dependencies]
+dojo-behavior = { workspace = true, optional = true }
+dojo-cms = { workspace = true }
+dojo-drawingml = { workspace = true, optional = true }
+dojo-host = { workspace = true }
+dojo-i18n = { workspace = true }
+dojo-keymap = { workspace = true, optional = true }
+dojo-platform = { workspace = true }
+dojo-settings = { workspace = true, optional = true }
+dojo-theme = { workspace = true }
+dojo-ui = { workspace = true, optional = true }
+dojo-window = { workspace = true, optional = true }
+egui = { workspace = true, optional = true }
+serde = { workspace = true }
+serde_json = { workspace = true, optional = true }
+

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata (software centres, Flathub). Template: package.sh and the Flatpak
+     manifest substitute @VERSION@ and @DATE@ from Cargo.toml and the build date. -->
+<component type="desktop-application">
+  <id>com.ninetyoneninjas.motiondeck</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>MotionDeck</name>
+  <summary>Motion graphics and visual effects compositor</summary>
+  <developer id="com.ninetyoneninjas">
+    <name>Learning Machines LLC</name>
+  </developer>
+  <description>
+    <p>
+      MotionDeck is an open-source motion graphics and visual effects compositor: layers with
+      keyframes and a graph editor, masks and shapes, text animators, expressions, 3D cameras and
+      lights, over 300 effects and a render queue, with GPU compositing. Part of CraftDeck.
+    </p>
+  </description>
+  <launchable type="desktop-id">com.ninetyoneninjas.motiondeck.desktop</launchable>
+  <icon type="stock">com.ninetyoneninjas.motiondeck</icon>

@@ -1,0 +1,22 @@
+[package]
+name = "motionkit-project"
+description = "The MotionDeck document: project items, compositions, layers and the After-Effects-style property tree"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+motionkit-time = { workspace = true }
+motionkit-geom = { workspace = true }
+motionkit-color = { workspace = true }
+motionkit-keyframe = { workspace = true }
+dojo-ecproj-format = { workspace = true }
+# The Dolby Vision configuration footage records (`dojo_media::dolby_vision`), saved with serde.
+dojo-media = { workspace = true, features = ["serde"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

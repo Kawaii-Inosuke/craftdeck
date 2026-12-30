@@ -1,0 +1,40 @@
+[package]
+name = "videokit-cli"
+description = "Video headless CLI and MCP server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "videokit-cli"
+path = "src/main.rs"
+
+[features]
+# Speech-to-text is on in release builds, as in the desktop app (G19).
+default = ["whisper"]
+# Speech-to-text (Text panel ▸ Transcribe) with Whisper on the CPU, and model downloads.
+whisper = ["videokit-engine/whisper", "videokit-engine/speech-download"]
+
+[dependencies]
+videokit-engine = { workspace = true }
+videokit-export = { workspace = true }
+videokit-project = { workspace = true }
+videokit-render = { workspace = true }
+videokit-time = { workspace = true }
+videokit-gpu = { workspace = true }
+videokit-media = { workspace = true }
+videokit-codecs = { workspace = true }
+videokit-platform = { workspace = true }
+dojo-media = { workspace = true, features = ["mpegts", "mxf", "ogg"] }
+videokit-automation = { workspace = true }
+serde_json = { workspace = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+# tells two paths to one lock file apart from two lock files (device and inode, volume and file index)
+same-file = "1.0.6"
+
+[dev-dependencies]
+videokit-testkit = { workspace = true }
+tempfile = "3"

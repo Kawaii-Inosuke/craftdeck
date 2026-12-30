@@ -1,0 +1,1136 @@
+[package]
+autotests = false
+name = "dojo_video91"
+description = "The dojo_video91 libraries in one dependency: one feature per crate, `ui` for their egui side"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-behavior = { workspace = true }
+dojo-host = { workspace = true }
+dojo-i18n = { workspace = true }
+dojo-theme = { workspace = true }
+egui = { workspace = true, optional = true }
+toml = { version = "1.1", default-features = false, features = ["std", "parse", "serde"] }
+dojo-ai-core = { workspace = true, optional = true }
+dojo-atomic = { workspace = true, optional = true }
+dojo-audio = { workspace = true, optional = true }
+dojo-automation = { workspace = true, optional = true }
+dojo-browse = { workspace = true, optional = true }
+dojo-cms = { workspace = true, optional = true }
+dojo-color = { workspace = true, optional = true }
+dojo-color-ui = { workspace = true, optional = true }
+dojo-crw = { workspace = true, optional = true }
+dojo-dialogs = { workspace = true, optional = true }
+dojo-doc = { workspace = true, optional = true }
+dojo-docpath = { workspace = true, optional = true }
+dojo-draw = { workspace = true, optional = true }
+dojo-ecproj-format = { workspace = true, optional = true }
+dojo-font-catalog = { workspace = true, optional = true }
+dojo-font-manager = { workspace = true, optional = true }
+dojo-font-os-windows = { workspace = true, optional = true }
+dojo-font-store = { workspace = true, optional = true }
+dojo-font-subset = { workspace = true, optional = true }
+dojo-imaging = { workspace = true, optional = true }
+dojo-jpeg = { workspace = true, optional = true }
+dojo-keymap = { workspace = true, optional = true }
+dojo-layers = { workspace = true, optional = true }
+dojo-media = { workspace = true, optional = true }
+dojo-menu = { workspace = true, optional = true }
+dojo-pdojo-format = { workspace = true, optional = true }
+dojo-pdf = { workspace = true, optional = true }
+dojo-platform = { workspace = true, optional = true }
+dojo-prepress = { workspace = true, optional = true }
+dojo-pages = { workspace = true, optional = true }
+dojo-print = { workspace = true, optional = true }
+dojo-proof = { workspace = true, optional = true }
+dojo-quit = { workspace = true, optional = true }
+dojo-settings = { workspace = true, optional = true }
+dojo-review = { workspace = true, optional = true }
+dojo-table = { workspace = true, optional = true }
+dojo-text = { workspace = true, optional = true }
+dojo-timeline = { workspace = true, optional = true }
+dojo-theme-editor = { workspace = true, optional = true }
+dojo-theme-store = { workspace = true, optional = true }
+dojo-update = { workspace = true, optional = true }
+dojo-vectordojo-format = { workspace = true, optional = true }
+dojo-web-api = { workspace = true, optional = true }
+dojo-web-host = { workspace = true, optional = true }
+dojo-window = { workspace = true, optional = true }
+dojo-ui = { workspace = true, optional = true }
+dojo-aaf = { workspace = true, optional = true }
+dojo-avid-media-composer = { workspace = true, optional = true }
+dojo-aep = { workspace = true, optional = true }
+dojo-affinity = { workspace = true, optional = true }
+dojo-android-res = { workspace = true, optional = true }
+dojo-assuan = { workspace = true, optional = true }
+dojo-captions = { workspace = true, optional = true }
+dojo-cdr = { workspace = true, optional = true }
+dojo-cfb = { workspace = true, optional = true }
+dojo-codepage = { workspace = true, optional = true }
+dojo-crs = { workspace = true, optional = true }
+dojo-csv = { workspace = true, optional = true }
+dojo-dav = { workspace = true, optional = true }
+dojo-designdojo-format = { workspace = true, optional = true }
+dojo-doc-binary = { workspace = true, optional = true }
+dojo-document-bundle = { workspace = true, optional = true }
+dojo-docx = { workspace = true, optional = true }
+dojo-dpx = { workspace = true, optional = true }
+dojo-drawingml = { workspace = true, optional = true }
+dojo-dwg = { workspace = true, optional = true }
+dojo-dxf = { workspace = true, optional = true }
+dojo-eps = { workspace = true, optional = true }
+dojo-epub = { workspace = true, optional = true }
+dojo-ews = { workspace = true, optional = true }
+dojo-exr = { workspace = true, optional = true }
+dojo-fig = { workspace = true, optional = true }
+dojo-figdojo-format = { workspace = true, optional = true }
+dojo-figma-rest = { workspace = true, optional = true }
+dojo-file-formats = { workspace = true, optional = true }
+dojo-file-import = { workspace = true, optional = true }
+dojo-flags = { workspace = true, optional = true }
+dojo-flow = { workspace = true, optional = true }
+dojo-gainmap = { workspace = true, optional = true }
+dojo-gcode = { workspace = true, optional = true }
+dojo-gif = { workspace = true, optional = true }
+dojo-hdr = { workspace = true, optional = true }
+dojo-heif = { workspace = true, optional = true }
+dojo-html = { workspace = true, optional = true }
+dojo-ical = { workspace = true, optional = true }
+dojo-idml = { workspace = true, optional = true }
+dojo-indd = { workspace = true, optional = true }
+dojo-jmap = { workspace = true, optional = true }
+dojo-kiwi = { workspace = true, optional = true }
+dojo-kra = { workspace = true, optional = true }
+dojo-latex = { workspace = true, optional = true }
+dojo-lottie = { workspace = true, optional = true }
+dojo-markdown = { workspace = true, optional = true }
+dojo-material-graph = { workspace = true, optional = true }
+dojo-materialx = { workspace = true, optional = true }
+dojo-math = { workspace = true, optional = true }
+dojo-mesh = { workspace = true, optional = true }
+dojo-mesh-ops = { workspace = true, optional = true }
+dojo-metadata = { workspace = true, optional = true }
+dojo-metafile = { workspace = true, optional = true }
+dojo-midi = { workspace = true, optional = true }
+dojo-mime = { workspace = true, optional = true }
+dojo-nightly = { workspace = true, optional = true }
+dojo-odf = { workspace = true, optional = true }
+dojo-ods = { workspace = true, optional = true }
+dojo-offcrypto = { workspace = true, optional = true }
+dojo-opc = { workspace = true, optional = true }
+dojo-openpgp = { workspace = true, optional = true }
+dojo-ora = { workspace = true, optional = true }
+dojo-pdojo-bundle = { workspace = true, optional = true }
+dojo-pdn = { workspace = true, optional = true }
+dojo-penpot = { workspace = true, optional = true }
+dojo-pkcs7 = { workspace = true, optional = true }
+dojo-plotter = { workspace = true, optional = true }
+dojo-png = { workspace = true, optional = true }
+dojo-pptx = { workspace = true, optional = true }
+dojo-prc = { workspace = true, optional = true }
+dojo-prproj = { workspace = true, optional = true }
+dojo-psd = { workspace = true, optional = true }
+dojo-pst = { workspace = true, optional = true }
+dojo-raster-codecs = { workspace = true, optional = true }
+dojo-raw = { workspace = true, optional = true }
+dojo-rtf = { workspace = true, optional = true }
+dojo-sdojo-format = { workspace = true, optional = true }
+dojo-scopes = { workspace = true, optional = true }
+dojo-sf2 = { workspace = true, optional = true }
+dojo-sheet = { workspace = true, optional = true }
+dojo-silhouette-studio = { workspace = true, optional = true }
+dojo-sketch = { workspace = true, optional = true }
+dojo-stencildojo-document = { workspace = true, optional = true }
+dojo-stencildojo-format = { workspace = true, optional = true }
+dojo-stream-codecs = { workspace = true, optional = true }
+dojo-svg = { workspace = true, optional = true }
+dojo-tga = { workspace = true, optional = true }
+dojo-tiff = { workspace = true, optional = true }
+dojo-tracked = { workspace = true, optional = true }
+dojo-time = { workspace = true, optional = true }
+dojo-vcard = { workspace = true, optional = true }
+dojo-vectordrawable = { workspace = true, optional = true }
+dojo-video = { workspace = true, optional = true }
+dojo-webp = { workspace = true, optional = true }
+dojo-wordmodel = { workspace = true, optional = true }
+dojo-xcf = { workspace = true, optional = true }
+dojo-xls = { workspace = true, optional = true }
+dojo-xlsx = { workspace = true, optional = true }
+dojo-xml = { workspace = true, optional = true }
+dojo-y4m = { workspace = true, optional = true }
+dojo-zip = { workspace = true, optional = true }
+dojo-anidojo-format = { workspace = true, optional = true }
+dojo-ber = { workspace = true, optional = true }
+dojo-control-protocol = { workspace = true, optional = true }
+dojo-deckdojo-format = { workspace = true, optional = true }
+dojo-fcproj-format = { workspace = true, optional = true }
+dojo-griddojo-format = { workspace = true, optional = true }
+dojo-gzip = { workspace = true, optional = true }
+dojo-http-url = { workspace = true, optional = true }
+dojo-image-codecs = { workspace = true, optional = true }
+dojo-jsonrpc = { workspace = true, optional = true }
+dojo-jxl = { workspace = true, optional = true }
+dojo-mcmat = { workspace = true, optional = true }
+dojo-mcp = { workspace = true, optional = true }
+dojo-plist = { workspace = true, optional = true }
+dojo-proto = { workspace = true, optional = true }
+dojo-ps = { workspace = true, optional = true }
+dojo-shx = { workspace = true, optional = true }
+dojo-smime = { workspace = true, optional = true }
+dojo-tdojo = { workspace = true, optional = true }
+dojo-texture = { workspace = true, optional = true }
+dojo-usd = { workspace = true, optional = true }
+dojo-xfl = { workspace = true, optional = true }
+dojo-elf = { workspace = true, optional = true }
+dojo-format = { workspace = true, optional = true }
+dojo-macho = { workspace = true, optional = true }
+dojo-mcp-server = { workspace = true, optional = true }
+dojo-pe = { workspace = true, optional = true }
+dojo-sniff = { workspace = true, optional = true }
+dojo-tar = { workspace = true, optional = true }
+dojo-ai = { workspace = true, optional = true }
+dojo-control = { workspace = true, optional = true }
+dojo-dds = { workspace = true, optional = true }
+dojo-frame = { workspace = true, optional = true }
+dojo-ipc = { workspace = true, optional = true }
+dojo-media-source = { workspace = true, optional = true }
+dojo-palette = { workspace = true, optional = true }
+dojo-press-print = { workspace = true, optional = true }
+dojo-score = { workspace = true, optional = true }
+dojo-ssip = { workspace = true, optional = true }
+dojo-cloud = { workspace = true, optional = true }
+dojo-cloud-local = { workspace = true, optional = true }
+dojo-cloud-ui = { workspace = true, optional = true }
+dojo-har = { workspace = true, optional = true }
+dojo-java-class = { workspace = true, optional = true }
+dojo-jsonc = { workspace = true, optional = true }
+dojo-pcap = { workspace = true, optional = true }
+dojo-sourcemap = { workspace = true, optional = true }
+dojo-wasm = { workspace = true, optional = true }
+dojo-wayland = { workspace = true, optional = true }
+dojo-xfdf = { workspace = true, optional = true }
+dojo-color-transform = { workspace = true, optional = true }
+dojo-develop = { workspace = true, optional = true }
+dojo-develop-model = { workspace = true, optional = true }
+dojo-dex = { workspace = true, optional = true }
+dojo-esign = { workspace = true, optional = true }
+dojo-evm = { workspace = true, optional = true }
+dojo-geom = { workspace = true, optional = true }
+dojo-suite-account = { workspace = true, optional = true }
+dojo-xfa = { workspace = true, optional = true }
+dojo-gpu = { workspace = true, optional = true }
+dojo-gpu-device = { workspace = true, optional = true }
+dojo-gpu-null = { workspace = true, optional = true }
+dojo-gpu-providers = { workspace = true, optional = true }
+dojo-gpu-wgpu = { workspace = true, optional = true }
+dojo-gpu-yuv = { workspace = true, optional = true }
+dojo-ipp = { workspace = true, optional = true }
+dojo-ppt-binary = { workspace = true, optional = true }
+dojo-sqlite = { workspace = true, optional = true }
+dojo-snappy = { workspace = true, optional = true }
+dojo-audio-dsp = { workspace = true, optional = true }
+dojo-sbs = { workspace = true, optional = true }
+dojo-shared-vec = { workspace = true, optional = true }
+dojo-ease = { workspace = true, optional = true }
+dojo-i18n-build = { workspace = true, optional = true }
+dojo-pbr = { workspace = true, optional = true }
+dojo-embroidery = { workspace = true, optional = true }
+dojo-raster3d = { workspace = true, optional = true }
+dojo-media-catalog = { workspace = true, optional = true }
+dojo-tablet = { workspace = true, optional = true }
+dojo-fill-blend = { workspace = true, optional = true }
+dojo-crop-geom = { workspace = true, optional = true }
+dojo-pathops = { workspace = true, optional = true }
+dojo-trace = { workspace = true, optional = true }
+dojo-asr = { workspace = true, optional = true }
+dojo-nest = { workspace = true, optional = true }
+dojo-naming = { workspace = true, optional = true }
+dojo-preview-policy = { workspace = true, optional = true }
+dojo-font-features = { workspace = true, optional = true }
+dojo-insv = { workspace = true, optional = true }
+dojo-font-info = { workspace = true, optional = true }
+
+[features]
+ui = [
+    "dep:dojo-ui",
+    "dep:egui",
+    "dojo-audio?/ui",
+    "dojo-automation?/ui",
+    "dojo-browse?/ui",
+    "dojo-color-ui?/ui",
+    "dojo-dialogs?/ui",
+    "dojo-draw?/ui",
+    "dojo-font-manager?/ui",
+    "dojo-host/ui",
+    "dojo-imaging?/ui",
+    "dojo-pages?/ui",
+    "dojo-print?/ui",
+    "dojo-quit?/ui",
+    "dojo-review?/ui",
+    "dojo-table?/ui",
+    "dojo-text?/ui",
+    "dojo-theme-store?/ui",
+    "dojo-timeline?/ui",
+    "dojo-update?/ui",
+    "dojo-window?/ui",
+]
+screen-testing = [
+    "ui",
+    "dojo-ui/testing",
+    "dojo-audio?/screen-testing",
+    "dojo-automation?/screen-testing",
+    "dojo-browse?/screen-testing",
+    "dojo-color-ui?/screen-testing",
+    "dojo-dialogs?/screen-testing",
+    "dojo-draw?/screen-testing",
+    "dojo-font-manager?/screen-testing",
+    "dojo-imaging?/screen-testing",
+    "dojo-layers?/screen-testing",
+    "dojo-menu?/screen-testing",
+    "dojo-pages?/screen-testing",
+    "dojo-print?/screen-testing",
+    "dojo-review?/screen-testing",
+    "dojo-table?/screen-testing",
+    "dojo-text?/screen-testing",
+    "dojo-theme-editor?/screen-testing",
+    "dojo-theme-store?/screen-testing",
+    "dojo-timeline?/screen-testing",
+    "dojo-update?/screen-testing",
+]
+suite = [
+    "screen-testing",
+    "dojo-ui/suite",
+    "dojo-audio?/suite",
+    "dojo-automation?/suite",
+    "dojo-browse?/suite",
+    "dojo-color-ui?/suite",
+    "dojo-dialogs?/suite",
+    "dojo-draw?/suite",
+    "dojo-font-manager?/suite",
+    "dojo-imaging?/suite",
+    "dojo-layers?/suite",
+    "dojo-menu?/suite",
+    "dojo-pages?/suite",
+    "dojo-print?/suite",
+    "dojo-review?/suite",
+    "dojo-table?/suite",
+    "dojo-text?/suite",
+    "dojo-theme-editor?/suite",
+    "dojo-theme-store?/suite",
+    "dojo-timeline?/suite",
+    "dojo-update?/suite",
+]
+js = ["dojo-host/js", "dojo-i18n/js", "dojo-platform?/js"]
+aaf = ["dep:dojo-aaf"]
+
+aep = ["dep:dojo-aep"]
+
+affinity = ["dep:dojo-affinity"]
+affinity-synth = ["affinity", "dojo-affinity/synth"]
+
+ai = ["dep:dojo-ai"]
+ai-local = ["ai", "dojo-ai/local"]
+
+ai-core = ["dep:dojo-ai-core"]
+
+android-res = ["dep:dojo-android-res"]
+
+anidojo-format = ["dep:dojo-anidojo-format"]
+
+asr = ["dep:dojo-asr"]
+asr-candle = ["asr", "dojo-asr/candle"]
+asr-download = ["asr", "dojo-asr/download"]
+
+assuan = ["dep:dojo-assuan"]
+
+atomic = ["dep:dojo-atomic"]
+
+audio = ["dep:dojo-audio"]
+audio-aac-decode = ["audio", "dojo-audio/aac-decode"]
+audio-aac-encode = ["audio", "dojo-audio/aac-encode"]
+audio-ac3-decode = ["audio", "dojo-audio/ac3-decode"]
+audio-ac3-encode = ["audio", "dojo-audio/ac3-encode"]
+audio-adpcm = ["audio", "dojo-audio/adpcm"]
+audio-alac-decode = ["audio", "dojo-audio/alac-decode"]
+audio-alac-encode = ["audio", "dojo-audio/alac-encode"]
+audio-decode = ["audio", "dojo-audio/decode"]
+audio-decode-native = ["audio", "dojo-audio/decode-native"]
+audio-dsd = ["audio", "dojo-audio/dsd"]
+audio-eac3-encode = ["audio", "dojo-audio/eac3-encode"]
+audio-encode = ["audio", "dojo-audio/encode"]
+audio-flac-decode = ["audio", "dojo-audio/flac-decode"]
+audio-flac-encode = ["audio", "dojo-audio/flac-encode"]
+audio-g722 = ["audio", "dojo-audio/g722"]
+audio-g726 = ["audio", "dojo-audio/g726"]
+audio-gsm = ["audio", "dojo-audio/gsm"]
+audio-gsm-decode = ["audio", "dojo-audio/gsm-decode"]
+audio-gsm-encode = ["audio", "dojo-audio/gsm-encode"]
+audio-lossless-encode = ["audio", "dojo-audio/lossless-encode"]
+audio-mp3-decode = ["audio", "dojo-audio/mp3-decode"]
+audio-mp3-encode = ["audio", "dojo-audio/mp3-encode"]
+audio-mpa-decode = ["audio", "dojo-audio/mpa-decode"]
+audio-mpa-encode = ["audio", "dojo-audio/mpa-encode"]
+audio-opus-decode = ["audio", "dojo-audio/opus-decode"]
+audio-opus-encode = ["audio", "dojo-audio/opus-encode"]
+audio-pcm-encode = ["audio", "dojo-audio/pcm-encode"]
+audio-peaks = ["audio", "dojo-audio/peaks"]
+audio-qoa = ["audio", "dojo-audio/qoa"]
+audio-qoa-decode = ["audio", "dojo-audio/qoa-decode"]
+audio-qoa-encode = ["audio", "dojo-audio/qoa-encode"]
+audio-rayon = ["audio", "dojo-audio/rayon"]
+audio-s302m = ["audio", "dojo-audio/s302m"]
+audio-sbc = ["audio", "dojo-audio/sbc"]
+audio-serde = ["audio", "dojo-audio/serde"]
+audio-symphonia = ["audio", "dojo-audio/symphonia"]
+audio-vmd-decode = ["audio", "dojo-audio/vmd-decode"]
+audio-vorbis-decode = ["audio", "dojo-audio/vorbis-decode"]
+audio-vorbis-encode = ["audio", "dojo-audio/vorbis-encode"]
+
+audio-dsp = ["dep:dojo-audio-dsp"]
+
+automation = ["dep:dojo-automation", "keymap"]
+automation-agents = ["automation", "dojo-automation/agents"]
+
+avid-media-composer = ["dep:dojo-avid-media-composer"]
+
+ber = ["dep:dojo-ber"]
+
+browse = ["dep:dojo-browse", "keymap"]
+
+captions = ["dep:dojo-captions"]
+captions-mov-text = ["captions", "dojo-captions/mov-text"]
+
+cdr = ["dep:dojo-cdr"]
+cdr-synth = ["cdr", "dojo-cdr/synth"]
+
+cfb = ["dep:dojo-cfb"]
+
+cloud = ["dep:dojo-cloud"]
+
+cloud-local = ["dep:dojo-cloud-local"]
+
+cloud-ui = ["dep:dojo-cloud-ui"]
+cloud-ui-cloud = ["cloud-ui", "dojo-cloud-ui/cloud"]
+cloud-ui-esign = ["cloud-ui", "dojo-cloud-ui/esign"]
+cloud-ui-share = ["cloud-ui", "dojo-cloud-ui/share"]
+
+cms = ["dep:dojo-cms"]
+cms-serde = ["cms", "dojo-cms/serde"]
+
+codepage = ["dep:dojo-codepage"]
+
+color = ["dep:dojo-color"]
+
+color-transform = ["dep:dojo-color-transform"]
+
+color-ui = ["dep:dojo-color-ui", "keymap", "settings", "window", "platform"]
+color-ui-drawingml = ["color-ui", "dojo-color-ui/drawingml"]
+
+control = ["dep:dojo-control"]
+control-agents = ["control", "dojo-control/agents"]
+
+control-protocol = ["dep:dojo-control-protocol"]
+
+crop-geom = ["dep:dojo-crop-geom"]
+
+crs = ["dep:dojo-crs"]
+
+crw = ["dep:dojo-crw"]
+
+csv = ["dep:dojo-csv"]
+
+dav = ["dep:dojo-dav"]
+
+dds = ["dep:dojo-dds"]
+dds-parallel = ["dds", "dojo-dds/parallel"]
+
+deckdojo-format = ["dep:dojo-deckdojo-format"]
+
+designdojo-format = ["dep:dojo-designdojo-format"]
+
+develop = ["dep:dojo-develop"]
+
+develop-model = ["dep:dojo-develop-model"]
+
+dex = ["dep:dojo-dex"]
+
+dialogs = ["dep:dojo-dialogs", "browse"] # native only: rfd's folder picker and file paths
+
+doc = ["dep:dojo-doc"]
+doc-pdojo-pixels = ["doc", "dojo-doc/pdojo-pixels"]
+
+doc-binary = ["dep:dojo-doc-binary"]
+
+docpath = ["dep:dojo-docpath"]
+
+document-bundle = ["dep:dojo-document-bundle"]
+
+docx = ["dep:dojo-docx"]
+
+dpx = ["dep:dojo-dpx"]
+
+draw = ["dep:dojo-draw", "keymap", "color-ui", "settings"]
+
+drawingml = ["dep:dojo-drawingml"]
+
+dwg = ["dep:dojo-dwg"]
+
+dxf = ["dep:dojo-dxf"]
+
+ease = ["dep:dojo-ease"]
+ease-serde = ["ease", "dojo-ease/serde"]
+
+ecproj-format = ["dep:dojo-ecproj-format"]
+
+elf = ["dep:dojo-elf"]
+elf-serde = ["elf", "dojo-elf/serde"]
+
+embroidery = ["dep:dojo-embroidery"]
+
+eps = ["dep:dojo-eps"]
+eps-paths = ["eps", "dojo-eps/paths"]
+
+epub = ["dep:dojo-epub"]
+
+esign = ["dep:dojo-esign"]
+
+evm = ["dep:dojo-evm"]
+
+ews = ["dep:dojo-ews"]
+
+exr = ["dep:dojo-exr"]
+exr-decode = ["exr", "dojo-exr/decode"]
+exr-parallel = ["exr", "dojo-exr/parallel"]
+exr-zlib-inflate = ["exr", "dojo-exr/zlib-inflate"]
+
+fcproj-format = ["dep:dojo-fcproj-format"]
+
+fig = ["dep:dojo-fig"]
+
+figdojo-format = ["dep:dojo-figdojo-format"]
+
+figma-rest = ["dep:dojo-figma-rest"]
+
+file-formats = ["dep:dojo-file-formats"]
+file-formats-affinity = ["file-formats", "dojo-file-formats/affinity"]
+file-formats-ase = ["file-formats", "dojo-file-formats/ase"]
+file-formats-avif = ["file-formats", "dojo-file-formats/avif"]
+file-formats-designdojo = ["file-formats", "dojo-file-formats/designdojo"]
+file-formats-heif = ["file-formats", "dojo-file-formats/heif"]
+file-formats-jp2 = ["file-formats", "dojo-file-formats/jp2"]
+file-formats-kra = ["file-formats", "dojo-file-formats/kra"]
+file-formats-office = ["file-formats", "dojo-file-formats/office"]
+file-formats-ora = ["file-formats", "dojo-file-formats/ora"]
+file-formats-pdojo = ["file-formats", "dojo-file-formats/pdojo"]
+file-formats-pdf = ["file-formats", "dojo-file-formats/pdf"]
+file-formats-pdn = ["file-formats", "dojo-file-formats/pdn"]
+file-formats-plotter = ["file-formats", "dojo-file-formats/plotter"]
+file-formats-psd = ["file-formats", "dojo-file-formats/psd"]
+file-formats-raster-codecs = ["file-formats", "dojo-file-formats/raster-codecs"]
+file-formats-raw = ["file-formats", "dojo-file-formats/raw"]
+file-formats-stencildojo = ["file-formats", "dojo-file-formats/stencildojo"]
+file-formats-svg = ["file-formats", "dojo-file-formats/svg"]
+file-formats-xcf = ["file-formats", "dojo-file-formats/xcf"]
+
+file-import = ["dep:dojo-file-import"]
+file-import-heif = ["file-import", "dojo-file-import/heif"]
+
+fill-blend = ["dep:dojo-fill-blend"]
+
+flags = ["dep:dojo-flags"]
+
+flow = ["dep:dojo-flow"]
+
+font-catalog = ["dep:dojo-font-catalog"]
+font-catalog-system = ["font-catalog", "dojo-font-catalog/system"]
+
+font-features = ["dep:dojo-font-features"]
+
+font-info = ["dep:dojo-font-info"]
+
+font-manager = ["dep:dojo-font-manager"]
+font-manager-subset = ["font-manager", "dojo-font-manager/subset"]
+
+font-os-windows = ["dep:dojo-font-os-windows"]
+font-os-windows-test-support = ["font-os-windows", "dojo-font-os-windows/test-support"]
+
+font-store = ["dep:dojo-font-store"]
+font-store-bundled-index = ["font-store", "dojo-font-store/bundled-index"]
+
+font-subset = ["dep:dojo-font-subset"] # native only: HarfBuzz's C++ builds with the target's C++ compiler
+
+format = ["dep:dojo-format"]
+
+frame = ["dep:dojo-frame"]
+
+gainmap = ["dep:dojo-gainmap"]
+
+gcode = ["dep:dojo-gcode"]
+
+geom = ["dep:dojo-geom"]
+
+gif = ["dep:dojo-gif"]
+gif-frames = ["gif", "dojo-gif/frames"]
+
+gpu = ["dep:dojo-gpu"]
+gpu-startup = ["gpu", "dojo-gpu/startup"]
+
+gpu-device = ["dep:dojo-gpu-device"]
+gpu-device-native-dx12 = ["gpu-device", "dojo-gpu-device/native-dx12"]
+gpu-device-native-gles = ["gpu-device", "dojo-gpu-device/native-gles"]
+gpu-device-native-metal = ["gpu-device", "dojo-gpu-device/native-metal"]
+gpu-device-native-vulkan = ["gpu-device", "dojo-gpu-device/native-vulkan"]
+gpu-device-serde = ["gpu-device", "dojo-gpu-device/serde"]
+
+gpu-null = ["dep:dojo-gpu-null"]
+
+gpu-providers = ["dep:dojo-gpu-providers"]
+
+gpu-wgpu = ["dep:dojo-gpu-wgpu"]
+gpu-wgpu-adapter-probe = ["gpu-wgpu", "dojo-gpu-wgpu/adapter-probe"]
+gpu-wgpu-display-device = ["gpu-wgpu", "dojo-gpu-wgpu/display-device"]
+gpu-wgpu-gray-filters = ["gpu-wgpu", "dojo-gpu-wgpu/gray-filters"]
+gpu-wgpu-native-dx12 = ["gpu-wgpu", "dojo-gpu-wgpu/native-dx12"]
+gpu-wgpu-native-gles = ["gpu-wgpu", "dojo-gpu-wgpu/native-gles"]
+gpu-wgpu-native-metal = ["gpu-wgpu", "dojo-gpu-wgpu/native-metal"]
+gpu-wgpu-native-vulkan = ["gpu-wgpu", "dojo-gpu-wgpu/native-vulkan"]
+
+gpu-yuv = ["dep:dojo-gpu-yuv"]
+
+griddojo-format = ["dep:dojo-griddojo-format"]
+
+gzip = ["dep:dojo-gzip"]
+
+har = ["dep:dojo-har"]
+
+hdr = ["dep:dojo-hdr"]
+
+heif = ["dep:dojo-heif"]
+heif-decode = ["heif", "dojo-heif/decode"]
+heif-metadata = ["heif", "dojo-heif/metadata"]
+heif-test-support = ["heif", "dojo-heif/test-support"]
+heif-testdata = ["heif", "dojo-heif/testdata"]
+
+host-winit-adapter = ["dojo-host/winit-adapter"]
+
+html = ["dep:dojo-html"]
+html-flow = ["html", "dojo-html/flow"]
+html-standalone = ["html", "dojo-html/standalone"]
+
+http-url = ["dep:dojo-http-url"]
+
+i18n-collate = ["dojo-i18n/collate"]
+
+i18n-build = ["dep:dojo-i18n-build"]
+
+ical = ["dep:dojo-ical"]
+
+idml = ["dep:dojo-idml"]
+
+image-codecs = ["dep:dojo-image-codecs"]
+image-codecs-avif = ["image-codecs", "dojo-image-codecs/avif"]
+image-codecs-avif-decode = ["image-codecs", "dojo-image-codecs/avif-decode"]
+image-codecs-cms = ["image-codecs", "dojo-image-codecs/cms"]
+image-codecs-corpus = ["image-codecs", "dojo-image-codecs/corpus"]
+image-codecs-dds = ["image-codecs", "dojo-image-codecs/dds"]
+image-codecs-dicom = ["image-codecs", "dojo-image-codecs/dicom"]
+image-codecs-dpx = ["image-codecs", "dojo-image-codecs/dpx"]
+image-codecs-exr = ["image-codecs", "dojo-image-codecs/exr"]
+image-codecs-fits = ["image-codecs", "dojo-image-codecs/fits"]
+image-codecs-heif = ["image-codecs", "dojo-image-codecs/heif"]
+image-codecs-iff = ["image-codecs", "dojo-image-codecs/iff"]
+image-codecs-jp2 = ["image-codecs", "dojo-image-codecs/jp2"]
+image-codecs-jpegls = ["image-codecs", "dojo-image-codecs/jpegls"]
+image-codecs-jxl = ["image-codecs", "dojo-image-codecs/jxl"]
+image-codecs-jxl-encode = ["image-codecs", "dojo-image-codecs/jxl-encode"]
+image-codecs-pnm = ["image-codecs", "dojo-image-codecs/pnm"]
+image-codecs-sgi = ["image-codecs", "dojo-image-codecs/sgi"]
+image-codecs-sunraster = ["image-codecs", "dojo-image-codecs/sunraster"]
+image-codecs-tga = ["image-codecs", "dojo-image-codecs/tga"]
+image-codecs-threads = ["image-codecs", "dojo-image-codecs/threads"]
+image-codecs-tiff = ["image-codecs", "dojo-image-codecs/tiff"]
+image-codecs-web-lean = ["image-codecs", "dojo-image-codecs/web-lean"]
+image-codecs-webp = ["image-codecs", "dojo-image-codecs/webp"]
+image-codecs-xpm = ["image-codecs", "dojo-image-codecs/xpm"]
+
+imaging = ["dep:dojo-imaging", "color-ui", "develop-model", "keymap"]
+
+indd = ["dep:dojo-indd"]
+
+insv = ["dep:dojo-insv"]
+
+ipc = ["dep:dojo-ipc"]
+
+ipp = ["dep:dojo-ipp"]
+
+java-class = ["dep:dojo-java-class"]
+
+jmap = ["dep:dojo-jmap"]
+
+jpeg = ["dep:dojo-jpeg"]
+jpeg-parallel = ["jpeg", "dojo-jpeg/parallel"]
+
+jsonc = ["dep:dojo-jsonc"]
+
+jsonrpc = ["dep:dojo-jsonrpc"]
+jsonrpc-async-lines = ["jsonrpc", "dojo-jsonrpc/async-lines"]
+
+jxl = ["dep:dojo-jxl"]
+jxl-decode = ["jxl", "dojo-jxl/decode"]
+jxl-encode = ["jxl", "dojo-jxl/encode"]
+
+keymap = ["dep:dojo-keymap"]
+keymap-egui = ["keymap", "dojo-keymap/egui"]
+keymap-global = ["keymap", "dojo-keymap/global"]
+
+kiwi = ["dep:dojo-kiwi"]
+
+kra = ["dep:dojo-kra"]
+
+latex = ["dep:dojo-latex"]
+
+layers = ["dep:dojo-layers"]
+
+lottie = ["dep:dojo-lottie"]
+
+macho = ["dep:dojo-macho"]
+macho-serde = ["macho", "dojo-macho/serde"]
+
+markdown = ["dep:dojo-markdown"]
+
+material-graph = ["dep:dojo-material-graph"]
+
+materialx = ["dep:dojo-materialx"]
+
+math = ["dep:dojo-math"]
+
+mcmat = ["dep:dojo-mcmat"]
+
+mcp = ["dep:dojo-mcp"]
+
+mcp-server = ["dep:dojo-mcp-server"]
+
+media = ["dep:dojo-media"]
+media-avi = ["media", "dojo-media/avi"]
+media-bink = ["media", "dojo-media/bink"]
+media-bitstream = ["media", "dojo-media/bitstream"]
+media-isobmff = ["media", "dojo-media/isobmff"]
+media-matroska = ["media", "dojo-media/matroska"]
+media-mpegts = ["media", "dojo-media/mpegts"]
+media-mxf = ["media", "dojo-media/mxf"]
+media-ogg = ["media", "dojo-media/ogg"]
+media-serde = ["media", "dojo-media/serde"]
+media-vmd = ["media", "dojo-media/vmd"]
+
+media-catalog = ["dep:dojo-media-catalog"]
+
+media-source = ["dep:dojo-media-source"]
+media-source-y4m = ["media-source", "dojo-media-source/y4m"]
+
+menu = ["dep:dojo-menu"]
+
+mesh = ["dep:dojo-mesh"]
+mesh-abc = ["mesh", "dojo-mesh/abc"]
+mesh-dae = ["mesh", "dojo-mesh/dae"]
+mesh-fbx = ["mesh", "dojo-mesh/fbx"]
+mesh-gltf = ["mesh", "dojo-mesh/gltf"]
+mesh-obj = ["mesh", "dojo-mesh/obj"]
+mesh-ply = ["mesh", "dojo-mesh/ply"]
+mesh-stl = ["mesh", "dojo-mesh/stl"]
+mesh-threemf = ["mesh", "dojo-mesh/threemf"]
+
+mesh-ops = ["dep:dojo-mesh-ops"]
+
+metadata = ["dep:dojo-metadata"]
+
+metafile = ["dep:dojo-metafile"]
+metafile-write = ["metafile", "dojo-metafile/write"]
+
+midi = ["dep:dojo-midi"]
+midi-serde = ["midi", "dojo-midi/serde"]
+
+mime = ["dep:dojo-mime"]
+mime-detect = ["mime", "dojo-mime/detect"]
+
+naming = ["dep:dojo-naming"]
+
+nest = ["dep:dojo-nest"]
+nest-voxel = ["nest", "dojo-nest/voxel"]
+
+nightly = ["dep:dojo-nightly"]
+
+odf = ["dep:dojo-odf"]
+odf-text = ["odf", "dojo-odf/text"]
+
+ods = ["dep:dojo-ods"]
+ods-test-support = ["ods", "dojo-ods/test-support"]
+
+offcrypto = ["dep:dojo-offcrypto"]
+
+opc = ["dep:dojo-opc"]
+opc-test-support = ["opc", "dojo-opc/test-support"]
+
+openpgp = ["dep:dojo-openpgp"]
+
+ora = ["dep:dojo-ora"]
+
+pages = ["dep:dojo-pages", "keymap", "text"]
+
+palette = ["dep:dojo-palette"]
+
+pathops = ["dep:dojo-pathops"]
+
+pbr = ["dep:dojo-pbr"]
+pbr-materialx = ["pbr", "dojo-pbr/materialx"]
+pbr-mesh = ["pbr", "dojo-pbr/mesh"]
+pbr-parallel = ["pbr", "dojo-pbr/parallel"]
+
+pcap = ["dep:dojo-pcap"]
+
+pdojo-bundle = ["dep:dojo-pdojo-bundle"]
+
+pdojo-format = ["dep:dojo-pdojo-format"]
+
+pdf = ["dep:dojo-pdf"]
+pdf-content = ["pdf", "dojo-pdf/content"]
+pdf-cos = ["pdf", "dojo-pdf/cos"]
+pdf-crypt = ["pdf", "dojo-pdf/crypt"]
+pdf-filters = ["pdf", "dojo-pdf/filters"]
+pdf-fonts = ["pdf", "dojo-pdf/fonts"]
+pdf-interpret = ["pdf", "dojo-pdf/interpret"]
+pdf-paths = ["pdf", "dojo-pdf/paths"]
+pdf-raster = ["pdf", "dojo-pdf/raster"]
+pdf-read = ["pdf", "dojo-pdf/read"]
+pdf-test-support = ["pdf", "dojo-pdf/test-support"]
+pdf-write = ["pdf", "dojo-pdf/write"]
+pdf-write-pdf = ["pdf", "dojo-pdf/write-pdf"]
+pdf-write-raster = ["pdf", "dojo-pdf/write-raster"]
+pdf-write-simple-text = ["pdf", "dojo-pdf/write-simple-text"]
+pdf-write-svg = ["pdf", "dojo-pdf/write-svg"]
+
+pdn = ["dep:dojo-pdn"]
+
+pe = ["dep:dojo-pe"]
+pe-serde = ["pe", "dojo-pe/serde"]
+
+penpot = ["dep:dojo-penpot"]
+
+pkcs7 = ["dep:dojo-pkcs7"]
+
+platform = ["dep:dojo-platform"]
+platform-appearance = ["platform", "dojo-platform/appearance"]
+platform-apple-events = ["platform", "dojo-platform/apple-events"]
+platform-browser = ["platform", "dojo-platform/browser"]
+platform-clipboard = ["platform", "dojo-platform/clipboard"]
+platform-clipboard-system = ["platform", "dojo-platform/clipboard-system"]
+platform-diagnostics = ["platform", "dojo-platform/diagnostics"]
+platform-screen = ["platform", "dojo-platform/screen"]
+platform-testing = ["platform", "dojo-platform/testing"]
+platform-trash = ["platform", "dojo-platform/trash"]
+platform-usage = ["platform", "dojo-platform/usage"]
+platform-watch-events = ["platform", "dojo-platform/watch-events"]
+
+plist = ["dep:dojo-plist"]
+
+plotter = ["dep:dojo-plotter"]
+plotter-serde = ["plotter", "dojo-plotter/serde"]
+
+png = ["dep:dojo-png"]
+
+ppt-binary = ["dep:dojo-ppt-binary"]
+
+pptx = ["dep:dojo-pptx"]
+
+prc = ["dep:dojo-prc"]
+
+prepress = ["dep:dojo-prepress"]
+prepress-flatten = ["prepress", "dojo-prepress/flatten"]
+
+press-print = ["dep:dojo-press-print"]
+
+preview-policy = ["dep:dojo-preview-policy"]
+
+print = ["dep:dojo-print"]
+
+proof = ["dep:dojo-proof"]
+
+proto = ["dep:dojo-proto"]
+
+prproj = ["dep:dojo-prproj"]
+
+ps = ["dep:dojo-ps"]
+ps-read = ["ps", "dojo-ps/read"]
+ps-write = ["ps", "dojo-ps/write"]
+
+psd = ["dep:dojo-psd"]
+psd-corpus = ["psd", "dojo-psd/corpus"]
+psd-serde = ["psd", "dojo-psd/serde"]
+psd-test-support = ["psd", "dojo-psd/test-support"]
+psd-testgen = ["psd", "dojo-psd/testgen"]
+
+pst = ["dep:dojo-pst"]
+pst-test-support = ["pst", "dojo-pst/test-support"]
+pst-test-writer = ["pst", "dojo-pst/test-writer"]
+
+quit = ["dep:dojo-quit"]
+
+raster-codecs = ["dep:dojo-raster-codecs"]
+
+raster3d = ["dep:dojo-raster3d"]
+raster3d-parallel = ["raster3d", "dojo-raster3d/parallel"]
+
+raw = ["dep:dojo-raw"]
+raw-arw = ["raw", "dojo-raw/arw"]
+raw-cr2 = ["raw", "dojo-raw/cr2"]
+raw-cr3 = ["raw", "dojo-raw/cr3"]
+raw-crw = ["raw", "dojo-raw/crw"]
+raw-dng = ["raw", "dojo-raw/dng"]
+raw-erf = ["raw", "dojo-raw/erf"]
+raw-hasselblad = ["raw", "dojo-raw/hasselblad"]
+raw-jxl = ["raw", "dojo-raw/jxl"]
+raw-kodak = ["raw", "dojo-raw/kodak"]
+raw-line-dng = ["raw", "dojo-raw/line-dng"]
+raw-line-dng-threads = ["raw", "dojo-raw/line-dng-threads"]
+raw-mef = ["raw", "dojo-raw/mef"]
+raw-mrw = ["raw", "dojo-raw/mrw"]
+raw-nef = ["raw", "dojo-raw/nef"]
+raw-orf = ["raw", "dojo-raw/orf"]
+raw-pef = ["raw", "dojo-raw/pef"]
+raw-raf = ["raw", "dojo-raw/raf"]
+raw-rw2 = ["raw", "dojo-raw/rw2"]
+raw-srw = ["raw", "dojo-raw/srw"]
+
+review = ["dep:dojo-review", "keymap", "pages"]
+
+rtf = ["dep:dojo-rtf"]
+rtf-doc = ["rtf", "dojo-rtf/doc"]
+rtf-outlook = ["rtf", "dojo-rtf/outlook"]
+
+sbs = ["dep:dojo-sbs"]
+
+scopes = ["dep:dojo-scopes"]
+scopes-gpu = ["scopes", "dojo-scopes/gpu"]
+
+score = ["dep:dojo-score"]
+
+sdojo-format = ["dep:dojo-sdojo-format"]
+
+settings = ["dep:dojo-settings"]
+settings-testing = ["settings", "dojo-settings/testing"]
+
+sf2 = ["dep:dojo-sf2"]
+sf2-test-support = ["sf2", "dojo-sf2/test-support"]
+
+shared-vec = ["dep:dojo-shared-vec"]
+shared-vec-serde = ["shared-vec", "dojo-shared-vec/serde"]
+
+sheet = ["dep:dojo-sheet"]
+
+shx = ["dep:dojo-shx"]
+
+silhouette-studio = ["dep:dojo-silhouette-studio"]
+
+sketch = ["dep:dojo-sketch"]
+
+smime = ["dep:dojo-smime"]
+
+snappy = ["dep:dojo-snappy"]
+
+sniff = ["dep:dojo-sniff"]
+
+sourcemap = ["dep:dojo-sourcemap"]
+
+sqlite = ["dep:dojo-sqlite"]
+
+ssip = ["dep:dojo-ssip"]
+
+stencildojo-document = ["dep:dojo-stencildojo-document"]
+
+stencildojo-format = ["dep:dojo-stencildojo-format"]
+
+stream-codecs = ["dep:dojo-stream-codecs"]
+
+suite-account = ["dep:dojo-suite-account"]
+
+svg = ["dep:dojo-svg"]
+svg-draw = ["svg", "dojo-svg/draw"]
+svg-paths = ["svg", "dojo-svg/paths"]
+svg-tree = ["svg", "dojo-svg/tree"]
+svg-tree-core = ["svg", "dojo-svg/tree-core"]
+svg-tree-render = ["svg", "dojo-svg/tree-render"]
+svg-tree-render-system-fonts = ["svg", "dojo-svg/tree-render-system-fonts"]
+svg-tree-system-fonts = ["svg", "dojo-svg/tree-system-fonts"]
+svg-tree-text = ["svg", "dojo-svg/tree-text"]
+
+table = ["dep:dojo-table", "keymap"]
+
+tablet = ["dep:dojo-tablet"]
+tablet-egui = ["tablet", "dojo-tablet/egui"]
+tablet-wayland = ["tablet", "dojo-tablet/wayland"]
+tablet-web = ["tablet", "dojo-tablet/web"]
+tablet-wintab = ["tablet", "dojo-tablet/wintab"]
+
+tar = ["dep:dojo-tar"]
+tar-serde = ["tar", "dojo-tar/serde"]
+
+tdojo = ["dep:dojo-tdojo"]
+
+text = ["dep:dojo-text", "keymap"]
+text-all-languages = ["text", "dojo-text/all-languages"]
+text-bidi = ["text", "dojo-text/bidi"]
+text-burmese = ["text", "dojo-text/burmese"]
+text-find = ["text", "dojo-text/find"]
+text-font-picker = ["text", "dojo-text/font-picker"]
+text-khmer = ["text", "dojo-text/khmer"]
+text-lao = ["text", "dojo-text/lao"]
+text-lstm = ["text", "dojo-text/lstm"]
+text-positioned = ["text", "dojo-text/positioned"]
+text-segment = ["text", "dojo-text/segment"]
+text-spell = ["text", "dojo-text/spell"]
+text-thai = ["text", "dojo-text/thai"]
+
+texture = ["dep:dojo-texture"]
+texture-dds = ["texture", "dojo-texture/dds"]
+texture-decode = ["texture", "dojo-texture/decode"]
+texture-exr = ["texture", "dojo-texture/exr"]
+texture-hdr = ["texture", "dojo-texture/hdr"]
+texture-parallel = ["texture", "dojo-texture/parallel"]
+texture-png = ["texture", "dojo-texture/png"]
+texture-tiff = ["texture", "dojo-texture/tiff"]
+
+tga = ["dep:dojo-tga"]
+
+theme-editor = ["dep:dojo-theme-editor"]
+
+theme-store = ["dep:dojo-theme-store"]
+
+tiff = ["dep:dojo-tiff"]
+tiff-plain-rgba16 = ["tiff", "dojo-tiff/plain-rgba16"]
+
+time = ["dep:dojo-time"]
+
+timeline = ["dep:dojo-timeline", "keymap"]
+timeline-otio = ["timeline", "dojo-timeline/otio"]
+timeline-xml = ["timeline", "dojo-timeline/xml"]
+
+trace = ["dep:dojo-trace"]
+
+tracked = ["dep:dojo-tracked"]
+tracked-serde = ["tracked", "dojo-tracked/serde"]
+
+ui-app = ["ui", "dojo-ui/app"]
+ui-cloud = ["ui", "dojo-ui/cloud"]
+ui-color_fonts = ["ui", "dojo-ui/color_fonts"]
+ui-esign = ["ui", "dojo-ui/esign"]
+ui-share = ["ui", "dojo-ui/share"]
+ui-snapshot = ["ui", "dojo-ui/snapshot"]
+ui-system_fonts = ["ui", "dojo-ui/system_fonts"]
+ui-testing = ["ui", "dojo-ui/testing"]
+
+update = ["dep:dojo-update"] # native only: downloads and installs through getrandom without wasm support
+update-local-mirror = ["update", "dojo-update/local-mirror"]
+update-oci_migration = ["update", "dojo-update/oci_migration"]
+
+usd = ["dep:dojo-usd"]
+
+vcard = ["dep:dojo-vcard"]
+
+vectordojo-format = ["dep:dojo-vectordojo-format"]
+
+vectordrawable = ["dep:dojo-vectordrawable"]
+
+video = ["dep:dojo-video"]
+video-apv = ["video", "dojo-video/apv"]
+video-apv-decode = ["video", "dojo-video/apv-decode"]
+video-apv-encode = ["video", "dojo-video/apv-encode"]
+video-av1 = ["video", "dojo-video/av1"]
+video-av1-decode = ["video", "dojo-video/av1-decode"]
+video-av1-encode = ["video", "dojo-video/av1-encode"]
+video-av1-large-encode = ["video", "dojo-video/av1-large-encode"]
+video-bink = ["video", "dojo-video/bink"]
+video-bink-decode = ["video", "dojo-video/bink-decode"]
+video-cinepak = ["video", "dojo-video/cinepak"]
+video-cinepak-decode = ["video", "dojo-video/cinepak-decode"]
+video-dnx = ["video", "dojo-video/dnx"]
+video-dv = ["video", "dojo-video/dv"]
+video-dv-decode = ["video", "dojo-video/dv-decode"]
+video-ffv1 = ["video", "dojo-video/ffv1"]
+video-h264 = ["video", "dojo-video/h264"]
+video-h264-decode = ["video", "dojo-video/h264-decode"]
+video-h264-encode = ["video", "dojo-video/h264-encode"]
+video-hap = ["video", "dojo-video/hap"]
+video-hevc = ["video", "dojo-video/hevc"]
+video-hevc-decode = ["video", "dojo-video/hevc-decode"]
+video-hevc-encode = ["video", "dojo-video/hevc-encode"]
+video-mjpeg = ["video", "dojo-video/mjpeg"]
+video-mpeg2 = ["video", "dojo-video/mpeg2"]
+video-mpeg2-decode = ["video", "dojo-video/mpeg2-decode"]
+video-mpeg2-encode = ["video", "dojo-video/mpeg2-encode"]
+video-mpeg4 = ["video", "dojo-video/mpeg4"]
+video-mpeg4-encode = ["video", "dojo-video/mpeg4-encode"]
+video-prores = ["video", "dojo-video/prores"]
+video-rawvideo = ["video", "dojo-video/rawvideo"]
+video-screen-video = ["video", "dojo-video/screen-video"]
+video-theora = ["video", "dojo-video/theora"]
+video-theora-decode = ["video", "dojo-video/theora-decode"]
+video-theora-encode = ["video", "dojo-video/theora-encode"]
+video-threads = ["video", "dojo-video/threads"]
+video-vmd = ["video", "dojo-video/vmd"]
+video-vmd-decode = ["video", "dojo-video/vmd-decode"]
+video-vp8 = ["video", "dojo-video/vp8"]
+video-vp8-decode = ["video", "dojo-video/vp8-decode"]
+video-vp8-encode = ["video", "dojo-video/vp8-encode"]
+video-vp9 = ["video", "dojo-video/vp9"]
+video-vp9-decode = ["video", "dojo-video/vp9-decode"]
+video-vp9-encode = ["video", "dojo-video/vp9-encode"]
+
+wasm = ["dep:dojo-wasm"]
+
+wayland = ["dep:dojo-wayland"]
+
+web-api = ["dep:dojo-web-api"]
+
+web-host = ["dep:dojo-web-host"]
+
+webp = ["dep:dojo-webp"]
+webp-frames = ["webp", "dojo-webp/frames"]
+webp-vp8 = ["webp", "dojo-webp/vp8"]
+
+window = ["dep:dojo-window"]
+window-appkit = ["window", "dojo-window/appkit"]
+
+wordmodel = ["dep:dojo-wordmodel"]
+wordmodel-test-support = ["wordmodel", "dojo-wordmodel/test-support"]
+
+xcf = ["dep:dojo-xcf"]
+
+xfa = ["dep:dojo-xfa"]
+
+xfdf = ["dep:dojo-xfdf"]
+
+xfl = ["dep:dojo-xfl"]
+
+xls = ["dep:dojo-xls"]
+xls-test-support = ["xls", "dojo-xls/test-support"]
+
+xlsx = ["dep:dojo-xlsx"]
+xlsx-test-support = ["xlsx", "dojo-xlsx/test-support"]
+
+xml = ["dep:dojo-xml"]
+
+y4m = ["dep:dojo-y4m"]
+
+zip = ["dep:dojo-zip"]
+zip-lenient = ["zip", "dojo-zip/lenient"]
+zip-lenient-bzip2 = ["zip", "dojo-zip/lenient-bzip2"]
+zip-lenient-lzma = ["zip", "dojo-zip/lenient-lzma"]
+zip-lenient-zstd = ["zip", "dojo-zip/lenient-zstd"]
+zip-serde = ["zip", "dojo-zip/serde"]
+zip-test-support = ["zip", "dojo-zip/test-support"]

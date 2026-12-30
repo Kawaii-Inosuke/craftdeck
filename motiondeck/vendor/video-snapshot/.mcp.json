@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "videokit": {
+      "command": "target/release/videokit-cli",
+      "args": ["mcp", "--bridge", "127.0.0.1:9886"]
+    },
+    "videokit-headless": {
+      "command": "target/release/videokit-cli",
+      "args": ["mcp", "--demo"]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+asset:        motionkit-nightly-macos-512.png
+title:        Motion nightly macOS Dock icon, padded 512 px
+author:       Motion contributors (drawing by the project owner in Dojo)
+source:       original work
+license:      MIT OR Apache-2.0
+license-file: assets/app-icon/LICENSE.txt
+added:        2026-11-24 by Motion contributors (Claude agent, nightly icon derivatives)
+notes:        Derived from assets/app-icon/motionkit-macos-512.png by moving only the background colour to #5e2443 (assets/app-icon/nightly-provenance.json).
+

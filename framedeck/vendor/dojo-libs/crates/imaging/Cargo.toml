@@ -1,0 +1,43 @@
+[package]
+name = "dojo-imaging"
+description = "Raster image editing for DojoVideo91 apps: warps, adjustments, layer styles, selection tools and masks, the full-window editors, the Channels panel and the scopes."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+autotests = false
+
+[lib]
+# The lib's test target is the crate's one test executable: its trials and, with `screen-testing`, the
+# screen tests in tests/it.
+harness = false
+
+[lints]
+workspace = true
+
+[features]
+suite = ["screen-testing", "dojo-ui/suite"]
+default = []
+# The editing widgets (`dojo_imaging::ui`).
+ui = ["dojo-color-ui/ui", "dep:serde_json", "dep:dojo-behavior", "dep:dojo-develop-model", "dep:dojo-keymap", "dep:dojo-ui", "dep:egui", "dep:kurbo"]
+# Stories and integration trials of the widgets.
+screen-testing = ["ui", "dojo-ui/testing"]
+
+[dependencies]
+dojo-behavior = { workspace = true, optional = true }
+dojo-color = { workspace = true }
+dojo-color-ui = { workspace = true }
+dojo-develop-model = { workspace = true, optional = true }
+dojo-host = { workspace = true }
+dojo-i18n = { workspace = true }
+dojo-keymap = { workspace = true, optional = true }
+# The Save Images file names (`save_images`).
+dojo-naming = { workspace = true }
+dojo-theme = { workspace = true }
+dojo-ui = { workspace = true, optional = true }
+egui = { workspace = true, optional = true }
+kurbo = { workspace = true, optional = true }
+serde = { workspace = true }
+serde_json = { workspace = true, optional = true }
+

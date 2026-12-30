@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata (software centres, Flathub). Template: package.sh and the Flatpak
+     manifest substitute @VERSION@ and @DATE@ from Cargo.toml and the build date. -->
+<component type="desktop-application">
+  <id>com.ninetyoneninjas.framedeck</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>FrameDeck</name>
+  <summary>Edit video, color and sound</summary>
+  <developer id="com.ninetyoneninjas">
+    <name>Learning Machines LLC</name>
+  </developer>
+  <description>
+    <p>
+      FrameDeck is the video editor of CraftDeck. Edit video, color and sound
+    </p>
+  </description>
+  <launchable type="desktop-id">com.ninetyoneninjas.framedeck.desktop</launchable>
+  <icon type="stock">com.ninetyoneninjas.framedeck</icon>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>AudioVideoEditing</category>
+  </categories>
+  <keywords>
+    <keyword>video</keyword>
+    <keyword>video editor</keyword>
+    <keyword>timeline</keyword>
+    <keyword>color grading</keyword>
+    <keyword>nle</keyword>
+  </keywords>
+  <branding>
+    <color type="primary" scheme_preference="light">#9fd0ff</color>
+    <color type="primary" scheme_preference="dark">#1f64ba</color>
+  </branding>
+  <requires>
+    <display_length compare="ge">760</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>tablet</control>
+  </supports>
+  <provides>
+    <binary>videokit</binary>
+    <mediatype>application/x-videokit</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

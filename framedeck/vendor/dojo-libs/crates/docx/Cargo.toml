@@ -1,0 +1,28 @@
+[package]
+name = "dojo-docx"
+description = "DOCX (OOXML WordprocessingML) reader and writer on the dojo-wordmodel document model, with Word XML (Flat OPC) and Word 2003 XML, password-protected packages and Restrict Editing hashes."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-drawingml = { workspace = true }
+dojo-math = { workspace = true }
+dojo-offcrypto = { workspace = true }
+dojo-opc = { workspace = true }
+dojo-wordmodel = { workspace = true }
+dojo-xml = { workspace = true }
+base64 = "0.23"
+chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+log = "0.4"
+# The streaming readers of the Flat OPC file and of kept parts (not yet on dojo-xml's pull reader).
+quick-xml = { version = "0.41", default-features = false }
+thiserror = { workspace = true }
+unicode-bidi = "0.3"
+zeroize = "1"
+

@@ -1,0 +1,44 @@
+[package]
+name = "motionkit-host"
+description = "Builds a fully wired MotionDeck session: media decoding (Video codecs), importer, the expression engine and scripting"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+motionkit-engine = { workspace = true }
+motionkit-project = { workspace = true }
+log = { workspace = true }
+motionkit-media = { workspace = true }
+motionkit-expr = { workspace = true }
+motionkit-script = { workspace = true }
+motionkit-export = { workspace = true }
+motionkit-plugin = { workspace = true }
+serde_json = { workspace = true }
+
+# WebAssembly effect plug-ins run in wasmi on native builds.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+motionkit-plugin = { workspace = true, features = ["wasm"] }
+# External effect helpers: separate processes, so their native code can't take the app down.
+motionkit-helper-host = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+# Mux and encode the movies of the Dolby Vision tests.
+dojo-media = { workspace = true }
+dojo-video = { workspace = true, features = ["apv-encode"] }
+motionkit-psd = { workspace = true }
+motionkit-svg = { workspace = true }
+motionkit-pdf = { workspace = true }
+motionkit-raster = { workspace = true }
+motionkit-time = { workspace = true }
+motionkit-interchange = { workspace = true }
+image = { workspace = true }
+gif = { workspace = true }
+exr = { workspace = true }
+rayon = { workspace = true }

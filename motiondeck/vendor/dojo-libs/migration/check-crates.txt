@@ -1,0 +1,20 @@
+# Domain crates the compile check builds: one line per crate, `<package> <features>`,
+# features comma-separated (may be empty), lines sorted. Each crate's branch adds its own line.
+dojo-automation ui
+dojo-browse ui
+dojo-color-ui ui
+dojo-dialogs ui
+dojo-draw ui
+dojo-font-manager ui
+dojo-imaging ui,screen-testing
+dojo-layers
+dojo-menu
+dojo-pages ui
+dojo-print ui
+dojo-review ui
+dojo-table ui
+dojo-text find,font-picker,ui
+dojo-theme-store ui
+dojo-timeline ui,screen-testing
+dojo-ui color_fonts,system_fonts
+dojo-update ui

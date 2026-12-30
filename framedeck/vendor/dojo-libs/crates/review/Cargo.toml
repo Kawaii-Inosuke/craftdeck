@@ -1,0 +1,41 @@
+[package]
+name = "dojo-review"
+description = "Review for DojoVideo91 apps: comments and threads, annotations, signatures, version history and revisions; presence, voting, chat and join over the app's own transport."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+autotests = false
+
+[lib]
+# The lib's test target is the crate's one test executable: its trials and, with `screen-testing`, the
+# screen tests in tests/it.
+harness = false
+
+[lints]
+workspace = true
+
+[features]
+suite = ["screen-testing", "dojo-ui/suite"]
+default = []
+# The review widgets (`dojo_review::ui`).
+ui = ["dep:dojo-keymap", "dep:dojo-pages", "dojo-pages/ui", "dep:dojo-ui", "dep:dojo-host", "dep:dojo-theme", "dep:egui"]
+# The stories and the integration tests (`tests/it`).
+screen-testing = ["ui", "dojo-ui/testing", "dojo-pages/screen-testing"]
+
+[dependencies]
+# Saved signature images are stored as base64 PNG text.
+base64 = "0.23"
+dojo-behavior = { workspace = true }
+dojo-host = { workspace = true, optional = true, features = ["ui"] }
+dojo-i18n = { workspace = true }
+dojo-keymap = { workspace = true, optional = true }
+dojo-pages = { workspace = true, optional = true }
+dojo-theme = { workspace = true, optional = true }
+dojo-ui = { workspace = true, optional = true }
+egui = { workspace = true, optional = true }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+kurbo = { workspace = true, features = ["serde"] }
+serde = { workspace = true }
+

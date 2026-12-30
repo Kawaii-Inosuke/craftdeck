@@ -1,0 +1,40 @@
+[package]
+name = "dojo-ui-panels"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Sections, dialogs, docking and rails of the dojo_video91 UI library"
+
+[lib]
+# Every test lives in the `it` integration binary.
+test = false
+
+[lints]
+workspace = true
+
+[features]
+suite = ["testing", "dojo-ui-widgets/suite"]
+default = []
+# `dojo_ui::testing` with `testing::internals`.
+testing = ["dojo-ui-widgets/testing"]
+
+[dependencies]
+dojo-ui-widgets = { workspace = true }
+dojo-behavior = { workspace = true }
+dojo-keymap = { workspace = true, features = ["egui"] }
+dojo-theme = { workspace = true }
+dojo-ui-macros = { workspace = true }
+egui = { workspace = true }
+dojo-host = { workspace = true }
+# `dialog::UnsavedChangesDialog` answers a `dojo_quit` close.
+dojo-quit = { workspace = true }
+dojo-i18n = { workspace = true, features = ["collate"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+harness = false

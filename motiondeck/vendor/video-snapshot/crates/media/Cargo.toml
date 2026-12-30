@@ -1,0 +1,44 @@
+[package]
+name = "videokit-media"
+description = "Media sources: probing, decoding traits, frame cache, generators, stills"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-cms = { workspace = true }
+dojo-doc = { workspace = true }
+dojo-image-codecs = { workspace = true, features = ["cms"] }
+dojo-exr = { workspace = true, features = ["decode"] }
+# To switch on the `exr` crate's parallel block decompression for `dojo-exr`'s decoder, which is
+# several times faster on 4K frames than one thread (where threads cannot start, wasm32, it decodes
+# on the calling thread), and to read a part's block size from its header, which `dojo-exr`'s
+# part list does not give, to bound the blocks decompressed at once.
+exr = { workspace = true }
+dojo-hdr = { workspace = true }
+dojo-psd = { workspace = true }
+dojo-tiff-ycbcr = { workspace = true }
+dojo-tga = { workspace = true }
+dojo-sniff = { workspace = true }
+videokit-time = { workspace = true }
+videokit-color = { workspace = true }
+videokit-frame = { workspace = true }
+dojo-audio = { workspace = true, features = ["pcm-encode"] }
+# `serde` for the Dolby Vision configuration `VideoStreamInfo` carries.
+dojo-media = { workspace = true, features = ["serde", "isobmff"] }
+dojo-media-source = { workspace = true }
+videokit-dng = { workspace = true, features = ["serde"] }
+dojo-dpx = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
+
+# AV1 still decoding needs panic recovery, unavailable on wasm32.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+dojo-image-codecs = { workspace = true, features = ["avif-decode"] }
+

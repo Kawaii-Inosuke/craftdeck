@@ -1,0 +1,24 @@
+[package]
+name = "motionkit-interchange"
+description = "Premiere Pro interop through timeline interchange: Final Cut Pro 7 XML (xmeml), FCPXML, OpenTimelineIO and CMX 3600 EDL sequences to and from compositions (via videokit-interchange)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-timeline = { workspace = true }
+motionkit-time = { workspace = true }
+motionkit-color = { workspace = true }
+motionkit-keyframe = { workspace = true }
+motionkit-project = { workspace = true }
+videokit-interchange = { workspace = true }
+videokit-project = { workspace = true }
+videokit-media = { workspace = true }
+videokit-time = { workspace = true }
+videokit-geom = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }

@@ -1,0 +1,40 @@
+[package]
+name = "dojo-draw"
+description = "Vector and shape tools for DojoVideo91 apps: gradient editing, pen, stroke, shapes, crop, free transform, measure, symmetry and brush presets."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+autotests = false
+
+[lib]
+# The lib's test target is the crate's one test executable: its trials and, with `screen-testing`, the
+# screen tests in tests/it.
+harness = false
+
+[lints]
+workspace = true
+
+[features]
+suite = ["screen-testing", "dojo-ui/suite", "dojo-color-ui/suite"]
+default = []
+# The tool widgets (`dojo_draw::ui`).
+ui = ["dep:dojo-behavior", "dep:dojo-keymap", "dep:dojo-ui", "dep:egui", "dep:dojo-color-ui", "dojo-color-ui/ui", "dep:dojo-settings", "dep:serde_json"]
+# The widgets' stories and trials (`tests/it`).
+screen-testing = ["ui", "dojo-ui/testing", "dojo-color-ui/screen-testing"]
+
+[dependencies]
+dojo-behavior = { workspace = true, optional = true }
+dojo-color-ui = { workspace = true, optional = true }
+dojo-host = { workspace = true }
+dojo-i18n = { workspace = true }
+dojo-keymap = { workspace = true, optional = true }
+dojo-settings = { workspace = true, optional = true }
+dojo-theme = { workspace = true }
+dojo-ui = { workspace = true, optional = true }
+egui = { workspace = true, optional = true }
+kurbo = { workspace = true, features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { workspace = true, optional = true }
+

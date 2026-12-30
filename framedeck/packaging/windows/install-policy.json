@@ -1,0 +1,27 @@
+{
+  "id": "videokit",
+  "name": "FrameDeck",
+  "upgradeCode": "31E6FB14-9DBC-41DD-B24B-26B71FB31B62",
+  "sources": [
+    "videokit.wxs"
+  ],
+  "icon": "assets/app-icon/videokit.ico",
+  "localization": [],
+  "extensions": [
+    "UI"
+  ],
+  "payloads": [
+    "NOTICE",
+    "videokit-cli.exe",
+    "videokit.exe"
+  ],
+  "registry": [
+    [
+      "-1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\videokit.exe",
+      "",
+      "[#VideoExe]"
+    ]
+  ],
+  "mode": "dualScope"
+}

@@ -1,44 +1,22 @@
-*~
-plan/
-plans/
-/target/
-/target-*/
-/plugins/target/
-/dist/
-/corpus/
-/log/
-.DS_Store
-*.profraw
-.cache/
-.vscode/
-# Checked out by the shared nightly workflows into the workspace (nightly-common.sh runs from a
-# clean tree, so they must not show up as untracked files).
-# Python caches from the packaging suites.
-__pycache__/
+# CraftDeck launcher build output
+/target
+/.shots
+craftdeck-dev.toml
 
-/.nightly-tools
-/.nightly-input
-/craft-i18n
-/craft-fonts
-# The Compose settings of a server run from this checkout
-packaging/server/.env
+# Shared code from ../craft-libs, linked here on the dev machine and checked out by the workflow; not part of this repo
+/craft-libs/
+/craft-fonts/
 
-# Claude MCP, brand agents and design copilot (local state; not part of the source)
-/canvas-mcp/node_modules/
-/brand-agents/.venv/
-/brand-agents/runs/
-/brand-agents/.env
-/design-copilot/.venv/
-/design-copilot/cache/
-/design-copilot/.env
-
-
-# Lumen team code and GitHub token: never commit
+# Never commit keys or tokens
 team.key
 *.token.txt
-lumen-github-token.txt
+*-github-token.txt
+*-b2-keys.txt
+.env
 
-# Driver logs written when the app runs from a tool folder
+# Editor / OS clutter
+.DS_Store
+.vscode/
+.claude/
 %PROGRAMDATA%/
 NVIDIA Corporation/
-*.exe.log

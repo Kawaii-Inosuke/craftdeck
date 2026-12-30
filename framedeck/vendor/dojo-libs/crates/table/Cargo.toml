@@ -1,0 +1,36 @@
+[package]
+name = "dojo-table"
+description = "Spreadsheet widgets for DojoVideo91 apps: the cell grid, outline bands, field lists, conditions, charts, slicers, reference picking, selection statistics, error tags and filter buttons."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+# Every test lives in the `it` integration binary, so `cargo test` builds the library once.
+test = false
+
+[lints]
+workspace = true
+
+[features]
+suite = ["screen-testing", "dojo-ui/suite"]
+default = []
+# The table widgets (`dojo_table::ui`).
+ui = ["dep:dojo-ui", "dep:dojo-behavior", "dep:dojo-keymap", "dep:dojo-theme", "dep:egui"]
+# The widgets' stories and trials (`tests/it`).
+screen-testing = ["ui", "dojo-ui/testing"]
+
+[dependencies]
+dojo-behavior = { workspace = true, optional = true }
+dojo-keymap = { workspace = true, optional = true }
+dojo-theme = { workspace = true, optional = true }
+dojo-ui = { workspace = true, optional = true }
+egui = { workspace = true, optional = true }
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+harness = false
+required-features = ["suite"]

@@ -1,0 +1,55 @@
+[package]
+name = "motionkit-media"
+description = "Footage import: probing, stills, image sequences, video and audio via Video's pure-Rust codecs, memory-budgeted frame cache"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+dojo-docpath = { workspace = true }
+motionkit-time = { workspace = true }
+motionkit-color = { workspace = true }
+motionkit-project = { workspace = true }
+motionkit-raster = { workspace = true }
+motionkit-render = { workspace = true }
+motionkit-psd = { workspace = true }
+motionkit-svg = { workspace = true }
+motionkit-pdf = { workspace = true }
+motionkit-model = { workspace = true }
+videokit-codecs = { workspace = true }
+videokit-media = { workspace = true }
+dojo-dpx = { workspace = true }
+dojo-exr = { workspace = true, features = ["decode"] }
+dojo-gif = { workspace = true, features = ["frames"] }
+dojo-webp = { workspace = true, features = ["frames"] }
+dojo-audio = { workspace = true, features = ["decode-native", "aac-decode", "alac-decode", "opus-decode", "ac3-decode", "mp3-decode", "mpa-decode", "flac-decode"] }
+dojo-color = { workspace = true }
+dojo-frame = { workspace = true }
+dojo-media = { workspace = true, features = ["mpegts", "avi", "mxf"] }
+dojo-media-source = { workspace = true, features = ["y4m"] }
+dojo-video = { workspace = true, features = ["h264-decode", "hevc-decode", "vp9-decode", "vp8-decode", "av1-decode", "prores", "dnx", "mpeg2-decode", "ffv1", "apv-decode", "threads"] }
+videokit-frame = { workspace = true }
+videokit-color = { workspace = true }
+videokit-time = { workspace = true }
+half = { workspace = true }
+image = { workspace = true, features = ["gif", "webp", "tiff", "bmp", "exr", "tga", "hdr"] }
+rayon = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+
+[dev-dependencies]
+# Writes the OpenEXR files of the tests (reading is dojo-exr's).
+exr = { workspace = true }
+# Writes the animated GIFs of the tests.
+gif = { workspace = true }
+tempfile = { workspace = true }
+# (tests render comps that read layers through effects; already a dependency of motionkit-render)
+motionkit-effects = { workspace = true }
+# Pure-Rust AAC, FLAC and Vorbis fixture encoding.
+dojo-audio = { workspace = true, features = ["aac-encode", "flac-encode", "vorbis-encode"] }
+# APV import parity fixtures use the existing shared encoder.
+dojo-video = { workspace = true, features = ["apv-encode"] }
