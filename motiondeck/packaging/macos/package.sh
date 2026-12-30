@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/motionkit-<version>-macos-<arch>.dmg          Motion.app on a drag-to-Applications DMG
+#   $DIST/motionkit-<version>-macos-<arch>.dmg          MotionDeck.app on a drag-to-Applications DMG
 #   $DIST/motionkit-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
@@ -39,7 +39,7 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/Motion.app"
+APP="$WORK/MotionDeck.app"
 DMG="$DIST/motionkit-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/motionkit-cli-$VERSION-macos-$ARCH.zip"
 
@@ -126,7 +126,7 @@ notarize() {
   fi
 }
 
-# ---- Motion.app ----------------------------------------------------------------------------
+# ---- MotionDeck.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
@@ -162,7 +162,7 @@ fi
 echo "==> building $DMG"
 STAGE="$WORK/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/Motion.app"
+ditto "$APP" "$STAGE/MotionDeck.app"
 ln -s /Applications "$STAGE/Applications"
 # Finder window layout: background, icon size and positions (packaging/macos/dmg/README.md).
 # The background is rendered from its SVG (1x + 2x in one HiDPI TIFF), so no bitmap is committed.
@@ -208,7 +208,7 @@ MOUNT="$WORK/dmg-check"
 rm -rf "$MOUNT"
 mkdir -p "$MOUNT"
 hdiutil_retry attach attach -nobrowse -readonly -mountpoint "$MOUNT" "$DMG" >/dev/null
-if ! codesign --verify --strict --deep --verbose=2 "$MOUNT/Motion.app"; then
+if ! codesign --verify --strict --deep --verbose=2 "$MOUNT/MotionDeck.app"; then
   hdiutil_retry detach detach "$MOUNT" >/dev/null || true
   exit 1
 fi

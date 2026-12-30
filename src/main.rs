@@ -10,8 +10,13 @@ mod paths;
 mod platform;
 mod settings;
 mod ui;
+mod update;
 
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// This build's version: the release's (`CRAFTDECK_RELEASE`, set on tag builds), or `dev`.
+pub const VERSION: &str = match option_env!("CRAFTDECK_RELEASE") {
+    Some(v) => v,
+    None => "dev",
+};
 pub const WINDOW_TITLE: &str = "CraftDeck";
 
 fn main() -> std::process::ExitCode {

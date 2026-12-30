@@ -81,4 +81,4 @@ see `vendor/craft-ai-integrations`.
 
 ## Font
 
-Manrope (`assets\fonts`), SIL Open Font License 1.1, see `assets\fonts\OFL.txt`.
+Manrope (`assets\fonts`), SIL Open Font License 1.1, see `assets\fonts\OFL-Manrope.txt`.

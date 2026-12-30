@@ -5,15 +5,6 @@
 //! below this crate knows about egui, so the frontend can be replaced.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-/// Lumen as craft-update knows it, with its 128 px icon and accent colour: the update
-/// prompt shows both, and an AppImage's menu entry gets the icon.
-#[cfg(not(target_arch = "wasm32"))]
-pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/local.lumen.png")),
-    accent: Some([0x02, 0xda, 0x96]),
-    ..craft_update::suite::FIGCRAFT
-};
-
 pub mod a11y;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod agents;
@@ -1143,9 +1134,7 @@ pub struct FigApp {
     ui_frame_stamp: Option<(egui::ViewportId, u64)>,
     /// IME owner/generation/change-cause state for the on-canvas text editor, per viewport.
     pub(crate) ime: egui::ime_context::ImeContextTracker,
-    /// The check for a newer release and its prompt (desktop; [`updates_ui`]).
-    pub(crate) updates_rt: updates_ui::Runtime,
-    /// The framework dialogs (the update dialogs), run once per frame after the main window's UI.
+    /// The framework dialogs, run once per frame after the main window's UI.
     pub framework_dialogs: craft_ui::dialog::DialogHost,
     /// Who Lumen is to the framework's dialogs ([`framework::host`]).
     pub(crate) framework_host: std::sync::Arc<craft_host::Host>,

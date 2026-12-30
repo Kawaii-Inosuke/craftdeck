@@ -71,7 +71,6 @@ impl FigApp {
             logic_ticked: false,
             ui_frame_stamp: None,
             ime: egui::ime_context::ImeContextTracker::new(),
-            updates_rt: updates_ui::Runtime::default(),
             framework_dialogs: craft_ui::dialog::DialogHost::new(),
             framework_host: crate::framework::host(),
             #[cfg(test)]

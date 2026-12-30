@@ -1,0 +1,439 @@
+name: Build CraftDeck
+
+# Builds CraftDeck, SketchDeck, FrameDeck and MotionDeck for Windows and Mac (Apple Silicon), and makes
+# ONE installer per computer type: CraftDeck-Setup.exe (Windows) and CraftDeck.pkg (Mac).
+#
+# How to use it:
+# - Test build: Actions > Build CraftDeck > "Run workflow". The installers appear under the run's
+#   "Artifacts" (kept 7 days, version 0.0-dev). Nothing is published.
+# - Release: only after a green test build, push a version tag (git tag v2.0, git push origin v2.0).
+#   The tag (without the "v") becomes the version, and the installers plus SHA256SUMS.txt are
+#   published on the public releases repo (Kawaii-Inosuke/craftdeck-releases). This code repo is private.
+#   If the Mac part fails or is cancelled, Windows is released without it: "Re-run failed jobs" adds
+#   the Mac installer to the same release.
+#
+# How it runs: each app builds in its own job (8 jobs: 4 apps x 2 computer types, side by side), then one
+# packaging job per computer type puts them in the installer, then the release job (tags only).
+#
+# Secrets (Settings > Secrets and variables > Actions):
+# - TEAM_LOCK       SketchDeck's team code, LOCKED with the team password (a LUMEN2-... line made in
+#                   SketchDeck: Preferences > Cloud files > Lock). Downloads are public, so a plain
+#                   LUMEN1- code (it holds a GitHub token) is refused. Optional: without it SketchDeck
+#                   won't connect to the team's files.
+# - RELEASES_TOKEN  a fine-grained token with Contents: read and write on craftdeck-releases ONLY.
+#                   Needed for releases (tags), not for test builds.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------- Quick checks first (cheap Linux machine): the version, and that the team code is locked ----------
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # Never let a plain team code (with the token in it) into a public download.
+      - name: Check the team code is locked
+        env:
+          TEAM_LOCK: ${{ secrets.TEAM_LOCK }}
+        run: |
+          code="$(printf '%s' "$TEAM_LOCK" | tr -d '[:space:]')"
+          if [ -z "$code" ]; then echo "::warning::No TEAM_LOCK secret: SketchDeck won't connect to the team's files."; exit 0; fi
+          case "$code" in
+            LUMEN2-*) echo "Team code is locked." ;;
+            *) echo "::error::TEAM_LOCK must be a LOCKED code (starts with LUMEN2-). Never store a plain LUMEN1- code."; exit 1 ;;
+          esac
+      # v2.0 -> 2.0. Test builds are 0.0-dev and never ask to update.
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF_NAME#v}"; else v="0.0-dev"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Version: $v"
+
+  # ---------- Each app, each computer type, in its own job. Windows and Mac are separate jobs, so a
+  # failed Mac build never holds back the Windows installer. ----------
+  build-windows:
+    needs: check
+    name: build ${{ matrix.app }} (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [craftdeck, sketchdeck, framedeck, motiondeck]
+        platform: [windows]
+        target: [x86_64-pc-windows-msvc]
+    runs-on: windows-latest
+    timeout-minutes: 240
+    steps:
+      # SketchDeck (in sketchdeck/) finds craft-libs at ../craft-libs, so craft-libs is checked out inside the
+      # repo folder (it's gitignored there), the same as on the dev machine.
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - uses: actions/checkout@v4
+        if: matrix.app == 'sketchdeck'
+        with:
+          repository: storytold/craft-libs
+          ref: d45308b704a4c60e3538c38294b911ba6fa514f0
+          path: repo/craft-libs
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.app }}
+          workspaces: ${{ matrix.app == 'craftdeck' && 'repo' || format('repo/{0}', matrix.app) }} -> target
+
+      # Each app's build, with the flags its own packaging scripts use
+      # (framedeck/packaging/windows/package.ps1, framedeck/packaging/macos/package.sh, and the same in motiondeck/).
+      - name: Build
+        shell: bash
+        env:
+          APP: ${{ matrix.app }}
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          out="$PWD/out"; mkdir -p "$out"
+          tagged=0
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then tagged=1; fi
+          case "$APP" in
+            craftdeck)
+              dir=repo; args=(-p craftdeck); bins=(craftdeck)
+              # The version CraftDeck shows; test builds leave it unset.
+              if [[ $tagged = 1 ]]; then export CRAFTDECK_RELEASE="$VERSION"; fi ;;
+            sketchdeck)
+              dir=repo/sketchdeck; args=(-p lumen); bins=(lumen)
+              # The version SketchDeck shows; test builds are "dev" and never ask to update.
+              if [[ $tagged = 1 ]]; then export LUMEN_RELEASE="$VERSION"; fi ;;
+            framedeck)
+              dir=repo/framedeck; bins=(videokit videokit-cli)
+              # Official packages include the natural voices (downloaded on first use).
+              args=(-p videokit -p videokit-cli --features videokit/neural-voices)
+              export VIDEOKIT_BUILD_CHANNEL=stable VIDEOKIT_BUILD_SHA="$GITHUB_SHA" VIDEOKIT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+              if [[ "$RUNNER_OS" == Windows ]]; then
+                # The icon and version details must be in videokit.exe; no Visual C++ runtime needed.
+                export VIDEOKIT_REQUIRE_WINRES=1 CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
+              fi ;;
+            motiondeck)
+              dir=repo/motiondeck; bins=(motionkit motionkit-cli)
+              args=(-p motionkit -p motionkit-cli)
+              export MOTIONKIT_BUILD_CHANNEL=stable MOTIONKIT_BUILD_SHA="$GITHUB_SHA" MOTIONKIT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+              if [[ "$RUNNER_OS" == Windows ]]; then
+                export MOTIONKIT_REQUIRE_WINRES=1 CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
+              fi ;;
+          esac
+          cd "$dir"
+          cargo build --release --locked "${args[@]}" --target "$TARGET"
+
+          # The programs only, for the packaging job.
+          ext=""; if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          for b in "${bins[@]}"; do
+            cp "target/$TARGET/release/$b$ext" "$out/"
+            if [[ "$RUNNER_OS" == macOS ]] && [[ "$(file -b "$out/$b")" != *arm64* ]]; then echo "::error::$b is not for Apple Silicon"; exit 1; fi
+          done
+          ls -l "$out"
+          if [[ "$RUNNER_OS" == macOS ]]; then df -h .; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.platform }}-${{ matrix.app }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # Same steps as build-windows. Apple Silicon (M1 and newer), built on GitHub's Intel Macs: jobs for its
+  # Apple Silicon Macs kept being cancelled (too few machines). GitHub offers these until fall 2027.
+  build-mac:
+    needs: check
+    name: build ${{ matrix.app }} (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [craftdeck, sketchdeck, framedeck, motiondeck]
+        platform: [mac]
+        target: [aarch64-apple-darwin]
+    runs-on: macos-15-intel
+    timeout-minutes: 240
+    env:
+      # Mac apps say they need macOS 11 or newer (make-app.sh); build for the same.
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      # SketchDeck (in sketchdeck/) finds craft-libs at ../craft-libs, so craft-libs is checked out inside the
+      # repo folder (it's gitignored there), the same as on the dev machine.
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - uses: actions/checkout@v4
+        if: matrix.app == 'sketchdeck'
+        with:
+          repository: storytold/craft-libs
+          ref: d45308b704a4c60e3538c38294b911ba6fa514f0
+          path: repo/craft-libs
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.app }}
+          workspaces: ${{ matrix.app == 'craftdeck' && 'repo' || format('repo/{0}', matrix.app) }} -> target
+
+      # Each app's build, with the flags its own packaging scripts use
+      # (framedeck/packaging/windows/package.ps1, framedeck/packaging/macos/package.sh, and the same in motiondeck/).
+      - name: Build
+        shell: bash
+        env:
+          APP: ${{ matrix.app }}
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          out="$PWD/out"; mkdir -p "$out"
+          tagged=0
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then tagged=1; fi
+          case "$APP" in
+            craftdeck)
+              dir=repo; args=(-p craftdeck); bins=(craftdeck)
+              # The version CraftDeck shows; test builds leave it unset.
+              if [[ $tagged = 1 ]]; then export CRAFTDECK_RELEASE="$VERSION"; fi ;;
+            sketchdeck)
+              dir=repo/sketchdeck; args=(-p lumen); bins=(lumen)
+              # The version SketchDeck shows; test builds are "dev" and never ask to update.
+              if [[ $tagged = 1 ]]; then export LUMEN_RELEASE="$VERSION"; fi ;;
+            framedeck)
+              dir=repo/framedeck; bins=(videokit videokit-cli)
+              # Official packages include the natural voices (downloaded on first use).
+              args=(-p videokit -p videokit-cli --features videokit/neural-voices)
+              export VIDEOKIT_BUILD_CHANNEL=stable VIDEOKIT_BUILD_SHA="$GITHUB_SHA" VIDEOKIT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+              if [[ "$RUNNER_OS" == Windows ]]; then
+                # The icon and version details must be in videokit.exe; no Visual C++ runtime needed.
+                export VIDEOKIT_REQUIRE_WINRES=1 CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
+              fi ;;
+            motiondeck)
+              dir=repo/motiondeck; bins=(motionkit motionkit-cli)
+              args=(-p motionkit -p motionkit-cli)
+              export MOTIONKIT_BUILD_CHANNEL=stable MOTIONKIT_BUILD_SHA="$GITHUB_SHA" MOTIONKIT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+              if [[ "$RUNNER_OS" == Windows ]]; then
+                export MOTIONKIT_REQUIRE_WINRES=1 CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
+              fi ;;
+          esac
+          cd "$dir"
+          cargo build --release --locked "${args[@]}" --target "$TARGET"
+
+          # The programs only, for the packaging job.
+          ext=""; if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
+          for b in "${bins[@]}"; do
+            cp "target/$TARGET/release/$b$ext" "$out/"
+            if [[ "$RUNNER_OS" == macOS ]] && [[ "$(file -b "$out/$b")" != *arm64* ]]; then echo "::error::$b is not for Apple Silicon"; exit 1; fi
+          done
+          ls -l "$out"
+          if [[ "$RUNNER_OS" == macOS ]]; then df -h .; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.platform }}-${{ matrix.app }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # ---------- Windows: CraftDeck-Setup.exe ----------
+  package-windows:
+    needs: [check, build-windows]
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: repo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bin-windows-*
+          path: bins
+
+      # What connects AI apps (Claude, Codex, Cursor ...) to SketchDeck, with its own Node and Python.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: AI connection
+        shell: bash
+        working-directory: repo/sketchdeck
+        run: |
+          python -m pip install --quiet uv==0.13.1
+          node packaging/ai-bridge.mjs --platform win32-x64 --out "$GITHUB_WORKSPACE/ai-bridge"
+
+      - name: Installer
+        shell: pwsh
+        env:
+          TEAM_LOCK: ${{ secrets.TEAM_LOCK }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bins = "$env:GITHUB_WORKSPACE\bins"
+          $s = "$PWD\dist\CraftDeck"
+          foreach ($d in 'CraftDeck', 'SketchDeck\tools', 'FrameDeck', 'MotionDeck') { New-Item -ItemType Directory -Force "$s\$d" | Out-Null }
+
+          # The four apps, laid out as packaging/windows/craftdeck.iss expects.
+          Copy-Item "$bins\bin-windows-craftdeck\craftdeck.exe" "$s\CraftDeck\"
+          Copy-Item "$bins\bin-windows-sketchdeck\lumen.exe" "$s\SketchDeck\"
+          Copy-Item "$bins\bin-windows-framedeck\videokit.exe", "$bins\bin-windows-framedeck\videokit-cli.exe" "$s\FrameDeck\"
+          Copy-Item "$bins\bin-windows-motiondeck\motionkit.exe", "$bins\bin-windows-motiondeck\motionkit-cli.exe" "$s\MotionDeck\"
+
+          # SketchDeck: AI connection, tunnel tool, locked team code (checked in the "check" job).
+          Move-Item "$env:GITHUB_WORKSPACE\ai-bridge" "$s\SketchDeck\ai"
+          Invoke-WebRequest https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe -OutFile "$s\SketchDeck\tools\cloudflared.exe"
+          if ($env:TEAM_LOCK) { Set-Content "$s\SketchDeck\team.key" ($env:TEAM_LOCK -replace '\s', '') -NoNewline -Encoding ascii }
+
+          # Licences of the fonts built into FrameDeck and MotionDeck (Inter etc.), and NOTICE files.
+          foreach ($app in 'FrameDeck', 'MotionDeck') {
+            $src = $app.ToLower()
+            $ofl = @(Get-ChildItem "$src\assets\fonts\OFL-*.txt" -ErrorAction SilentlyContinue)
+            if ($ofl.Count -eq 0) { Write-Output "::warning::$src/assets/fonts has no OFL-*.txt: $app ships without its font licences" }
+            $ofl | Copy-Item -Destination "$s\$app\"
+            if (Test-Path "$src\NOTICE") { Copy-Item "$src\NOTICE" "$s\$app\" }
+          }
+          # CraftDeck's own font (Manrope) licence.
+          Copy-Item "assets\fonts\OFL-Manrope.txt" "$s\CraftDeck\"
+          Get-ChildItem -Recurse $s -Depth 1 | Select-Object FullName, Length | Format-Table -AutoSize
+
+          # Inno Setup, a fixed version, checked against its known checksum.
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe -OutFile innosetup.exe
+          $sum = (Get-FileHash innosetup.exe -Algorithm SHA256).Hash.ToLower()
+          if ($sum -ne "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c") { throw "Inno Setup download doesn't match its checksum ($sum)" }
+          Start-Process ./innosetup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/CURRENTUSER","/NOICONS","/DIR=$PWD\innosetup" -Wait
+
+          # Windows wants a version made of numbers only: 0.0-dev -> 0.0, 2.0 -> 2.0.
+          $numeric = ($env:VERSION -split '-')[0]
+          & "$PWD\innosetup\ISCC.exe" /Q "/DAppVersion=$numeric" "/DSourceDir=$s" "/O$PWD\dist" packaging\windows\craftdeck.iss
+          if ($LASTEXITCODE -ne 0) { throw "the installer didn't build" }
+          if (-not (Test-Path dist\CraftDeck-Setup.exe)) { throw "dist\CraftDeck-Setup.exe is missing" }
+          Get-Item dist\CraftDeck-Setup.exe | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CraftDeck-windows
+          path: repo/dist/CraftDeck-Setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  # ---------- Mac: CraftDeck.pkg ----------
+  package-mac:
+    needs: [check, build-mac]
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: repo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bin-mac-*
+          path: bins
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: AI connection
+        working-directory: repo/sketchdeck
+        run: |
+          python -m pip install --quiet uv==0.13.1
+          node packaging/ai-bridge.mjs --platform darwin-arm64 --out "$GITHUB_WORKSPACE/ai-bridge"
+
+      - name: Installer
+        env:
+          TEAM_LOCK: ${{ secrets.TEAM_LOCK }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          bins="$GITHUB_WORKSPACE/bins"
+          # Tunnel tool for SketchDeck
+          mkdir -p "$RUNNER_TEMP/cf"
+          curl -fsSL -o "$RUNNER_TEMP/cf.tgz" https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-arm64.tgz
+          tar -xzf "$RUNNER_TEMP/cf.tgz" -C "$RUNNER_TEMP/cf"
+          # Locked team code (checked in the "check" job)
+          key=""
+          if [ -n "$TEAM_LOCK" ]; then key="$RUNNER_TEMP/team.key"; printf '%s' "$TEAM_LOCK" | tr -d '[:space:]' > "$key"; fi
+
+          # One .app per program (packaging/mac/make-app.sh), then one CraftDeck.pkg.
+          BIN_DIR="$bins/bin-mac-craftdeck" bash packaging/mac/make-app.sh craftdeck "$VERSION" dist/apps
+          BIN_DIR="$bins/bin-mac-sketchdeck" SKETCH_AI_DIR="$GITHUB_WORKSPACE/ai-bridge" SKETCH_TOOLS_DIR="$RUNNER_TEMP/cf" \
+            TEAM_KEY_FILE="$key" bash packaging/mac/make-app.sh sketchdeck "$VERSION" dist/apps
+          BIN_DIR="$bins/bin-mac-framedeck" bash packaging/mac/make-app.sh framedeck "$VERSION" dist/apps
+          BIN_DIR="$bins/bin-mac-motiondeck" bash packaging/mac/make-app.sh motiondeck "$VERSION" dist/apps
+          for app in FrameDeck MotionDeck; do
+            ls dist/apps/$app.app/Contents/Resources/OFL-*.txt >/dev/null 2>&1 || echo "::warning::$app.app ships without its font licences (no OFL-*.txt in assets/fonts)"
+          done
+
+          bash packaging/mac/build-pkg.sh "$VERSION" dist/apps dist/CraftDeck.pkg
+          test -s dist/CraftDeck.pkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CraftDeck-mac
+          path: repo/dist/CraftDeck.pkg
+          if-no-files-found: error
+          retention-days: 7
+
+  # ---------- Release (version tags only): the installers go on the public releases repo ----------
+  release:
+    needs: [package-windows, package-mac]
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the releases token is set
+        env:
+          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$RELEASES_TOKEN" ]; then
+            echo "::error::No RELEASES_TOKEN secret: add a fine-grained token with Contents read and write on Kawaii-Inosuke/craftdeck-releases (Settings > Secrets and variables > Actions), then re-run this job."
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: CraftDeck-*
+          path: out
+          merge-multiple: true
+      - name: Never release without the Windows installer
+        run: |
+          test -s out/CraftDeck-Setup.exe || { echo "::error::CraftDeck-Setup.exe is missing: nothing is released"; exit 1; }
+          test -s out/CraftDeck.pkg || echo "::warning::CraftDeck.pkg is missing: releasing Windows only (re-run the failed Mac jobs to add it)"
+      - name: Checksums
+        working-directory: out
+        run: |
+          files=(CraftDeck-Setup.exe)
+          if [ -s CraftDeck.pkg ]; then files+=(CraftDeck.pkg); fi
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      # Where releases go: change "repository" (and the token's access) here to publish elsewhere.
+      - uses: softprops/action-gh-release@v2
+        with:
+          repository: Kawaii-Inosuke/craftdeck-releases
+          token: ${{ secrets.RELEASES_TOKEN }}
+          tag_name: ${{ github.ref_name }}
+          name: CraftDeck ${{ github.ref_name }}
+          body: |
+            CraftDeck ${{ github.ref_name }}: CraftDeck, SketchDeck, FrameDeck and MotionDeck in one installer.
+            Windows: CraftDeck-Setup.exe. Mac (Apple Silicon): CraftDeck.pkg (first time: right-click it and choose Open).
+          files: |
+            out/CraftDeck-Setup.exe
+            out/CraftDeck.pkg
+            out/SHA256SUMS.txt
+          fail_on_unmatched_files: false

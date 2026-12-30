@@ -2,8 +2,8 @@
 # Check the macOS release artifacts package.sh wrote, as users download them, without running them:
 #
 #   $DIST/motionkit-<version>-macos-<arch>.dmg       image checksum and signature; holds exactly
-#                                                     Motion.app and the /Applications link
-#     Motion.app (in the image, mounted read-only) passes `codesign --verify --strict --deep`;
+#                                                     MotionDeck.app and the /Applications link
+#     MotionDeck.app (in the image, mounted read-only) passes `codesign --verify --strict --deep`;
 #                                                     the version, bundle ID and architectures of
 #                                                     Motion and the bundled motionkit-cli
 #   $DIST/motionkit-cli-<version>-macos-<arch>.zip   holds motionkit-cli for the same
@@ -40,7 +40,7 @@ esac
 
 DMG="$DIST/motionkit-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/motionkit-cli-$VERSION-macos-$ARCH.zip"
-APP_NAME=Motion.app
+APP_NAME=MotionDeck.app
 SIGNED=0
 NOTARIZED=0
 if [[ "${MACOS_SIGN_IDENTITY:--}" != "-" ]]; then

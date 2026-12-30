@@ -24,9 +24,9 @@
     <string>zh-Hant</string>
   </array>
   <key>CFBundleDisplayName</key>
-  <string>Motion</string>
+  <string>MotionDeck</string>
   <key>CFBundleName</key>
-  <string>Motion</string>
+  <string>MotionDeck</string>
   <key>CFBundleExecutable</key>
   <string>Motion</string>
   <key>CFBundleIdentifier</key>
@@ -60,14 +60,14 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the Motion authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the MotionDeck authors. MIT OR Apache-2.0.</string>
 
   <!-- Projects open from Finder (double-click, Open With, Dock); src/apple_events.rs. -->
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>Motion Project</string>
+      <string>MotionDeck Project</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
@@ -85,7 +85,7 @@
       <key>UTTypeIdentifier</key>
       <string>com.ninetyoneninjas.motiondeck.document</string>
       <key>UTTypeDescription</key>
-      <string>Motion Project</string>
+      <string>MotionDeck Project</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>

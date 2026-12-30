@@ -3,6 +3,10 @@
 /.shots
 craftdeck-dev.toml
 
+# Installer output (packaging/README.md): Inno Setup's default output folder, staged app folders
+/packaging/windows/Output/
+/dist/
+
 # Shared code from ../craft-libs, linked here on the dev machine and checked out by the workflow; not part of this repo
 /craft-libs/
 /craft-fonts/

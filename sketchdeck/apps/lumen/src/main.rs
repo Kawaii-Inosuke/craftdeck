@@ -234,9 +234,6 @@ impl eframe::App for App {
         let copies = recovery::lock(&self.recovery).take();
         with_app(|fig| {
             services::shutdown(fig, services::config_dir().as_deref(), copies);
-            // An update that waits for the app to close installs now: the app lives in a
-            // thread-local, and the process can end without dropping it.
-            fig.start_pending_update();
         });
         // The controlled exit: on macOS this is the only path that runs (Cmd+Q ends the process
         // inside AppKit after `on_exit`), so the Nightly session record is finished here. The
@@ -370,14 +367,6 @@ fn main() -> eframe::Result {
     // The launch profile comes before the logger, the update helper, fonts and saved state.
     let Some(arguments) = prepare_launch() else { return Ok(()) };
     let nightly = launch_profile::current().is_nightly();
-    // Windows: the update helper is a copy of this program started with `--finish-update`. The
-    // Nightly has none: the Launcher owns its version.
-    #[cfg(windows)]
-    if !nightly
-        && let Some(result) = craft_update::self_update::finish(&lumen_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
-    {
-        std::process::exit(i32::from(result.is_err()));
-    }
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn")).init();
     let args: Vec<String> = if nightly {
         // The launcher hands these over after `--`, which `parse` takes as file names verbatim (that
@@ -522,9 +511,9 @@ fn main() -> eframe::Result {
     if session.docs.is_empty() && opens_new_file(first_run, port.is_some()) && !offered && session.restore.joining().next().is_none() {
         let _ = session.execute("file.new", &json!({}));
     }
-    // Update checks are turned off: this build never contacts a release server.
+    // No update checks: CraftDeck installs SketchDeck's updates, so this build never contacts a
+    // release server (crate::updates_ui).
     let _ = nightly;
-    fig.disable_updates();
     let own_roots = roots.clone();
     let files = file_watch::Watch::start(wake(&ctx_slot), roots.clone());
     fig.automation_roots = roots;

@@ -1,5 +1,5 @@
-//! The message shown when the window can't open: it carries the error, a next step and where to
-//! report it, instead of the app quitting silently (#261).
+//! The message shown when the window can't open: it carries the error, a next step and who to tell,
+//! instead of the app quitting silently (#261). No web links: designers tell their team lead.
 
 use lumen_ui_egui::dialogs::window_failed as message;
 use lumen_ui_egui::i18n::tr;
@@ -13,10 +13,11 @@ const DRIVER_HINT: &str = if cfg!(windows) {
 };
 
 #[test]
-fn the_message_carries_the_error_and_where_to_report_it() {
+fn the_message_carries_the_error_and_who_to_tell() {
     let text = message(ERROR, false, None);
     assert!(text.contains(ERROR), "the error itself: {text}");
-    assert!(text.contains("https://github.com/Kawaii-Inosuke/figma-opensource/issues"), "where to report it: {text}");
+    assert!(text.contains(tr("If it keeps happening, please tell your team lead.")), "who to tell: {text}");
+    assert!(!text.contains("github.com") && !text.contains("http"), "no web links: {text}");
 }
 
 #[test]
@@ -47,7 +48,8 @@ fn after_every_attempt_failed_it_names_what_was_tried_and_no_other_api() {
     assert!(text.contains(ERROR), "the last error: {text}");
     assert!(text.contains("Direct3D 12, Vulkan, OpenGL"), "what was tried: {text}");
     assert!(!text.contains(tr(DRIVER_HINT)), "every API was tried already: {text}");
-    assert!(text.contains("https://github.com/Kawaii-Inosuke/figma-opensource/issues"), "where to report it: {text}");
+    assert!(text.contains(tr("If it keeps happening, please tell your team lead.")), "who to tell: {text}");
+    assert!(!text.contains("github.com") && !text.contains("http"), "no web links: {text}");
 }
 
 #[test]

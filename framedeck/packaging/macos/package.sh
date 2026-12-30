@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/videokit-<version>-macos-<arch>.dmg          Video.app on a drag-to-Applications DMG
+#   $DIST/videokit-<version>-macos-<arch>.dmg          FrameDeck.app on a drag-to-Applications DMG
 #   $DIST/videokit-cli-<version>-macos-<arch>.zip      the headless CLI, for use without the app
 #
-# Video.app also carries the CLI matching it, at Contents/MacOS/videokit-cli (see below).
+# FrameDeck.app also carries the CLI matching it, at Contents/MacOS/videokit-cli (see below).
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -41,7 +41,7 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/Video.app"
+APP="$WORK/FrameDeck.app"
 DMG="$DIST/videokit-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/videokit-cli-$VERSION-macos-$ARCH.zip"
 
@@ -134,7 +134,7 @@ notarize() {
   fi
 }
 
-# ---- Video.app ----------------------------------------------------------------------------
+# ---- FrameDeck.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
@@ -175,7 +175,7 @@ fi
 echo "==> building $DMG"
 STAGE="$WORK/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/Video.app"
+ditto "$APP" "$STAGE/FrameDeck.app"
 ln -s /Applications "$STAGE/Applications"
 # Finder window layout: background, icon size and positions (packaging/macos/dmg/README.md).
 mkdir -p "$STAGE/.background"
@@ -209,7 +209,7 @@ rm -f "$CLI_ZIP"
 ditto -c -k --keepParent "$CLI_DIR" "$CLI_ZIP"
 # A bare Mach-O can't carry a stapled ticket; Gatekeeper looks the notarization up online.
 if [[ "$NOTARIZE" = 1 ]]; then notarize "$CLI_ZIP"; fi
-# The same CLI also ships inside Video.app; this zip is for using it without the app.
+# The same CLI also ships inside FrameDeck.app; this zip is for using it without the app.
 
 # Smoke-test both signed copies: the one inside the app and the standalone one. Each runs where
 # this host can: natively when the build's architecture matches (or is universal), through Rosetta

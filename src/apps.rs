@@ -1,9 +1,12 @@
 //! The three apps CraftDeck opens, and where to find them.
 //!
-//! Install layout: `%LOCALAPPDATA%\Programs\CraftDeck\<App>\` (per person) or
-//! `<Program Files>\CraftDeck\<App>\`, with CraftDeck itself in `...\CraftDeck\CraftDeck\`.
+//! Windows install layout (`packaging\windows\craftdeck.iss`): one folder the person picks
+//! (default `%LOCALAPPDATA%\Programs\CraftDeck`) holding `CraftDeck\craftdeck.exe`,
+//! `SketchDeck\lumen.exe`, `FrameDeck\videokit.exe` and `MotionDeck\motionkit.exe`.
+//! Mac layout (`packaging/mac/build-pkg.sh`): `/Applications/<App>.app/Contents/MacOS/<exe>`.
 //! Search order: a path in `craftdeck-dev.toml` next to CraftDeck's exe (testing only, never
-//! shipped), then the app's folder beside CraftDeck's own folder, then the two install folders.
+//! shipped), then the app beside CraftDeck's own folder (or beside `CraftDeck.app` on a Mac),
+//! then the usual install folders.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -87,13 +90,41 @@ pub fn candidates(app: &AppInfo, exe_dir: Option<&Path>, roots: &[PathBuf], dev:
     if let Some(p) = dev.0.get(app.id) {
         out.push(p.clone());
     }
-    if let Some(parent) = exe_dir.and_then(Path::parent) {
-        out.push(parent.join(app.name).join(app.exe));
+    if let Some(parent) = exe_dir.and_then(suite_root) {
+        out.push(in_root(app, parent));
     }
     for root in roots {
-        out.push(root.join(app.name).join(app.exe));
+        out.push(in_root(app, root));
     }
     out
+}
+
+/// Where `app`'s exe is inside an install folder: `<root>\<App>\<exe>`, or on a Mac
+/// `<root>/<App>.app/Contents/MacOS/<exe>`.
+pub fn in_root(app: &AppInfo, root: &Path) -> PathBuf {
+    if cfg!(target_os = "macos") {
+        root.join(format!("{}.app", app.name)).join("Contents").join("MacOS").join(app.exe)
+    } else {
+        root.join(app.name).join(app.exe)
+    }
+}
+
+/// The folder that holds CraftDeck and the apps, from the folder of CraftDeck's exe: its parent
+/// (`...\CraftDeck\CraftDeck\` → `...\CraftDeck\`), or on a Mac the folder holding `CraftDeck.app`.
+pub fn suite_root(exe_dir: &Path) -> Option<&Path> {
+    if cfg!(target_os = "macos") && exe_dir.ends_with("Contents/MacOS") {
+        exe_dir.parent()?.parent()?.parent()
+    } else {
+        exe_dir.parent()
+    }
+}
+
+/// The app bundle (`/Applications/FrameDeck.app`) whose executable `exe` is; `None` when `exe` is
+/// not inside one.
+pub fn bundle_of(exe: &Path) -> Option<&Path> {
+    let macos = exe.parent()?;
+    let bundle = macos.parent()?.parent()?;
+    (macos.ends_with("Contents/MacOS") && bundle.extension().is_some_and(|e| e.eq_ignore_ascii_case("app"))).then_some(bundle)
 }
 
 /// The first candidate that is a file.
@@ -113,7 +144,16 @@ pub fn install_roots() -> Vec<PathBuf> {
             roots.push(PathBuf::from(p).join("CraftDeck"));
         }
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        // CraftDeck.pkg installs every app into /Applications; a person may have moved one to
+        // their own Applications folder.
+        roots.push(PathBuf::from("/Applications"));
+        if let Some(h) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
+            roots.push(PathBuf::from(h).join("Applications"));
+        }
+    }
+    #[cfg(all(not(windows), not(target_os = "macos")))]
     {
         if let Some(h) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
             roots.push(PathBuf::from(h).join(".local").join("share").join("CraftDeck"));
@@ -136,8 +176,23 @@ pub fn find_all() -> [Option<PathBuf>; 3] {
     APPS.map(|a| find(&a, dir.as_deref(), &roots, &dev))
 }
 
-/// Opens the app as its own process; CraftDeck doesn't wait for it or stop it.
+/// Opens the app as its own process; CraftDeck doesn't wait for it or stop it. On a Mac an app
+/// in a bundle is opened the usual way (`open -a`), which also brings an open one to the front.
 pub fn launch(exe: &Path) -> std::io::Result<()> {
+    if cfg!(target_os = "macos")
+        && let Some(bundle) = bundle_of(exe)
+    {
+        let mut child = std::process::Command::new("/usr/bin/open")
+            .arg("-a")
+            .arg(bundle)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()?;
+        // `open` ends at once; wait for it on the side so it isn't left a zombie.
+        let _ = std::thread::Builder::new().name("open-app".into()).spawn(move || child.wait());
+        return Ok(());
+    }
     let mut cmd = std::process::Command::new(exe);
     if let Some(dir) = exe.parent() {
         cmd.current_dir(dir);
@@ -178,9 +233,9 @@ mod tests {
             c,
             [
                 PathBuf::from("X:/dev/videokit.exe"),
-                PathBuf::from("X:/Suite").join("FrameDeck").join(app.exe),
-                roots[0].join("FrameDeck").join(app.exe),
-                roots[1].join("FrameDeck").join(app.exe),
+                in_root(app, Path::new("X:/Suite")),
+                in_root(app, &roots[0]),
+                in_root(app, &roots[1]),
             ]
         );
         assert_eq!(candidates(app, Some(&exe_dir), &roots, &DevPaths::default()).len(), 3);
@@ -193,15 +248,32 @@ mod tests {
         let roots = [base.join("User"), base.join("All")];
         let app = &APPS[2];
         assert_eq!(find(app, Some(&exe_dir), &roots, &DevPaths::default()), None, "nothing installed");
-        let all = roots[1].join("MotionDeck").join(app.exe);
+        let all = in_root(app, &roots[1]);
         touch(&all);
         assert_eq!(find(app, Some(&exe_dir), &roots, &DevPaths::default()), Some(all.clone()));
-        let beside = base.join("Suite").join("MotionDeck").join(app.exe);
+        let beside = in_root(app, &base.join("Suite"));
         touch(&beside);
         assert_eq!(find(app, Some(&exe_dir), &roots, &DevPaths::default()), Some(beside.clone()));
         let dev = DevPaths(BTreeMap::from([("motionkit".to_string(), base.join("missing.exe"))]));
         assert_eq!(find(app, Some(&exe_dir), &roots, &dev), Some(beside), "a dev path that isn't there is skipped");
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn the_app_layout_on_each_system() {
+        let app = &APPS[1];
+        let root = Path::new("/Users/ana/Applications");
+        if cfg!(target_os = "macos") {
+            assert_eq!(in_root(app, root), root.join("FrameDeck.app/Contents/MacOS/videokit"));
+            assert_eq!(suite_root(Path::new("/Applications/CraftDeck.app/Contents/MacOS")), Some(Path::new("/Applications")));
+        } else {
+            assert_eq!(in_root(app, root), root.join("FrameDeck").join(app.exe));
+        }
+        assert_eq!(suite_root(Path::new("/x/CraftDeck/CraftDeck")), Some(Path::new("/x/CraftDeck")));
+        let exe = Path::new("/Applications/FrameDeck.app/Contents/MacOS/videokit");
+        assert_eq!(bundle_of(exe), Some(Path::new("/Applications/FrameDeck.app")));
+        assert_eq!(bundle_of(Path::new("/opt/FrameDeck/videokit")), None);
+        assert_eq!(bundle_of(Path::new("/x/FrameDeck/Contents/MacOS/videokit")), None, "not a .app folder");
     }
 
     #[test]

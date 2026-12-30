@@ -77,7 +77,7 @@ lumen.exe",
 
 {}",
         trf("SketchDeck couldn't open its window: {error}", &[("error", &error)]),
-        tr("If it keeps happening, note this message.").to_string()
+        tr("If it keeps happening, please tell your team lead.").to_string()
     )
 }
 
@@ -422,8 +422,6 @@ pub fn show(app: &mut FigApp, ctx: &Context) {
     crate::home::cloud_files::windows(app, ctx);
     #[cfg(not(target_arch = "wasm32"))]
     crate::devbuild::window(app, ctx);
-    #[cfg(not(target_arch = "wasm32"))]
-    crate::lumen_update::window_ui(app, ctx);
     color_profile_dialog(app, ctx);
     crate::plugins_ui::show(app, ctx);
     crate::live::join_dialog(app, ctx);

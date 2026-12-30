@@ -11,6 +11,7 @@ use eframe::egui::{
 use crate::apps::{self, APPS};
 use crate::assistants::{self, AiApp, Server, Status};
 use crate::settings::{Settings, Theme};
+use crate::update::{self, Phase, Updater};
 use crate::{agents, platform};
 
 const BOLD: &str = "bold";
@@ -122,6 +123,7 @@ pub struct CraftDeck {
     ai: Arc<Mutex<AiState>>,
     found: [Option<PathBuf>; 3],
     versions: Arc<Mutex<[Version; 3]>>,
+    updater: Updater,
     logo: TextureHandle,
     icons: [TextureHandle; 3],
     /// A short message under the tiles; stays until the next click.
@@ -184,11 +186,13 @@ impl CraftDeck {
                 ctx.request_repaint();
             });
         }
+        let updater = Updater::start(ctx, settings.last_update_check);
         Self {
             settings,
             ai,
             found,
             versions,
+            updater,
             logo: texture(ctx, "craftdeck", include_bytes!("../assets/craftdeck.png")),
             icons: [
                 texture(ctx, "sketchdeck", include_bytes!("../assets/sketchdeck.png")),
@@ -254,6 +258,21 @@ impl eframe::App for CraftDeck {
     /// the window is minimised or loses focus. One wake-up is booked per burst of input; none
     /// while idle.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let (changed, checked_at) = self.updater.take_news();
+        if let Some(t) = checked_at {
+            self.settings.last_update_check = t;
+            let _ = self.settings.save();
+        }
+        if changed {
+            // The installer is running: CraftDeck closes so its files can be replaced.
+            if self.updater.snapshot().0 == Phase::Installing {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+            // Showing the news takes memory: hand it back again after the next quiet spell.
+            self.last_input = std::time::Instant::now();
+            self.trimmed = false;
+            ctx.request_repaint_after(IDLE_TRIM);
+        }
         let (input, away) = ctx.input(|i| {
             let v = i.viewport();
             let input = i.events.iter().any(|e| !matches!(e, egui::Event::WindowFocused(false)))
@@ -298,7 +317,7 @@ impl eframe::App for CraftDeck {
                 self.lower(ui, &p);
                 ui.add_space(10.0);
                 ui.vertical_centered(|ui| {
-                    ui.label(RichText::new(format!("CraftDeck {} · by 91Ninjas", crate::VERSION)).size(12.0).color(p.faint));
+                    ui.label(RichText::new(format!("CraftDeck {} · by 91Ninjas", update::display_version())).size(12.0).color(p.faint));
                 });
             });
         });
@@ -480,7 +499,11 @@ impl CraftDeck {
         ui.horizontal(|ui| {
             ui.label(RichText::new("Updates").text_style(egui::TextStyle::Heading));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.label(RichText::new("Update check coming soon").size(12.0).color(p.faint));
+                let this = match update::built_version() {
+                    Some(v) => format!("CraftDeck {v}"),
+                    None => "Development build".to_string(),
+                };
+                ui.label(RichText::new(this).size(12.0).color(p.faint));
             });
         });
         let versions = self.versions.lock().map(|v| v.clone()).unwrap_or_default();
@@ -501,6 +524,52 @@ impl CraftDeck {
                     ui.label(RichText::new(text).color(if installed { p.muted } else { p.faint }));
                 });
             });
+        }
+        ui.add_space(6.0);
+        self.update_status(ui, p);
+    }
+
+    /// One plain line about updates, a progress bar while downloading, and the one button that fits.
+    fn update_status(&mut self, ui: &mut Ui, p: &Palette) {
+        enum Click {
+            Check,
+            Update,
+        }
+        let (phase, done, total) = self.updater.snapshot();
+        let check = Some(("Check for updates", true, Click::Check));
+        let update_now = Some(("Update now", true, Click::Update));
+        let (line, color, button) = match &phase {
+            Phase::Dev => ("Updates are off in a development build.".to_string(), p.faint, None),
+            Phase::Idle => (String::new(), p.muted, check),
+            Phase::Checking => ("Checking for updates…".to_string(), p.muted, Some(("Check for updates", false, Click::Check))),
+            Phase::UpToDate(v) => (format!("You're up to date ({v})"), p.green, check),
+            Phase::Available(r) => (format!("Update available: CraftDeck {}", r.version), p.text, update_now),
+            Phase::CheckFailed => ("Couldn't check for updates — try again".to_string(), p.muted, check),
+            Phase::AppsOpen(_, names) => (format!("Save your work and close {} first, then click Update now.", update::names_text(names)), p.text, update_now),
+            Phase::CantUpdate => ("This copy can't update itself.".to_string(), p.muted, None),
+            Phase::Downloading(r) => {
+                let pct = if total > 0 { (done.saturating_mul(100) / total).min(100) } else { 0 };
+                (format!("Downloading CraftDeck {}… {pct}%", r.version), p.muted, None)
+            }
+            Phase::DownloadFailed(_) => ("The update couldn't be downloaded — try again".to_string(), p.muted, update_now),
+            Phase::Installing => ("Installing the update. CraftDeck will open again by itself.".to_string(), p.muted, None),
+            Phase::InstallerOpened => ("Follow the installer, then reopen CraftDeck.".to_string(), p.text, None),
+        };
+        if !line.is_empty() {
+            ui.label(RichText::new(line).size(12.5).color(color));
+        }
+        if matches!(phase, Phase::Downloading(_)) {
+            let frac = if total > 0 { (done as f32 / total as f32).clamp(0.0, 1.0) } else { 0.0 };
+            ui.add(egui::ProgressBar::new(frac).desired_height(8.0).fill(p.orange).corner_radius(CornerRadius::same(255)));
+        }
+        if let Some((label, enabled, click)) = button
+            && pill_button(ui, p, label, enabled).clicked()
+        {
+            let ctx = ui.ctx().clone();
+            match click {
+                Click::Check => self.updater.check(&ctx, None),
+                Click::Update => self.updater.update_now(&ctx, &self.found),
+            }
         }
     }
 }

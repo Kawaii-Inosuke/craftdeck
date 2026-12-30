@@ -81,12 +81,12 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
 
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/Video.app")];
+        let mut roots = vec![PathBuf::from("/Applications/FrameDeck.app")];
         if let Some(home) = non_empty_abs_env(env, "HOME") {
             let library = home.join("Library");
             roots.push(library.join("Preferences/com.ninetyoneninjas.framedeck.plist"));
             roots.push(library.join("Saved Application State/com.ninetyoneninjas.framedeck.savedState"));
-            roots.push(home.join("Applications/Video.app"));
+            roots.push(home.join("Applications/FrameDeck.app"));
         }
         roots
     }
@@ -191,8 +191,8 @@ mod tests {
 
         #[cfg(target_os = "macos")]
         {
-            assert!(roots.contains(&PathBuf::from("/Applications/Video.app")));
-            assert!(roots.contains(&home.join("Applications/Video.app")));
+            assert!(roots.contains(&PathBuf::from("/Applications/FrameDeck.app")));
+            assert!(roots.contains(&home.join("Applications/FrameDeck.app")));
             assert!(roots.contains(&home.join("Library/Preferences/com.ninetyoneninjas.framedeck.plist")));
             assert!(roots.contains(&home.join("Library/Saved Application State/com.ninetyoneninjas.framedeck.savedState")));
         }

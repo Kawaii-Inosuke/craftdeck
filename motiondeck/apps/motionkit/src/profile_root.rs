@@ -81,9 +81,9 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
             let library = home.join("Library");
             roots.push(library.join("Preferences/com.ninetyoneninjas.motiondeck.plist"));
             roots.push(library.join("Saved Application State/com.ninetyoneninjas.motiondeck.savedState"));
-            roots.push(home.join("Applications/Motion.app"));
+            roots.push(home.join("Applications/MotionDeck.app"));
         }
-        roots.push(PathBuf::from("/Applications/Motion.app"));
+        roots.push(PathBuf::from("/Applications/MotionDeck.app"));
     }
 
     roots
@@ -127,8 +127,8 @@ mod tests {
             let library = home.join("Library");
             assert!(spec.extra_forbidden_roots.contains(&library.join("Preferences/com.ninetyoneninjas.motiondeck.plist")));
             assert!(spec.extra_forbidden_roots.contains(&library.join("Saved Application State/com.ninetyoneninjas.motiondeck.savedState")));
-            assert!(spec.extra_forbidden_roots.contains(&home.join("Applications/Motion.app")));
-            assert!(spec.extra_forbidden_roots.contains(&std::path::PathBuf::from("/Applications/Motion.app")));
+            assert!(spec.extra_forbidden_roots.contains(&home.join("Applications/MotionDeck.app")));
+            assert!(spec.extra_forbidden_roots.contains(&std::path::PathBuf::from("/Applications/MotionDeck.app")));
         }
 
         #[cfg(target_os = "windows")]

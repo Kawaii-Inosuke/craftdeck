@@ -1,6 +1,6 @@
 use super::{
     Done, FigApp, LeftTab, MobilePanel, NodeId, PANEL_DEFAULT, RightTab, Value, comments, dev_compare, dialogs, home, import_report, json, layers,
-    live, menus, missing_fonts, plugins_ui, present, tabs, updates_ui, versions,
+    live, menus, missing_fonts, plugins_ui, present, tabs, versions,
 };
 
 impl FigApp {
@@ -419,9 +419,6 @@ impl FigApp {
         self.auto_save_tick(ctx, now);
         #[cfg(not(target_arch = "wasm32"))]
         crate::cloud::tick(self, ctx);
-        #[cfg(not(target_arch = "wasm32"))]
-        crate::lumen_update::tick(self, ctx);
-        updates_ui::tick(self, ctx);
         crate::assets_panel::refresh_libraries(self, ctx);
         self.logic_ticked = true;
     }
