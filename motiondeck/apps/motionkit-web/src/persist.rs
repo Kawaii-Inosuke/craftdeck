@@ -309,7 +309,7 @@ pub fn register_media(pool: &motionkit_media::MediaPool) -> usize {
     let mut n = 0;
     for (path, _, _, persisted) in STORE.files() {
         if persisted
-            && !path.to_ascii_lowercase().ends_with(".ecproj")
+            && !motionkit_engine::project::is_openable_project_path(&path)
             && let Some(d) = STORE.file(&path)
         {
             crate::files::add_to_pool(pool, &path, d);

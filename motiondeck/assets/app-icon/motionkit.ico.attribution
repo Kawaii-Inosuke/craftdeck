@@ -1,8 +1,5 @@
 asset:        motionkit.ico
-title:        Motion Windows app icon
-author:       Motion contributors (drawing by the project owner in Dojo)
-source:       original work
-license:      MIT OR Apache-2.0
-license-file: assets/app-icon/LICENSE.txt
-added:        2026-10-02 by Motion contributors (Claude agent, app icon)
-notes:        Rendered from motionkit.svg (16-256 px) with resvg and packed by cargo xtask ico (packaging/icons.sh).
+title:        MotionDeck app icon, Windows .ico, 16-256 px
+author:       91Ninjas
+source:       CraftDeck app icon (the HD logos in CraftDeck logo/final/hd), sized by tools/make-assets.ps1 in the CraftDeck repo
+added:        2026-12-31

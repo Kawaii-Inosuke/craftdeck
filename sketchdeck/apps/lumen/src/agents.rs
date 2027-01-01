@@ -30,7 +30,7 @@ use lumen_ui_egui::agents::{Agents, Folders, LAUNCHER_APP_ID};
 use crate::control_server::{self, Running};
 
 /// The app's name in messages.
-const APP_NAME: &str = "Lumen";
+const APP_NAME: &str = "SketchDeck";
 /// The port in messages about `--control`; agents get the port Preferences name (any free one by
 /// default), written in the connection file.
 const DEFAULT_PORT: u16 = 7979;

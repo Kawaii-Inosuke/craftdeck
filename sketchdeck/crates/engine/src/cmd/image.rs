@@ -310,7 +310,7 @@ fn edits_dir() -> Option<std::path::PathBuf> {
         .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".cache")).filter(|d| d.is_absolute()))?;
     #[cfg(not(all(unix, not(target_os = "macos"))))]
     let base = std::env::temp_dir();
-    Some(base.join("Lumen image edits"))
+    Some(base.join("SketchDeck image edits"))
 }
 
 fn edit_in_photocraft(s: &mut Session, p: &Value) -> Result<Value> {

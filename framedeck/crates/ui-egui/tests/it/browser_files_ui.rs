@@ -84,7 +84,7 @@ fn browser_saves_write_into_the_file_table() {
     d.ok("ui.menu.invoke", json!({"id": "file.saveAs"}));
     d.frames(2);
     let name = d.app().session.project.name.clone();
-    let project = format!("/projects/{name}.fcproj");
+    let project = format!("/projects/{name}.framedeck");
     assert_eq!(d.app().session.path.as_deref(), Some(project.as_str()));
     assert!(table.read_file(&project).is_ok(), "the project is in the file table");
     d.ok("ui.menu.invoke", json!({"id": "file.exportOtio"}));
@@ -101,7 +101,7 @@ fn the_save_prompt_saves_a_never_saved_project_in_a_browser() {
         let table = Arc::new(Table::default());
         let mut d = Driver::new(table.clone());
         assert!(d.app().session.is_dirty() && d.app().session.path.is_none());
-        let project = format!("/projects/{}.fcproj", d.app().session.project.name);
+        let project = format!("/projects/{}.framedeck", d.app().session.project.name);
         let epoch = d.app().session.document_epoch;
         let start = |d: &mut Driver| {
             if command == "closeProject" {
@@ -161,7 +161,7 @@ fn import_offers_every_document_the_importer_reads() {
     d.ok("ui.menu.invoke", json!({"id": "file.import"}));
     d.frames(2);
     let offered = d.files.requests()[0].filters[0].extensions.clone();
-    for ext in videokit_engine::interchange::EXTENSIONS.into_iter().chain(["fcproj", "srt", "mp4"]) {
+    for ext in videokit_engine::interchange::EXTENSIONS.into_iter().chain(["framedeck", "fcproj", "srt", "mp4"]) {
         assert!(offered.iter().any(|o| o == ext), "{ext}: {offered:?}");
     }
     assert!(offered.iter().any(|o| o == "prproj"));

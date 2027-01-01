@@ -620,7 +620,7 @@ fn run_waits_for_background_jobs() {
     assert!(o.status.success(), "{stdout}");
     assert_eq!(queue_start_item_status(&stdout), "done", "{stdout}");
     assert!(std::fs::metadata(&queued).map(|m| m.len() > 44).unwrap_or(false), "{stdout}");
-    assert!(collected.join("collected.fcproj").is_file(), "{stdout}");
+    assert!(collected.join("collected.framedeck").is_file(), "a collected copy is a new .framedeck project: {stdout}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

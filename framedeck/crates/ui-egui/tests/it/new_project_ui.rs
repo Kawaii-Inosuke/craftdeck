@@ -138,7 +138,7 @@ fn home_s_card_creates_a_project_that_is_already_saved() {
     assert_eq!(d.field("name"), "Trailer");
     d.key("Enter");
     assert!(!d.window());
-    let file = d.file("new/Trailer.fcproj");
+    let file = d.file("new/Trailer.framedeck");
     assert_eq!((d.project().0, d.app().ui.mode), (Some(file.clone()), Mode::Edit));
     assert!(!d.app().session.is_dirty() && file.exists());
     assert_eq!(d.app().session.project.name, "Trailer");
@@ -175,21 +175,24 @@ fn the_shortcut_opens_the_window_and_escape_closes_it() {
 fn it_never_replaces_a_file() {
     let mut d = Driver::demo();
     let before = d.project();
-    let taken = d.file("new/Untitled.fcproj");
+    let taken = d.file("new/Untitled.framedeck");
     std::fs::write(&taken, b"keep me").unwrap();
+    // an older `.fcproj` of a name takes that name for the suggestion too
+    std::fs::write(d.file("new/Untitled 2.fcproj"), b"older").unwrap();
     d.open_window();
-    assert_eq!(d.field("name"), "Untitled 2", "the suggestion skips the taken name");
+    assert_eq!(d.field("name"), "Untitled 3", "the suggestion skips the taken names");
     d.set("name", "Untitled");
     d.create();
-    assert!(d.window() && d.says("“Untitled.fcproj” already exists in this folder"));
+    assert!(d.window() && d.says("“Untitled.framedeck” already exists in this folder"));
     save_snapshot(&mut d, 2, "new-project-taken.png");
     assert_eq!(d.project(), before);
     assert_eq!(std::fs::read(&taken).unwrap(), b"keep me");
     // Another name goes through.
+    // a typed older extension is dropped: the new file is a `.framedeck`
     d.set("name", "Untitled 3.fcproj");
     d.create();
     assert!(!d.window());
-    assert_eq!(d.project().0, Some(d.file("new/Untitled 3.fcproj")));
+    assert_eq!(d.project().0, Some(d.file("new/Untitled 3.framedeck")));
 }
 
 #[test]
@@ -214,7 +217,7 @@ fn browse_moves_the_location_and_a_suggested_name_follows() {
     assert_eq!((PathBuf::from(d.field("location")), d.field("name")), (new, "Mine".into()));
     browse(&mut d, &other);
     d.create();
-    assert_eq!(d.project().0, Some(other.join("Mine.fcproj")));
+    assert_eq!(d.project().0, Some(other.join("Mine.framedeck")));
     // The next one starts there.
     d.open_window();
     assert_eq!(PathBuf::from(d.field("location")), other);
@@ -228,7 +231,7 @@ fn what_cannot_be_created_says_why_and_keeps_the_project() {
     let new = d.file("new").to_string_lossy().into_owned();
     d.open_window();
     // No name.
-    for name in ["", "  ", ".fcproj"] {
+    for name in ["", "  ", ".fcproj", ".framedeck"] {
         d.set("name", name);
         d.create();
         assert!(d.window() && !d.asks_to_save() && d.says("Enter a project name"), "{name:?}");
@@ -276,7 +279,7 @@ fn a_folder_that_cannot_be_written_says_so_and_keeps_the_project() {
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
     d.set("name", "Trailer 2");
     d.create();
-    assert_eq!(d.project().0, Some(locked.join("Trailer 2.fcproj")));
+    assert_eq!(d.project().0, Some(locked.join("Trailer 2.framedeck")));
 }
 
 #[test]
@@ -301,7 +304,7 @@ fn unsaved_changes_are_asked_about_before_anything_is_created() {
     d.create();
     d.confirm("dontSave");
     assert!(!d.window() && !d.asks_to_save());
-    assert_eq!(d.project().0, Some(d.file("new/First.fcproj")));
+    assert_eq!(d.project().0, Some(d.file("new/First.framedeck")));
     assert!(!d.app().session.is_dirty());
     assert_eq!(std::fs::read(&current).unwrap(), saved, "the file is as it was");
     assert!(!d.app().ui.status.contains("Kept the unsaved changes"), "no word of the copy kept as a precaution");
@@ -315,7 +318,7 @@ fn unsaved_changes_are_asked_about_before_anything_is_created() {
     assert!(d.asks_to_save());
     d.confirm("save");
     assert!(!d.window() && !d.asks_to_save());
-    assert_eq!((d.project().0, d.app().ui.mode), (Some(d.file("new/Second.fcproj")), Mode::Edit));
+    assert_eq!((d.project().0, d.app().ui.mode), (Some(d.file("new/Second.framedeck")), Mode::Edit));
     assert!(has_the_change(&current));
 }
 
@@ -338,7 +341,7 @@ fn a_project_never_saved_is_saved_where_the_user_chooses_first() {
     d.files.answer_next(Picked::Saved { path: saved.clone(), file_type: None }).unwrap();
     d.frames(5);
     assert!(!d.window() && !d.asks_to_save());
-    assert_eq!(d.project().0, Some(d.file("new/Next.fcproj")));
+    assert_eq!(d.project().0, Some(d.file("new/Next.framedeck")));
     assert!(has_the_change(&saved));
 }
 
@@ -351,7 +354,7 @@ fn a_create_that_fails_after_the_question_goes_back_to_the_window() {
     d.set("name", "Trailer");
     d.create();
     // Another app takes the name while the question is up.
-    let file = d.file("new/Trailer.fcproj");
+    let file = d.file("new/Trailer.framedeck");
     std::fs::write(&file, b"keep me").unwrap();
     d.confirm("dontSave");
     assert!(d.window() && !d.asks_to_save() && d.says("already exists"));
@@ -362,7 +365,7 @@ fn a_create_that_fails_after_the_question_goes_back_to_the_window() {
     d.create();
     d.confirm("dontSave");
     assert!(!d.window());
-    assert_eq!(d.project().0, Some(d.file("new/Trailer 2.fcproj")));
+    assert_eq!(d.project().0, Some(d.file("new/Trailer 2.framedeck")));
 }
 
 #[test]
@@ -378,7 +381,7 @@ fn a_question_closed_by_a_script_leaves_the_window_usable() {
     assert!(d.window() && !d.asks_to_save());
     d.create();
     assert!(!d.window());
-    assert_eq!(d.project().0, Some(d.file("new/Trailer.fcproj")));
+    assert_eq!(d.project().0, Some(d.file("new/Trailer.framedeck")));
 }
 
 #[test]
@@ -414,7 +417,7 @@ fn the_folder_is_remembered_after_a_restart() {
     d.set("location", dir.path().to_str().unwrap());
     d.set("name", "Kept");
     d.create();
-    assert_eq!(d.project().0, Some(dir.path().join("Kept.fcproj")));
+    assert_eq!(d.project().0, Some(dir.path().join("Kept.framedeck")));
     drop(d);
     let mut reopened = session();
     reopened.prefs = videokit_engine::autosave::Preferences::load(&prefs);

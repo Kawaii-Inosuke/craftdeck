@@ -1,7 +1,7 @@
 //! Video desktop app.
 //!
 //! Usage: `videokit [--control <port>] [--demo|--empty] [--recover|--no-recover] [--data-dir <dir>]
-//! [project.fcproj | media files…]`; `--help` prints the options, `--version` the version. An
+//! [project.framedeck | media files…]`; `--help` prints the options, `--version` the version. An
 //! unknown option is an error (exit code 2), not a file to open.
 //!
 //! Without a project, media, `--demo` or `--empty`, Settings ▸ General ▸ At Startup decides: Show Home

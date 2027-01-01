@@ -1,6 +1,6 @@
 [package]
 name = "videokit-format"
-description = "Video .fcproj files: schema versions + migrations, atomic saves, auto-save naming and rotation"
+description = "Video project files (.framedeck; older .fcproj): schema versions + migrations, atomic saves, auto-save naming and rotation"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

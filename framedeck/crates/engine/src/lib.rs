@@ -94,6 +94,8 @@ use serde_json::Value;
 
 pub use commands::{CommandSpec, command_specs, find as find_command};
 pub use videokit_export as export;
+/// Project file extensions: new files are `.framedeck`, older `.fcproj` files still open and save in place.
+pub use videokit_format::{LEGACY_PROJECT_EXTS, PROJECT_EXT, PROJECT_EXTS, is_project_ext, is_project_file, project_file_name, strip_project_ext};
 pub use videokit_project as project;
 pub use videokit_render as render;
 pub use videokit_time as time;

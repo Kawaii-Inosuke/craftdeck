@@ -73,9 +73,10 @@ pub fn headless_context() -> egui::Context {
     ctx
 }
 
-/// Who Lumen is to the framework's dialogs (the update dialogs show its name and icon).
+/// Who SketchDeck is to the framework's dialogs (they show its name and icon). `id` keys the
+/// settings folder and stays "lumen", so existing settings are kept.
 pub(crate) fn host() -> Arc<Host> {
-    let builder = Host::builder(AppInfo { id: "lumen", name: "Lumen", version: env!("CARGO_PKG_VERSION") });
+    let builder = Host::builder(AppInfo { id: "lumen", name: "SketchDeck", version: env!("CARGO_PKG_VERSION") });
     #[cfg(not(target_arch = "wasm32"))]
     let builder = builder.icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/local.lumen.png"));
     Arc::new(builder.build())

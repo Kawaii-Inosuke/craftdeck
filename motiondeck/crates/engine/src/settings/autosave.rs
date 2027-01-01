@@ -1,7 +1,7 @@
 //! Auto-save and crash recovery (PRJ-7).
 //!
 //! - **Auto-save**: every *n* minutes a dirty project is written to an "MotionDeck Auto-Save"
-//!   folder next to it (or a custom folder) as `<name> auto-save N.ecproj`, the After Effects
+//!   folder next to it (or a custom folder) as `<name> auto-save N.motiondeck`, the After Effects
 //!   naming. Slots rotate through 1…max versions, overwriting the oldest. Writes are atomic
 //!   (temporary file + rename), so a crash mid-write never damages the previous auto-save.
 //! - **Crash recovery**: while the app runs, a sentinel (`session.lock` in the config store)
@@ -20,7 +20,8 @@ use crate::prefs::Prefs;
 pub const AUTOSAVE_FOLDER: &str = "MotionDeck Auto-Save";
 /// Crash-recovery sentinel in the config store.
 pub const SENTINEL: &str = "session.lock";
-const EXT: &str = "ecproj";
+/// New auto-saves are written as `.motiondeck`; old `.ecproj` auto-saves are still found.
+const EXT: &str = motionkit_project::PROJECT_EXT;
 
 /// Auto-save bookkeeping of a session.
 #[derive(Clone, Debug, Default)]
@@ -86,20 +87,25 @@ impl PendingWrite {
     }
 }
 
-/// File-name stem of a project (`/a/Intro.ecproj` → `Intro`; untitled → `Untitled Project`).
+/// File-name stem of a project (`/a/Intro.motiondeck` or `/a/Intro.ecproj` → `Intro`; untitled → `Untitled Project`).
 pub fn project_stem(path: Option<&str>) -> String {
     path.and_then(|p| Path::new(p).file_stem()).map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Untitled Project".into())
 }
 
-/// `<stem> auto-save N.ecproj`.
+/// `<stem> auto-save N.motiondeck`.
 pub fn file_name(stem: &str, n: u32) -> String {
     format!("{stem} auto-save {n}.{EXT}")
 }
 
-/// The slot number of an auto-save file name for `stem`.
+/// The slot number of an auto-save file name for `stem` (`.motiondeck`, or `.ecproj` from an
+/// earlier version).
 pub fn slot_of(stem: &str, name: &str) -> Option<u32> {
     let rest = name.strip_prefix(stem)?.strip_prefix(" auto-save ")?;
-    rest.strip_suffix(&format!(".{EXT}"))?.parse().ok()
+    let (n, ext) = rest.rsplit_once('.')?;
+    if !motionkit_project::is_project_ext(ext) {
+        return None;
+    }
+    n.parse().ok()
 }
 
 /// Where a project's auto-saves go: next to the project, or the custom folder; untitled projects
@@ -196,8 +202,9 @@ pub fn plan_in(fs: &dyn FileOps, prefs: &Prefs, project: Option<&str>, fallback:
     let have = existing_in(fs, &dir, &stem);
     let slot = next_slot(&have, last_slot, max);
     let path = dir.join(file_name(&stem, slot));
-    // Max versions lowered: drop slots above it.
-    let stale = have.into_iter().filter(|(n, _, _)| *n > max).map(|(_, p, _)| p).collect();
+    // Max versions lowered: drop slots above it. An old `.ecproj` auto-save in the slot being
+    // written is replaced by the new `.motiondeck` one, so the count stays at the maximum.
+    let stale = have.into_iter().filter(|(n, p, _)| *n > max || (*n == slot && *p != path)).map(|(_, p, _)| p).collect();
     Ok(WritePlan { path, slot, stale })
 }
 
@@ -268,8 +275,8 @@ pub fn end(store: &dyn ConfigStore) {
     let _ = store.remove(SENTINEL);
 }
 
-/// After Effects' Increment and Save name: `Intro.ecproj` → `Intro 2.ecproj`, `Intro 2.ecproj`
-/// → `Intro 3.ecproj` (skipping names that exist; the extension, `.ecprojx` too, is kept).
+/// After Effects' Increment and Save name: `Intro.motiondeck` → `Intro 2.motiondeck`, `Intro 2.ecproj`
+/// → `Intro 3.ecproj` (skipping names that exist; the extension, old `.ecproj`/`.ecprojx` too, is kept).
 pub fn increment_path(path: &str, exists: impl Fn(&str) -> bool) -> String {
     let p = Path::new(path);
     let stem = p.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();

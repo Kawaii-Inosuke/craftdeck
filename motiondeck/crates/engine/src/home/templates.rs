@@ -6,7 +6,7 @@
 //!   renderer the first time they are asked for.
 //! - **User templates**: File ▸ Save as Template… writes the open project as an `.ectemplate`
 //!   (the open template container of `essential.exportTemplate`: a stored ZIP with
-//!   `manifest.json` (`kind: "project"`), `project.ecproj`, `poster.png` and `thumb.txt`) into
+//!   `manifest.json` (`kind: "project"`), `project.ecproj` (the member keeps its old name so templates stay readable by every version), `poster.png` and `thumb.txt`) into
 //!   the config store's `Templates` folder.
 //! - **Embedded footage**: saving embeds the footage files the project reads (default on,
 //!   `embedFootage`), as `media/<item>/<file>` entries like `essential.exportTemplate`, up to

@@ -11,6 +11,7 @@ pub mod build;
 pub mod dolby_vision;
 pub mod essential;
 mod file_check;
+pub mod file_ext;
 pub mod limits;
 pub mod matchnames;
 pub mod props;
@@ -50,6 +51,10 @@ pub use item::{Heard, Item, ItemId, ItemKind, LayerId};
 pub use layer::{
     AutoOrient, FrameBlend, Layer, LayerSource, LightKind, MatteKind, PrimitiveKind, Quality, Sampling, Switches, TrackMatte, is_audio_effect,
     reads_other_frames, text_layer_name,
+};
+pub use file_ext::{
+    LEGACY_PROJECT_EXTS, LEGACY_XML_PROJECT_EXTS, OPEN_PROJECT_EXTS, PROJECT_EXT, PROJECT_EXTS, XML_PROJECT_EXT, is_openable_project_ext,
+    is_openable_project_path, is_project_ext, is_project_file, is_project_path, is_xml_project_ext, is_xml_project_path, project_file_name,
 };
 pub use layers::Layers;
 pub use reach::{ExprReach, PixelReach, expression_reach};

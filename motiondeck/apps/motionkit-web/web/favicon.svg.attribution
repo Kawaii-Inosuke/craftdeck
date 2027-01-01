@@ -1,8 +1,5 @@
 asset:        favicon.svg
-title:        Motion web app icon (favicon)
-author:       Motion contributors (drawing by the project owner in Dojo)
-source:       original work
-license:      MIT OR Apache-2.0
-license-file: assets/app-icon/LICENSE.txt
-added:        2026-10-02 by Motion contributors (Claude agent, app icon)
-notes:        Copy of assets/app-icon/motionkit-small.svg (the lighter vector trace of the app icon). Replaces the earlier code-drawn split-square mark.
+title:        MotionDeck app icon, web favicon (SVG holding the 256 px PNG)
+author:       91Ninjas
+source:       CraftDeck app icon (the HD logos in CraftDeck logo/final/hd), sized by tools/make-assets.ps1 in the CraftDeck repo
+added:        2026-12-31

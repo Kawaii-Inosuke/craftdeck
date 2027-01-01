@@ -1,8 +1,5 @@
 asset:        videokit.icns
-title:        Video app icon, macOS .icns
-author:       the Dojo team (Video owner), for the Video project
-source:       original work (drawn by the owner in Dojo, then vectorised)
-license:      MIT OR Apache-2.0
-license-file: assets/app-icon/LICENSE.txt
-added:        2026-10-02 by Claude (agent) for the Dojo team
-notes:        Built from resvg renders of videokit.svg (Apple icon grid) with iconutil by packaging/icons.sh.
+title:        FrameDeck app icon, Mac .icns, 16-1024 px
+author:       91Ninjas
+source:       CraftDeck app icon (the HD logos in CraftDeck logo/final/hd), sized by tools/make-assets.ps1 in the CraftDeck repo
+added:        2026-12-31

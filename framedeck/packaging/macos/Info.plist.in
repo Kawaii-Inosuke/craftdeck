@@ -102,7 +102,7 @@
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>fcproj</string></array>
+        <array><string>framedeck</string><string>fcproj</string></array>
         <key>public.mime-type</key>
         <array><string>application/x-videokit</string></array>
       </dict>

@@ -1,8 +1,0 @@
-asset:        videokit-nightly-macos-512.png
-title:        Video Nightly runtime Dock icon (512 px)
-author:       the Dojo team (Video owner), for the Video project; Nightly derivative by the Video port of the Dojo Nightly kit
-source:       original work (drawn by the owner in Dojo, then vectorised)
-license:      MIT OR Apache-2.0
-license-file: assets/app-icon/LICENSE.txt
-added:        2026-11-24 by Claude (agent) for the Dojo team
-notes:        Derived from videokit-macos-512.png with the same background-only recolour; embedded as the runtime window icon on macOS.

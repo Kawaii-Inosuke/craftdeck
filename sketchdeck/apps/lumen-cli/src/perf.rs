@@ -102,10 +102,10 @@ fn measure(table: &mut Table, col: usize, layers: usize) -> CliResult<()> {
 
     let t = Instant::now();
     let bytes = lumen_format::save_bytes(&doc, None).map_err(failed)?;
-    table.put(col, "save .lumen", ms(t));
+    table.put(col, "save .sketchdeck", ms(t));
     let t = Instant::now();
     let (back, _) = lumen_format::load_bytes(&bytes).map_err(failed)?;
-    table.put(col, "load .lumen", ms(t));
+    table.put(col, "load .sketchdeck", ms(t));
     drop(back);
 
     // Rendering a 1440×900 viewport as the canvas does: 100% on the first screen, and zoomed out to
@@ -509,7 +509,7 @@ fn measure_components(table: &mut Table, col: usize, instances: usize) -> CliRes
     let dir = std::env::temp_dir().join(format!("lumen-perf-{}-{run}", std::process::id()));
     // `create_dir`, not `create_dir_all`: a directory or link already at this predictable name is refused.
     std::fs::create_dir(&dir).map_err(failed)?;
-    let path = dir.join("design-system.lumen").to_string_lossy().into_owned();
+    let path = dir.join("design-system.sketchdeck").to_string_lossy().into_owned();
     let (lib_doc, lib_ds) = design_system_document(&spec).map_err(failed)?;
     let mut lib_s = Session::with_document(lib_doc);
     table.put(col, "publish the library", timed(&mut lib_s, "library.publish", json!({}), false));

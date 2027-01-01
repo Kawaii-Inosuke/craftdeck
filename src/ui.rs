@@ -334,11 +334,20 @@ impl CraftDeck {
         let galley = painter.layout_no_wrap("CraftDeck".into(), title_font, p.text);
         let text_pos = pos2(logo.right() + 16.0, rect.top() + 1.0);
         let size = galley.size();
-        // The highlighter swipe behind the lower half of the name.
-        // In the dark theme it sits lower, so the cream letters stay readable.
-        let (top, bottom) = if self.settings.theme == Theme::Dark { (0.80, 0.97) } else { (0.52, 0.92) };
-        let swipe = Rect::from_min_max(pos2(text_pos.x - 4.0, text_pos.y + size.y * top), pos2(text_pos.x + size.x + 6.0, text_pos.y + size.y * bottom));
-        painter.rect_filled(swipe, CornerRadius::same(3), p.yellow);
+        if self.settings.theme == Theme::Dark {
+            // Dark theme: cream name with a small yellow dot after it, and a thin edge around the logo.
+            painter.rect_stroke(logo, CornerRadius::same(12), Stroke::new(1.0, p.border), StrokeKind::Outside);
+            let baseline = text_pos.y + galley
+                .rows
+                .first()
+                .and_then(|r| r.row.glyphs.first().map(|g| r.pos.y + g.pos.y))
+                .unwrap_or(size.y * 0.78);
+            painter.circle_filled(pos2(text_pos.x + size.x + 4.0 + 5.0, baseline - 5.0), 5.0, p.yellow);
+        } else {
+            // Light theme: the highlighter swipe behind the lower half of the name.
+            let swipe = Rect::from_min_max(pos2(text_pos.x - 4.0, text_pos.y + size.y * 0.52), pos2(text_pos.x + size.x + 6.0, text_pos.y + size.y * 0.92));
+            painter.rect_filled(swipe, CornerRadius::same(3), p.yellow);
+        }
         painter.galley(text_pos, galley, p.text);
         painter.text(
             pos2(text_pos.x, text_pos.y + size.y + 2.0),

@@ -78,7 +78,7 @@ pub fn load_path(path: &str, variables: Option<&Value>) -> Result<(lumen_format:
 
 pub(super) fn load_path_with_budget(path: &str, variables: Option<&Value>, higher: bool) -> Result<(lumen_format::Loaded, bool, bool)> {
     #[cfg(not(target_arch = "wasm32"))]
-    if ext(path) == "lumen"
+    if lumen_format::is_project_ext(&ext(path))
         && let Some(mut loaded) = crate::file_access::load_native_file(path, MAX_DOCUMENT_FILE)?
     {
         if loaded.doc.name.is_empty() || loaded.doc.name == "Untitled" {

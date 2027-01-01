@@ -464,12 +464,12 @@ fn generate(bin: &Path, dir: &Path, name: &str, regen: bool) -> Result<Scenario,
     match name {
         "demo" => Ok(Scenario { name: name.into(), source: vec!["--demo".into()], comp: "Motion Intro".into(), fps: 30_000.0 / 1001.0, start: 0.0 }),
         "layers" => {
-            build_project(bin, &layers_cmds(), &projects.join("layers.ecproj"))?;
-            Ok(project("layers.ecproj", "Layers"))
+            build_project(bin, &layers_cmds(), &projects.join("layers.motiondeck"))?;
+            Ok(project("layers.motiondeck", "Layers"))
         }
         "precomps" => {
-            build_project(bin, &precomps_cmds(), &projects.join("precomps.ecproj"))?;
-            Ok(project("precomps.ecproj", "Main"))
+            build_project(bin, &precomps_cmds(), &projects.join("precomps.motiondeck"))?;
+            Ok(project("precomps.motiondeck", "Main"))
         }
         "footage" => {
             let media = projects.join("media");
@@ -478,7 +478,7 @@ fn generate(bin: &Path, dir: &Path, name: &str, regen: bool) -> Result<Scenario,
             if regen || !seq_first.exists() || !clip.exists() || !still.exists() {
                 let _ = std::fs::remove_dir_all(&media);
                 std::fs::create_dir_all(&seq_dir).map_err(|e| e.to_string())?;
-                let src = projects.join("footage-source.ecproj");
+                let src = projects.join("footage-source.motiondeck");
                 build_project(bin, &footage_source_cmds(), &src)?;
                 let render = |args: &[&str], out: &Path| cli(Command::new(bin).arg("--project").arg(&src).args(args).arg("--out").arg(out));
                 render(&["render", "--comp", "Source", "--format", "png", "--start", "0", "--end", "2"], &seq_dir.join("src.png"))?;
@@ -488,8 +488,8 @@ fn generate(bin: &Path, dir: &Path, name: &str, regen: bool) -> Result<Scenario,
                     return Err(format!("{}: the sequence render wrote no first frame", seq_first.display()));
                 }
             }
-            build_project(bin, &footage_cmds(&seq_first, &clip, &still), &projects.join("footage.ecproj"))?;
-            Ok(project("footage.ecproj", "Footage"))
+            build_project(bin, &footage_cmds(&seq_first, &clip, &still), &projects.join("footage.motiondeck"))?;
+            Ok(project("footage.motiondeck", "Footage"))
         }
         other => Err(format!("unknown scenario `{other}` (demo, layers, precomps, footage)")),
     }

@@ -68,15 +68,15 @@ impl Request {
     }
 }
 
+/// The new project's file: always `.framedeck`.
 fn file_name(project: &str) -> String {
-    format!("{project}.fcproj")
+    videokit_engine::project_file_name(project)
 }
 
-/// The project's name as typed, without the spaces around it or a `.fcproj` at its end.
+/// The project's name as typed, without the spaces around it or a project extension (`.framedeck`,
+/// or an older `.fcproj`) at its end.
 fn clean(name: &str) -> &str {
-    let name = name.trim();
-    let stem = name.len().checked_sub(".fcproj".len()).filter(|at| name.get(*at..).is_some_and(|end| end.eq_ignore_ascii_case(".fcproj")));
-    stem.and_then(|at| name.get(..at)).unwrap_or(name).trim()
+    videokit_engine::strip_project_ext(name.trim()).trim()
 }
 
 /// The names in `folder`, in lower case: case makes no difference on most systems.
@@ -90,7 +90,8 @@ fn suggestion(services: &dyn Services, folder: &str) -> String {
     let taken = if folder.is_empty() { Vec::new() } else { names_in(services, folder) };
     let mut name = base.to_string();
     let mut n = 1;
-    while taken.contains(&file_name(&name).to_lowercase()) {
+    // a project of that name under either extension (an older `.fcproj` too) takes it
+    while videokit_engine::PROJECT_EXTS.iter().any(|ext| taken.contains(&format!("{name}.{ext}").to_lowercase())) {
         n += 1;
         name = format!("{base} {n}");
     }
@@ -229,9 +230,24 @@ mod tests {
     }
 
     #[test]
+    fn a_new_project_file_is_framedeck() {
+        assert_eq!(file_name("Trailer"), "Trailer.framedeck");
+    }
+
+    #[test]
     fn a_typed_name_loses_its_spaces_and_extension() {
         for (typed, name) in
-            [(" Trailer ", "Trailer"), ("Trailer.fcproj", "Trailer"), ("Cut v1.2.FCPROJ", "Cut v1.2"), (".fcproj", ""), ("  ", ""), ("日本語", "日本語")]
+            [
+                (" Trailer ", "Trailer"),
+                ("Trailer.fcproj", "Trailer"),
+                ("Cut v1.2.FCPROJ", "Cut v1.2"),
+                (".fcproj", ""),
+                ("Trailer.framedeck", "Trailer"),
+                ("Cut v1.2.FrameDeck", "Cut v1.2"),
+                (".framedeck", ""),
+                ("  ", ""),
+                ("日本語", "日本語"),
+            ]
         {
             assert_eq!(clean(typed), name, "{typed}");
         }

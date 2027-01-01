@@ -99,7 +99,7 @@ pub(crate) fn open(s: &mut Session, p: &Value) -> Result<Value> {
     let on_disk = crate::library::stat(&path).ok();
     let (loaded, rest, retryable) = load_path_with_budget(&path, variables.as_ref(), boolean(p, "higherFigLimits").unwrap_or(false))?;
     remember(s, &path);
-    let native = !rest && matches!(ext(&path).as_str(), "lumen" | "json");
+    let native = !rest && (lumen_format::is_project_ext(&ext(&path)) || ext(&path) == "json");
     let warnings = rest || matches!(ext(&path).as_str(), "svg" | "penpot");
     // A native file that lost something (a damaged image, say): the app says so, not only the result.
     if (native || warnings) && !loaded.issues.is_empty() {
@@ -356,7 +356,7 @@ pub(super) fn import(s: &mut Session, p: &Value) -> Result<Value> {
             }
             Ok(out)
         }
-        "lumen" | "json" | "fig" | "jam" | "sketch" | "penpot" | "xd" => {
+        "sketchdeck" | "lumen" | "json" | "fig" | "jam" | "sketch" | "penpot" | "xd" => {
             let resolver = path.as_deref().map(rest_images);
             let images: lumen_format::rest::ImageResolver = match &resolver {
                 Some(r) => r,

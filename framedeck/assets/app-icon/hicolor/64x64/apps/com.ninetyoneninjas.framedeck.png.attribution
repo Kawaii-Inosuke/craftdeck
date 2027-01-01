@@ -1,8 +1,5 @@
 asset:        com.ninetyoneninjas.framedeck.png
-title:        Video app icon, Linux hicolor theme 64 px
-author:       the Dojo team (Video owner), for the Video project
-source:       original work (drawn by the owner in Dojo, then vectorised)
-license:      MIT OR Apache-2.0
-license-file: assets/app-icon/LICENSE.txt
-added:        2026-10-02 by Claude (agent) for the Dojo team
-notes:        Rendered from videokit.svg with resvg by packaging/icons.sh.
+title:        FrameDeck app icon, 64 px (Linux icon theme)
+author:       91Ninjas
+source:       CraftDeck app icon (the HD logos in CraftDeck logo/final/hd), sized by tools/make-assets.ps1 in the CraftDeck repo
+added:        2026-12-31

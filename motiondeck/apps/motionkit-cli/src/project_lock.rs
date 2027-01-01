@@ -101,6 +101,7 @@ mod tests {
     fn the_lock_sits_next_to_the_project() {
         assert_eq!(lock_path(Path::new("/a/b/p.ecproj")), Path::new("/a/b/.p.ecproj.lock"));
         assert_eq!(lock_path(Path::new("p.ecproj")), Path::new(".p.ecproj.lock"));
+        assert_eq!(lock_path(Path::new("/a/b/p.motiondeck")), Path::new("/a/b/.p.motiondeck.lock"));
     }
 
     #[test]

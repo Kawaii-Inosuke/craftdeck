@@ -266,7 +266,9 @@ fn advance(app: &mut VideoApp, ctx: &egui::Context) {
                 retry(app, ctx, prompt, Some(tl!("A file dialog is already open").into()));
                 return;
             }
-            let request = PickRequest::save("project").file_name(format!("{}.fcproj", app.session.project.name)).filter(tl!("Video Project"), &["fcproj"]);
+            let request = PickRequest::save("project")
+                .file_name(videokit_engine::project_file_name(&app.session.project.name))
+                .filter(tl!("FrameDeck Project"), &[videokit_engine::PROJECT_EXT]);
             let context = ctx.clone();
             app.save_prompt = Some(prompt);
             // In a browser, which picks no save path, this saves at once, as File ▸ Save As does.

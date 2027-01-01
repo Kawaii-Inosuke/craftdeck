@@ -1491,11 +1491,11 @@ fn autosave_rotates_through_max_versions() {
     let names: Vec<String> = written.iter().map(|p| PathBuf::from(p).file_name().unwrap().to_string_lossy().to_string()).collect();
     assert_eq!(
         names,
-        ["Intro auto-save 1.ecproj", "Intro auto-save 2.ecproj", "Intro auto-save 3.ecproj", "Intro auto-save 1.ecproj", "Intro auto-save 2.ecproj"]
+        ["Intro auto-save 1.motiondeck", "Intro auto-save 2.motiondeck", "Intro auto-save 3.motiondeck", "Intro auto-save 1.motiondeck", "Intro auto-save 2.motiondeck"]
     );
     let have: Vec<u32> = autosave::existing(&folder, "Intro").iter().map(|e| e.0).collect();
     assert_eq!(have, [1, 2, 3]);
-    let slot2 = std::fs::read_to_string(folder.join("Intro auto-save 2.ecproj")).unwrap();
+    let slot2 = std::fs::read_to_string(folder.join("Intro auto-save 2.motiondeck")).unwrap();
     assert!(slot2.contains("save4"), "slot 2 holds the newest save");
     // The project file itself is untouched and still dirty.
     assert!(s.is_dirty());
@@ -1526,7 +1526,7 @@ fn autosave_tick_waits_for_the_interval_and_changes() {
     s.execute("layer.newNull", json!({})).unwrap();
     assert!(s.autosave_tick(1030.0).is_none(), "interval not reached");
     let p = s.autosave_tick(1061.0).unwrap().unwrap();
-    assert!(p.contains("custom") && p.ends_with("T auto-save 1.ecproj"), "{p}");
+    assert!(p.contains("custom") && p.ends_with("T auto-save 1.motiondeck"), "{p}");
     assert!(s.autosave_tick(1200.0).is_none(), "nothing changed since");
     s.execute("prefs.set", json!({"key": "autoSave.enabled", "value": false})).unwrap();
     s.execute("layer.newNull", json!({})).unwrap();
@@ -1808,4 +1808,58 @@ fn setting_the_appearance_page_drops_use_gradients() {
     assert!(saved["appearance"].get("useGradients").is_none());
     let err = p.set("appearance.useGradients", serde_json::json!(true)).unwrap_err();
     assert!(err.contains("unknown setting"), "{err}");
+}
+
+/// Auto-saves of earlier versions (`.ecproj`) are still found, and are replaced slot by slot by
+/// `.motiondeck` ones instead of piling up next to them.
+#[test]
+fn autosave_finds_and_replaces_old_ecproj_autosaves() {
+    let d = tmp("autosave-legacy");
+    let proj = d.join("Intro.ecproj");
+    let mut s = session_with_comp();
+    s.execute("file.saveAs", json!({"path": proj.to_string_lossy()})).unwrap();
+    s.execute("prefs.set", json!({"key": "autoSave.maxVersions", "value": 2})).unwrap();
+    let folder = d.join(autosave::AUTOSAVE_FOLDER);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("Intro auto-save 1.ecproj"), b"{}").unwrap();
+    assert_eq!(autosave::slot_of("Intro", "Intro auto-save 1.ecproj"), Some(1));
+    assert_eq!(autosave::slot_of("Intro", "Intro auto-save 1.MotionDeck"), Some(1));
+    assert_eq!(autosave::slot_of("Intro", "Intro auto-save 1.ecproj.tmp"), None);
+    assert_eq!(autosave::existing(&folder, "Intro").len(), 1, "the old auto-save is found");
+    assert_eq!(autosave::latest(&s.prefs, proj.to_str(), None), Some(folder.join("Intro auto-save 1.ecproj")));
+    for _ in 0..2 {
+        s.execute("layer.newNull", json!({})).unwrap();
+        let p = s.autosave_now().unwrap();
+        assert!(p.ends_with(".motiondeck"), "{p}");
+    }
+    let mut names: Vec<String> = std::fs::read_dir(&folder).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    names.sort();
+    assert_eq!(names, ["Intro auto-save 1.motiondeck", "Intro auto-save 2.motiondeck"], "the old slot was replaced");
+    let _ = std::fs::remove_dir_all(d);
+}
+
+/// An opened old `.ecproj` / `.ecprojx` saves back to the same file with its own extension (no
+/// silent rename, no `.motiondeck` copy next to it); Increment and Save keeps it too.
+#[test]
+fn old_project_files_open_and_save_in_place() {
+    let d = tmp("legacy-save");
+    for (name, xml) in [("Old.ecproj", false), ("Old Copy.ecprojx", true), ("New.motiondeck", false), ("Copy.xml", true)] {
+        let path = d.join(name);
+        let mut s = session_with_comp();
+        s.execute("file.saveAs", json!({"path": path.to_string_lossy()})).unwrap();
+        let mut s = Session::default();
+        s.execute("file.open", json!({"path": path.to_string_lossy()})).unwrap();
+        s.execute("comp.new", json!({"name": "AddedAfterReopening", "open": false})).unwrap();
+        s.execute("file.save", json!({})).unwrap();
+        assert_eq!(s.path.as_deref(), Some(path.to_string_lossy().as_ref()), "{name}: saved where it came from");
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains("AddedAfterReopening"), "{name}: saved in place");
+        assert_eq!(text.trim_start().starts_with('<'), xml, "{name}: keeps its format");
+        let incremented = autosave::increment_path(&path.to_string_lossy(), |_| false);
+        assert_eq!(std::path::Path::new(&incremented).extension(), path.extension(), "{name}: Increment and Save keeps the extension");
+    }
+    let mut left = names(&d);
+    left.retain(|n| n != autosave::AUTOSAVE_FOLDER);
+    assert_eq!(left, ["Copy.xml", "New.motiondeck", "Old Copy.ecprojx", "Old.ecproj"], "no renamed or duplicate files");
+    let _ = std::fs::remove_dir_all(d);
 }

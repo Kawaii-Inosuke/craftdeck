@@ -78,7 +78,7 @@ fn expected_picker() -> Vec<(String, String, Vec<String>)> {
 
 /// The Save as picker suggesting `name` with the native extension.
 fn picker_named(name: &str) -> Vec<(String, String, Vec<String>)> {
-    vec![("Save as".into(), format!("{name}.lumen"), vec!["lumen".into(), "fig".into()])]
+    vec![("Save as".into(), format!("{name}.sketchdeck"), vec!["sketchdeck".into(), "fig".into()])]
 }
 
 #[test]
@@ -116,7 +116,7 @@ fn a_pathless_engine_request_uses_the_same_platform_picker() {
 #[test]
 fn native_paths_and_an_extensionless_default_save_native_files_and_show_the_written_name() {
     let temp = Temp::new();
-    for (chosen, written) in [("native", "native.lumen"), ("saved.lumen", "saved.lumen"), ("upper.LUMEN", "upper.LUMEN")] {
+    for (chosen, written) in [("native", "native.sketchdeck"), ("new.sketchdeck", "new.sketchdeck"), ("saved.lumen", "saved.lumen"), ("upper.LUMEN", "upper.LUMEN")] {
         let (mut app, picks) = app(Some(temp.path(chosen)));
         app.save_as_dialog();
         app.poll_dialog(&egui::Context::default());
@@ -203,14 +203,14 @@ fn unsupported_extensions_are_rejected_without_overwriting_the_chosen_file() {
         assert_eq!(app.session.doc().unwrap(), &before);
         assert!(app.session.ds().unwrap().path.is_none());
         assert!(app.session.ds().unwrap().is_dirty());
-        assert_eq!(toast(&app), "Use the .lumen or .fig extension.");
+        assert_eq!(toast(&app), "Use the .sketchdeck or .fig extension.");
     }
 }
 
 #[test]
 fn adding_the_default_extension_never_overwrites_another_existing_path_without_confirmation() {
     let temp = Temp::new();
-    let path = temp.path("existing.lumen");
+    let path = temp.path("existing.sketchdeck");
     std::fs::write(&path, b"existing document").unwrap();
     let (mut app, _) = app(Some(temp.path("existing")));
     app.save_as_dialog();
@@ -219,7 +219,7 @@ fn adding_the_default_extension_never_overwrites_another_existing_path_without_c
     assert!(!temp.path("existing").exists());
     assert!(app.session.ds().unwrap().path.is_none());
     assert!(app.session.ds().unwrap().is_dirty());
-    assert_eq!(toast(&app), "A .lumen file with this name already exists. Choose its full name to confirm replacement.");
+    assert_eq!(toast(&app), "A .sketchdeck file with this name already exists. Choose its full name to confirm replacement.");
 }
 
 #[test]
@@ -257,6 +257,31 @@ fn save_with_a_native_path_keeps_using_it_without_a_dialog() {
     assert_eq!(app.session.ds().unwrap().path.as_deref(), path.to_str());
     assert!(!app.session.ds().unwrap().is_dirty());
     assert_eq!(toast(&app), "Saved");
+}
+
+/// A file saved before the rename (`.lumen`), opened again: Save writes it in place under its own
+/// name, with no `.sketchdeck` copy beside it; Save As proposes the new extension.
+#[test]
+fn an_opened_older_lumen_file_saves_in_place_and_save_as_proposes_sketchdeck() {
+    let temp = Temp::new();
+    let old = temp.path("Older.lumen");
+    let mut maker = Session::new();
+    maker.execute("shape.rectangle", &json!({"x": 0, "y": 0, "width": 10, "height": 10})).unwrap();
+    maker.execute("file.saveAs", &json!({"path": old})).unwrap();
+    let (mut app, picks) = app(None);
+    app.run("file.open", json!({"path": old})).unwrap();
+    app.run("shape.rectangle", json!({"width": 10, "height": 20})).unwrap();
+    app.save();
+    assert!(picks.lock().unwrap().is_empty(), "no dialog: the file has its path");
+    assert_eq!(app.session.ds().unwrap().path.as_deref(), old.to_str());
+    assert!(!app.session.ds().unwrap().is_dirty());
+    assert!(!temp.path("Older.sketchdeck").exists(), "no copy under the new extension");
+    let mut reopened = Session::empty();
+    reopened.execute("file.open", &json!({"path": old})).unwrap();
+    assert_eq!(reopened.doc().unwrap().nodes().count(), app.session.doc().unwrap().nodes().count(), "the edit is in the .lumen file");
+    app.save_as_dialog();
+    app.poll_dialog(&egui::Context::default());
+    assert_eq!(*picks.lock().unwrap(), picker_named("Older"));
 }
 
 #[test]
@@ -301,7 +326,7 @@ fn saving_legacy_fig_paths_keeps_the_success_toast_and_original_source_bytes() {
 #[test]
 fn failed_writes_surface_the_engine_error_and_keep_the_document_dirty() {
     let temp = Temp::new();
-    for extension in ["lumen", "fig"] {
+    for extension in ["sketchdeck", "lumen", "fig"] {
         let path = temp.path(&format!("missing/copy.{extension}"));
         let (mut app, _) = app(Some(path.clone()));
         let before = app.session.doc().unwrap().clone();
@@ -325,7 +350,7 @@ fn an_empty_destination_is_rejected_without_writing_or_changing_save_state() {
     assert_eq!(app.session.doc().unwrap(), &before);
     assert!(app.session.ds().unwrap().path.is_none());
     assert!(app.session.ds().unwrap().is_dirty());
-    assert_eq!(toast(&app), "Use the .lumen or .fig extension.");
+    assert_eq!(toast(&app), "Use the .sketchdeck or .fig extension.");
 }
 
 #[test]

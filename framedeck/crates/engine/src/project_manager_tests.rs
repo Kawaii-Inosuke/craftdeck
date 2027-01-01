@@ -58,6 +58,8 @@ fn collect_files_copies_used_media_and_opens() {
     let r = s.execute("file.projectManager", json!({"destination": dest.to_string_lossy(), "wait": true})).unwrap();
     let jobs = s.execute("jobs.list", json!({})).unwrap();
     assert!(jobs[0]["result"].get("error").is_none(), "{jobs}");
+    // the copy of an older `.fcproj` is a new project: it takes the new extension
+    assert!(r["project"].as_str().unwrap().ends_with("p.framedeck"), "{r}");
     // the copy opens with its media next to it, and plays the same frames
     drop(s); // Windows does not allow renaming a directory while decoder files are open.
     std::fs::rename(root.join("Media"), root.join("Media-gone")).unwrap();

@@ -446,7 +446,7 @@ fn renamed_label_shows_in_the_label_menu() {
 }
 
 /// Saving anything but a project asks the save dialog for that file's extension (#293): the
-/// project dialog, filtered to `.ecproj`, made macOS append `.ecproj` (`Frame.png.ecproj`).
+/// project dialog, filtered to projects, made macOS append `.ecproj` (`Frame.png.ecproj`).
 /// Hosts with only the project dialog (the web) still get it, given the file name.
 #[test]
 fn save_dialogs_offer_the_file_extension() {
@@ -474,9 +474,9 @@ fn save_dialogs_offer_the_file_extension() {
             "file Frame.png [png]",
             "file Preview.mp4 [mp4]",
             "file Animation.json [json]",
-            "file Untitled Project.ecprojx [ecprojx]",
+            "file Untitled Project.xml [xml]",
             "file Collected Files []",
-            "project Untitled Project.ecproj",
+            "project Untitled Project.motiondeck",
         ]
     );
     // Without the other dialog, the project one names any file.
@@ -512,15 +512,18 @@ fn save_as_dialogs_start_from_the_open_project() {
     for id in ["file.saveAs", "file.saveCopy", "file.saveCopyAsXml"] {
         invoke(&mut app, &ctx, id, json!({})).unwrap();
     }
-    let xml = dir.join("Intro.ecprojx").to_string_lossy().to_string();
-    // Save a Copy names another file: it would refuse to write over the open project.
-    assert_eq!(*asked.borrow(), ["project Intro.ecproj".to_string(), "project Intro copy.ecproj".into(), format!("file {xml} [ecprojx]")]);
-    // An open XML project's XML copy is another file too.
-    app.session.path = Some(dir.join("Intro.ecprojx").to_string_lossy().to_string());
-    asked.borrow_mut().clear();
-    invoke(&mut app, &ctx, "file.saveCopyAsXml", json!({})).unwrap();
-    let copy = dir.join("Intro copy.ecprojx").to_string_lossy().to_string();
-    assert_eq!(*asked.borrow(), [format!("file {copy} [ecprojx]")]);
+    let xml = dir.join("Intro.xml").to_string_lossy().to_string();
+    // Save a Copy names another file: it would refuse to write over the open project. An old
+    // `.ecproj` is offered under the new extension (a plain Save keeps writing the `.ecproj`).
+    assert_eq!(*asked.borrow(), ["project Intro.motiondeck".to_string(), "project Intro copy.motiondeck".into(), format!("file {xml} [xml]")]);
+    // An open XML project's XML copy is another file too, old `.ecprojx` or new `.xml`.
+    for open in ["Intro.ecprojx", "Intro.xml"] {
+        app.session.path = Some(dir.join(open).to_string_lossy().to_string());
+        asked.borrow_mut().clear();
+        invoke(&mut app, &ctx, "file.saveCopyAsXml", json!({})).unwrap();
+        let copy = dir.join("Intro copy.xml").to_string_lossy().to_string();
+        assert_eq!(*asked.borrow(), [format!("file {copy} [xml]")], "{open}");
+    }
     app.session.path = Some(project.to_string_lossy().to_string());
     // The non-blocking dialog gets the whole path, so it opens in the project's folder.
     let pending: Arc<Mutex<Vec<crate::FileDialog>>> = Arc::default();
@@ -528,7 +531,8 @@ fn save_as_dialogs_start_from_the_open_project() {
     app.hooks.file_dialog_async = Some(Box::new(move |dialog, _done| queue.lock().unwrap().push(dialog)));
     invoke(&mut app, &ctx, "file.saveAs", json!({})).unwrap();
     let dialog = pending.lock().unwrap().pop().expect("a dialog was shown");
-    assert_eq!(dialog, crate::FileDialog::Save { default: project.to_string_lossy().to_string(), ext: "ecproj".into(), project: true });
+    let proposed = dir.join("Intro.motiondeck").to_string_lossy().to_string();
+    assert_eq!(dialog, crate::FileDialog::Save { default: proposed, ext: "motiondeck".into(), project: true });
 }
 
 #[test]
@@ -563,16 +567,16 @@ fn file_dialogs_can_answer_on_a_later_frame() {
     app.hooks.file_dialog_async = Some(Box::new(move |dialog, done| queue.lock().unwrap().push((dialog, done))));
     assert_eq!(invoke(&mut app, &ctx, "file.saveAs", json!({})).unwrap(), json!({"dialog": "file.saveAs"}));
     let (dialog, done) = pending.lock().unwrap().pop().expect("a dialog was shown");
-    assert_eq!(dialog, crate::FileDialog::Save { default: "Untitled Project.ecproj".into(), ext: "ecproj".into(), project: true });
+    assert_eq!(dialog, crate::FileDialog::Save { default: "Untitled Project.motiondeck".into(), ext: "motiondeck".into(), project: true });
     assert!(app.session.path.is_none(), "nothing saved until the dialog answers");
     let dir = std::env::temp_dir().join(format!("ec-dialog-answer-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("Answered.ecproj");
+    let path = dir.join("Answered.motiondeck");
     // Answered from another thread, as the host's dialog does.
     std::thread::spawn(move || done(Ok(vec![path.to_string_lossy().to_string()]))).join().unwrap();
     app.run_dialog_answers();
-    assert_eq!(app.session.path.as_deref(), Some(dir.join("Answered.ecproj").to_string_lossy().as_ref()));
-    assert!(dir.join("Answered.ecproj").is_file());
+    assert_eq!(app.session.path.as_deref(), Some(dir.join("Answered.motiondeck").to_string_lossy().as_ref()));
+    assert!(dir.join("Answered.motiondeck").is_file());
     // Cancelled: nothing runs.
     invoke(&mut app, &ctx, "comp.saveFrameAs", json!({})).unwrap();
     let (dialog, done) = pending.lock().unwrap().pop().expect("a dialog was shown");
@@ -1347,7 +1351,7 @@ fn only_the_import_dialogs_offer_projects() {
     let pending: Arc<Mutex<Vec<crate::FileDialog>>> = Arc::default();
     let queue = pending.clone();
     app.hooks.file_dialog_async = Some(Box::new(move |dialog, _done| queue.lock().unwrap().push(dialog)));
-    let projects = ["aep", "aepx", "ecproj", "ecprojx"];
+    let projects = ["aep", "aepx", "motiondeck", "ecproj", "ecprojx"];
     for (id, offered) in [("file.import", true), ("file.importMultiple", true), ("file.replaceFootage", false)] {
         assert!(super::frontend::file_dialog(&mut app, id, &json!({})).is_some(), "{id} asks for a file");
         let Some(crate::FileDialog::Open { exts, .. }) = pending.lock().unwrap().pop() else { panic!("{id}: an Open dialog") };

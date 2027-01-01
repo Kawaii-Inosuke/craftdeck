@@ -780,6 +780,16 @@ fn ale_logs_are_not_offered_for_import() {
     assert_eq!(media_browser::kind_of("cut.edl"), Some("project"));
 }
 
+/// New `.framedeck` projects and older `.fcproj` ones are both listed as projects.
+#[test]
+fn framedeck_and_older_fcproj_projects_are_both_listed() {
+    for name in ["cut.framedeck", "CUT.FRAMEDECK", "cut.fcproj", "Cut.FCPROJ"] {
+        assert_eq!(media_browser::kind_of(name), Some("project"), "{name}");
+    }
+    assert!(media_browser::extensions().contains(&"framedeck"));
+    assert!(media_browser::extensions().contains(&"fcproj"));
+}
+
 /// The background probe returns `None` until its thread has the result, then the same properties
 /// as the blocking probe; a path that isn't media is answered at once.
 #[cfg(any(unix, windows))]

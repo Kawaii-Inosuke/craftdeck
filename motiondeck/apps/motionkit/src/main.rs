@@ -1,6 +1,6 @@
 //! Motion desktop app.
 //!
-//! Usage: `motionkit [--control <port>] [--demo|--empty|--home] [--] [project.ecproj | media files…]`
+//! Usage: `motionkit [--control <port>] [--demo|--empty|--home] [--] [project.motiondeck | project.ecproj | media files…]`
 //!
 //! An unknown option or a bad port prints an error and exits with status 1 before anything starts.
 //!
@@ -239,13 +239,11 @@ fn agent_scope(folders: &dojo_control::agents::AgentFolders) -> Result<motionkit
     })
 }
 
-/// Both native JSON projects and Save a Copy As XML projects are openable on launch.
-/// Keep this classification shared by project opening and the subsequent media-import pass.
+/// Both native JSON projects (`.motiondeck`, old `.ecproj`) and old Save a Copy As XML projects
+/// (`.ecprojx`) are openable on launch. Keep this classification shared by project opening and the
+/// subsequent media-import pass.
 fn is_project_file(path: &str) -> bool {
-    std::path::Path::new(path)
-        .extension()
-        .and_then(std::ffi::OsStr::to_str)
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("ecproj") || ext.eq_ignore_ascii_case("ecprojx"))
+    motionkit_engine::project::is_openable_project_path(path)
 }
 
 /// winit 0.30 cannot deliver native Wayland file drops. XWayland can.
@@ -1024,6 +1022,18 @@ mod tests {
         assert_eq!((a.control_port, a.home, a.files), (Some(9877), Some(true), vec!["a.ecproj".to_string()]));
         assert_eq!(parse(&["--version"]), None);
         assert_eq!(parse_env(&[], Ok("9000".into())).unwrap().map(|a| a.control_port), Some(Some(9000)));
+    }
+
+    /// Files given on the command line or by "Open With" open as projects with the new
+    /// extension and the old ones; anything else (plain `.xml` too) is imported as media.
+    #[test]
+    fn launch_files_open_new_and_old_projects() {
+        for p in ["a.motiondeck", "B.MotionDeck", "old.ecproj", "old copy.ECPROJX"] {
+            assert!(super::is_project_file(p), "{p}");
+        }
+        for p in ["clip.mov", "timeline.xml", "motiondeck", "a.motiondeck.mov"] {
+            assert!(!super::is_project_file(p), "{p}");
+        }
     }
 
     /// An app started for an agent (`--control` or `MOTIONKIT_CONTROL_PORT`) doesn't check for

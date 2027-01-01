@@ -107,7 +107,7 @@ pub struct Permissions {
     /// never sees a path.
     #[serde(default, rename = "saveFile", skip_serializing_if = "std::ops::Not::not")]
     pub save_file: bool,
-    /// API 8: libraries the plugin ships, by file name in its `assets` folder (`.lumen` files),
+    /// API 8: libraries the plugin ships, by file name in its `assets` folder (`.sketchdeck` or older `.lumen` files),
     /// which it may enable in the open file with `library.add` (allowed by this list even when
     /// `commands` leaves it out; needs `write` access). No other library, and no path.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -419,7 +419,7 @@ impl Manifest {
         }
     }
 
-    /// `permissions.libraries`: API 8, a few plain `.lumen` file names of the plugin's assets.
+    /// `permissions.libraries`: API 8, a few plain `.sketchdeck` (or older `.lumen`) file names of the plugin's assets.
     fn check_libraries(&self) -> Result<(), String> {
         let libs = &self.permissions.libraries;
         if libs.is_empty() {
@@ -437,8 +437,8 @@ impl Manifest {
         for l in libs {
             crate::bundle::check_asset_name(l)
                 .ok()
-                .filter(|()| l.to_ascii_lowercase().ends_with(".lumen"))
-                .ok_or_else(|| format!("`{}` in `permissions.libraries` isn't a .lumen file name of the plugin's assets", truncate(l)))?;
+                .filter(|()| [".sketchdeck", ".lumen"].iter().any(|e| l.to_ascii_lowercase().ends_with(e)))
+                .ok_or_else(|| format!("`{}` in `permissions.libraries` isn't a .sketchdeck (or older .lumen) file name of the plugin's assets", truncate(l)))?;
         }
         match first_duplicate(libs.iter().map(String::as_str)) {
             Some(dup) => Err(format!("`{}` is in `permissions.libraries` twice", truncate(dup))),

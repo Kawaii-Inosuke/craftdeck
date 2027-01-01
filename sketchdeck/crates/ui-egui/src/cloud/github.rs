@@ -1,5 +1,6 @@
 //! A small blocking GitHub REST client for cloud files (it runs on the cloud worker thread, never
-//! on the UI thread). Files live on `main` as `<Brand>/<Name>.lumen`; each version is a commit
+//! on the UI thread). Files live on `main` as `<Brand>/<Name>.sketchdeck` (files made before the
+//! rename keep `<Brand>/<Name>.lumen`, and keep working); each version is a commit
 //! there. A file someone has open also has a live branch `lumen-live/<key>`: its file `live.lumen`
 //! is the latest quick save, and its head commit's message is the [`Note`] saying who hosts it and
 //! where to join; the commit's date (GitHub's clock) tells how fresh that is. Quick saves are one
@@ -12,9 +13,21 @@ use base64::Engine as _;
 use serde_json::{Value, json};
 
 const API: &str = "https://api.github.com";
-pub const FILE_EXT: &str = ".lumen";
+/// The extension of cloud files made now.
+pub const FILE_EXT: &str = ".sketchdeck";
+/// The extensions of cloud files made before (they stay as they are, and keep opening and syncing).
+pub const LEGACY_FILE_EXTS: &[&str] = &[".lumen"];
 pub const LIVE_PREFIX: &str = "lumen-live/";
+/// The quick-save file on a live branch: internal, and read by every version of the app, so it
+/// keeps its name.
 const LIVE_FILE: &str = "live.lumen";
+
+/// The extension `path` ends in when it is a cloud file's (new or older), with its dot.
+pub fn file_ext_of(path: &str) -> Option<&'static str> {
+    std::iter::once(FILE_EXT).chain(LEGACY_FILE_EXTS.iter().copied()).find(|e| {
+        path.len() > e.len() && path.get(path.len() - e.len()..).is_some_and(|tail| tail.eq_ignore_ascii_case(e))
+    })
+}
 
 #[derive(Clone)]
 pub struct GitHub {
@@ -132,7 +145,7 @@ impl GitHub {
             }
             match e["type"].as_str() {
                 Some("tree") if !path.contains('/') => brands.push(path.to_string()),
-                Some("blob") if path.ends_with(FILE_EXT) && path.matches('/').count() == 1 => files.push(path.to_string()),
+                Some("blob") if file_ext_of(path).is_some() && path.matches('/').count() == 1 => files.push(path.to_string()),
                 _ => {}
             }
         }
@@ -402,5 +415,15 @@ mod tests {
         assert_eq!(parse_iso("1970-01-02T00:00:01Z"), Some(86_401));
         assert_eq!(parse_http_date("Fri, 02 Jan 1970 00:00:01 GMT"), Some(86_401));
         assert_eq!(key_of("Aptiva/A.lumen").len(), 16);
+    }
+
+    #[test]
+    fn cloud_files_new_and_old_extensions() {
+        assert_eq!(FILE_EXT, ".sketchdeck");
+        assert_eq!(file_ext_of("Aptiva/A.sketchdeck"), Some(".sketchdeck"));
+        assert_eq!(file_ext_of("Aptiva/A.lumen"), Some(".lumen"));
+        assert_eq!(file_ext_of("Aptiva/A.LUMEN"), Some(".lumen"));
+        assert_eq!(file_ext_of("Aptiva/A.fig"), None);
+        assert_eq!(file_ext_of(".lumen"), None);
     }
 }

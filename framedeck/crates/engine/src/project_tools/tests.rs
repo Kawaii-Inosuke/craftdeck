@@ -78,7 +78,7 @@ fn file_edit_clip_menu_order_and_shortcuts_match_premiere() {
         ("file.close", "Close", Some("Cmd+W")),
         ("file.importFromMediaBrowser", "Import from Media Browser", Some("Cmd+Alt+I")),
         ("file.mediaProperties", "Selection…", Some("Cmd+Shift+H")),
-        ("file.exportSelectionProject", "Selection as Video Project…", None),
+        ("file.exportSelectionProject", "Selection as FrameDeck Project…", None),
         ("file.exportAle", "Avid Log Exchange…", None),
         ("edit.find", "Find…", Some("Cmd+F")),
         ("edit.editOriginal", "Edit Original", Some("Cmd+E")),
@@ -184,6 +184,26 @@ fn close_commands_and_templates() {
     assert_eq!(s.project.items.len(), n);
     assert_eq!(s.project.name, "Ep 2");
     assert!(s.path.is_none() && !s.is_dirty());
+}
+
+/// A template saved by name is a `.framedeck`; one an older build saved as `.fcproj` is still listed
+/// and opens by name.
+#[test]
+fn templates_by_name_are_framedeck_and_older_fcproj_ones_still_open() {
+    let mut s = demo();
+    let dir = tmp_dir("templates-ext");
+    s.prefs_path = Some(dir.join("preferences.json"));
+    let r = s.execute("file.saveAsTemplate", json!({"name": "New Look"})).unwrap();
+    assert!(r["path"].as_str().unwrap().ends_with("New Look.framedeck"), "{r}");
+    let templates = dir.join("Templates");
+    std::fs::copy(r["path"].as_str().unwrap(), templates.join("Old Look.fcproj")).unwrap();
+    let list = s.execute("file.templates", json!({})).unwrap();
+    let names: Vec<&str> = list.as_array().unwrap().iter().filter_map(|t| t["name"].as_str()).collect();
+    assert_eq!(names, ["New Look", "Old Look"]);
+    s.execute("file.newProjectFromTemplate", json!({"template": "Old Look", "name": "Ep 3", "force": true})).unwrap();
+    assert_eq!(s.project.name, "Ep 3");
+    s.execute("file.newProjectFromTemplate", json!({"template": "New Look", "name": "Ep 4", "force": true})).unwrap();
+    assert_eq!(s.project.name, "Ep 4");
 }
 
 #[test]

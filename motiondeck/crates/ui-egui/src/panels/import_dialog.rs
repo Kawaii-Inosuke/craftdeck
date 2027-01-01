@@ -145,7 +145,7 @@ pub fn open(app: &mut MotionApp, id: &str, params: &Value) -> bool {
 }
 
 /// Projects File ▸ Import ▸ File… takes besides media (After Effects and Motion projects).
-const PROJECTS: [&str; 4] = ["aep", "aepx", "ecproj", "ecprojx"];
+const PROJECTS: [&str; 5] = ["aep", "aepx", "motiondeck", "ecproj", "ecprojx"];
 
 /// The lowercase extension of a path.
 fn extension(path: &str) -> String {

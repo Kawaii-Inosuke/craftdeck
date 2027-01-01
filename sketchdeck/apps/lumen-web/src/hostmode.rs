@@ -3,13 +3,13 @@
 //! a handed-over file becomes the document's file. Which pages host the app is `craft-web-host`'s.
 
 /// The file name used when an open request carries no usable one.
-pub const DEFAULT_OPEN_NAME: &str = "Untitled.lumen";
+pub const DEFAULT_OPEN_NAME: &str = "Untitled.sketchdeck";
 
 /// The extensions of files that can be a document's own file: the formats `file.save` and
 /// `file.saveAs` write (`file.open` opens both as native documents). A `.fig` file is an export
 /// copy instead, and so is everything else the app hands over (rendered images, SVG, PDF,
-/// variables).
-const DOC_EXTS: &[&str] = &["lumen", "json"];
+/// variables). An older `.lumen` file is a document's file too: it keeps its name when saved.
+const DOC_EXTS: &[&str] = &["sketchdeck", "lumen", "json"];
 
 /// The suffix `variable.export`'s downloads carry: a `.json` that is a variables sidecar, not a
 /// document, so its extension alone can't tell the `saveAs` decision.
@@ -32,7 +32,7 @@ pub fn open_name(name: &str) -> String {
 /// Whether the file `name` becomes the document's own file when handed over (`saveAs: true`),
 /// given the file the host opened (`None`: the host never sent one). The rule:
 ///
-/// - A document file (`.lumen` or `.json`, [`DOC_EXTS`]'s formats) under a name the host didn't
+/// - A document file (`.sketchdeck`, an older `.lumen`, or `.json`, [`DOC_EXTS`]'s formats) under a name the host didn't
 ///   open — Save As, or a Save of a document the host never sent — is the document's new file:
 ///   `true`. Names compare without case.
 /// - A Save of the host's own file under its name is not: `false`.
@@ -78,6 +78,15 @@ mod tests {
         assert!(save_as("Poster.json", Some("Poster.lumen")), "the other format a document's file takes");
         assert!(save_as("Untitled.lumen", None), "the host never sent a file");
         assert!(save_as("Poster.lumen", Some("design.json")), "the opened .json saved as .lumen is a new file");
+    }
+
+    #[test]
+    fn new_and_older_document_files() {
+        assert_eq!(DEFAULT_OPEN_NAME, "Untitled.sketchdeck");
+        assert!(save_as("Untitled.sketchdeck", None), "a new document's file is a .sketchdeck");
+        assert!(save_as("Poster.sketchdeck", Some("Poster.lumen")), "Save As of an older file to the new extension");
+        assert!(!save_as("Poster.lumen", Some("Poster.lumen")), "a Save of an older file keeps its name");
+        assert!(!save_as("Poster.SketchDeck", Some("Poster.sketchdeck")));
     }
 
     #[test]

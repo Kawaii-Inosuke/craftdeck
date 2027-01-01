@@ -1632,7 +1632,7 @@ fn handle_method(app: &mut FigApp, ctx: &Context, method: &str, p: &Value) -> Re
         }
         #[cfg(not(target_arch = "wasm32"))]
         "cloud.open" => {
-            let path = p.get("path").and_then(Value::as_str).ok_or("`path` required (Brand/Name.lumen)")?;
+            let path = p.get("path").and_then(Value::as_str).ok_or("`path` required (Brand/Name.sketchdeck, or an older Brand/Name.lumen)")?;
             crate::cloud::open(app, path, ctx);
             Ok(crate::cloud::status(app))
         }

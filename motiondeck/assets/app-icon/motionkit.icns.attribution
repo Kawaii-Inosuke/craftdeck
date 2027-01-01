@@ -1,8 +1,5 @@
 asset:        motionkit.icns
-title:        Motion macOS app icon
-author:       Motion contributors (drawing by the project owner in Dojo)
-source:       original work
-license:      MIT OR Apache-2.0
-license-file: assets/app-icon/LICENSE.txt
-added:        2026-10-02 by Motion contributors (Claude agent, app icon)
-notes:        Rendered from motionkit.svg on Apple's 824/1024 icon grid with resvg and iconutil by packaging/icons.sh.
+title:        MotionDeck app icon, Mac .icns, 16-1024 px
+author:       91Ninjas
+source:       CraftDeck app icon (the HD logos in CraftDeck logo/final/hd), sized by tools/make-assets.ps1 in the CraftDeck repo
+added:        2026-12-31

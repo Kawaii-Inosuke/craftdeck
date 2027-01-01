@@ -4,7 +4,7 @@
 //! `transcript.generate` stores what the recogniser returned for a file in
 //! `<media cache>/Transcripts/`, and looks there before running it again, so the same file
 //! imported into another project on this computer is not transcribed twice. With **In the
-//! project** nothing is read or written here: transcripts live only in the `.fcproj`.
+//! project** nothing is read or written here: transcripts live only in the project file.
 //!
 //! - **Key.** An entry is found by the file's identity ([`MediaIdentity`]: size and content
 //!   fingerprint, read from the file when transcribing), the item's duration, the model id and the

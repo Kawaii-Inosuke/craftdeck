@@ -1,8 +1,0 @@
-asset:        videokit-nightly-1024.png
-title:        Video Nightly app icon, 1024 px
-author:       the Dojo team (Video owner), for the Video project; Nightly derivative by the Video port of the Dojo Nightly kit
-source:       original work (drawn by the owner in Dojo, then vectorised)
-license:      MIT OR Apache-2.0
-license-file: assets/app-icon/LICENSE.txt
-added:        2026-11-24 by Claude (agent) for the Dojo team
-notes:        Derived from videokit-1024.png with the same background-only recolour.

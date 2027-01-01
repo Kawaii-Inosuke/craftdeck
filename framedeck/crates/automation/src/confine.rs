@@ -254,7 +254,7 @@ impl Confinement {
                 "`{id}`: FrameDeck can't open timelines from other editors (`.{ext}`) for an agent, because it can't check the media they name first; open it in FrameDeck yourself"
             )));
         }
-        if ext == "fcproj" {
+        if videokit_engine::is_project_ext(&ext) {
             return self.check_project_file(p);
         }
         if p.is_dir() {

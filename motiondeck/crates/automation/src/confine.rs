@@ -1590,6 +1590,32 @@ mod tests {
         let _ = std::fs::remove_dir_all(&base);
     }
 
+    /// Project files are confined by where they are, whatever their extension: the new
+    /// `.motiondeck`, the old `.ecproj` / `.ecprojx` and an XML copy's `.xml` alike.
+    #[test]
+    fn new_and_old_project_extensions_are_confined_alike() {
+        let base = std::env::temp_dir().join(format!("ec-confine-exts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (read, write, outside) = (base.join("in"), base.join("out"), base.join("elsewhere"));
+        for d in [&read, &write, &outside] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let c = Confinement::new(std::slice::from_ref(&read), std::slice::from_ref(&write)).unwrap();
+        let p = |dir: &Path, name: &str| dir.join(name).to_string_lossy().into_owned();
+        for name in ["p.motiondeck", "p.ecproj", "p.ecprojx", "p.MOTIONDECK"] {
+            assert!(c.check_command("file.open", &serde_json::json!({"path": p(&read, name)})).is_ok(), "open {name} in a read root");
+            assert!(c.check_command("file.open", &serde_json::json!({"path": p(&outside, name)})).is_err(), "open {name} outside");
+            assert!(c.check_command("file.saveAs", &serde_json::json!({"path": p(&write, name)})).is_ok(), "save {name} in a write root");
+            assert!(c.check_command("file.saveAs", &serde_json::json!({"path": p(&read, name)})).is_err(), "save {name} in a read root");
+            assert!(c.check_command("file.saveAs", &serde_json::json!({"path": p(&outside, name)})).is_err(), "save {name} outside");
+        }
+        for name in ["copy.xml", "copy.ecprojx"] {
+            assert!(c.check_command("file.saveCopyAsXml", &serde_json::json!({"path": p(&write, name)})).is_ok(), "{name}");
+            assert!(c.check_command("file.saveCopyAsXml", &serde_json::json!({"path": p(&outside, name)})).is_err(), "{name}");
+        }
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
     /// Installing a plug-in plants code the app runs at every start, so confinement refuses it
     /// even when the file is inside a read root (like `file.installScript`).
     #[test]

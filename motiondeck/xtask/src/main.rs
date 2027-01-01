@@ -440,7 +440,7 @@ fn serve_dir(dir: &std::path::Path, port: u16) -> Result<(), String> {
                 "json" | "webmanifest" => "application/json",
                 "png" => "image/png",
                 "gif" => "image/gif",
-                "ecproj" => "application/json",
+                "motiondeck" | "ecproj" => "application/json",
                 "mp4" => "video/mp4",
                 "webm" => "video/webm",
                 _ => "application/octet-stream",

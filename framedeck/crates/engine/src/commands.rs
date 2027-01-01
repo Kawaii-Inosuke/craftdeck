@@ -286,7 +286,7 @@ pub(crate) fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
 /// Settings dialog does ([`Session::set_agent_settings`]).
 fn refuse_agent_settings(cmd: &str, key: &str) -> Result<()> {
     if key == "integrations" || key.starts_with("integrations.") {
-        return Err(bad(cmd, "the agent settings (`integrations`) are changed only in Settings ▸ AI Integrations, by the person using Video"));
+        return Err(bad(cmd, "the agent settings (`integrations`) are changed only in Settings ▸ AI Integrations, by the person using FrameDeck"));
     }
     // The saved suite theme selection is the theme store's own copy, which only the interface writes.
     if crate::settings::is_last_suite_key(key) {
@@ -5845,8 +5845,8 @@ pub fn secs(s: f64) -> Tick {
 /// Serialize the project in the current schema and write it (atomically) to `path`. `adopt` =
 /// Save / Save As (the file becomes the project's path and the project is clean); otherwise Save a
 /// Copy. The first save over a file upgraded from an older schema keeps the original as
-/// `<name> (schema vN backup).fcproj`.
-/// A project is named after its file (as in Premiere): `/a/b/Trailer v2.fcproj` → `Trailer v2`.
+/// `<name> (schema vN backup).<its own extension>` (`.framedeck`, or `.fcproj` for an older file).
+/// A project is named after its file (as in Premiere): `/a/b/Trailer v2.framedeck` → `Trailer v2`.
 fn project_name_for(path: &str) -> Option<String> {
     let stem = std::path::Path::new(path).file_stem()?.to_string_lossy().to_string();
     (!stem.is_empty()).then_some(stem)
@@ -5864,7 +5864,7 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
         if adopt && s.path.as_deref() == Some(path) {
             return s.save_folder(path);
         }
-        return Err(EngineError::Other("Save a standard copy as .fcproj, outside the project folder".into()));
+        return Err(EngineError::Other("Save a standard copy as .framedeck, outside the project folder".into()));
     }
     // Save As renames the project after its new file (not an edit: no undo step, not dirty).
     let mut renamed_from = None;
@@ -5929,7 +5929,7 @@ fn new_project(s: &mut Session, p: &Value) -> Result<Value> {
     let path = str_p(p, "path").map(str::to_string);
     #[cfg(not(target_arch = "wasm32"))]
     if path.as_deref().is_some_and(crate::folder_edit::is_manifest) {
-        return Err(bad("file.newProject", "create a standard .fcproj first"));
+        return Err(bad("file.newProject", "create a standard .framedeck project first"));
     }
     let name = match &path {
         Some(path) => project_name_for(path).ok_or_else(|| bad("file.newProject", "`path` needs a file name"))?,
@@ -5980,9 +5980,11 @@ fn new_project(s: &mut Session, p: &Value) -> Result<Value> {
     Ok(json!({"name": name, "revision": s.revision, "snapshot": snapshot, "path": path}))
 }
 
-fn schema_backup_path(path: &str, schema: u32) -> String {
-    let stem = path.strip_suffix(".fcproj").unwrap_or(path);
-    format!("{stem} (schema v{schema} backup).fcproj")
+/// The backup keeps the file's own extension: an older `.fcproj` is backed up as a `.fcproj`.
+pub(crate) fn schema_backup_path(path: &str, schema: u32) -> String {
+    let ext = std::path::Path::new(path).extension().and_then(|e| e.to_str()).filter(|e| crate::is_project_ext(e)).unwrap_or(crate::PROJECT_EXT);
+    let stem = crate::strip_project_ext(path);
+    format!("{stem} (schema v{schema} backup).{ext}")
 }
 
 /// Make `proj` the session's project (fresh history, media pool and editor state).

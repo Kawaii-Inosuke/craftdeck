@@ -39,17 +39,18 @@ SHORT_VERSION="${VERSION%%-*}"
 # What each app is: its folder in the repo, name, executables, icon and Info.plist template.
 #   TEMPLATE       the app's own Info.plist template (file types, microphone text, ...), or none
 #   TEMPLATE_NAME  the name the template gives its executable and icon (replaced here)
-#   ICNS / PNG     a ready .icns, or a square PNG to make one from
+#   ICNS / PNG     a ready .icns, or a square PNG to make one from. All four use a ready .icns, which
+#                  tools/make-assets.ps1 copies from CraftDeck logo/final/hd/mac/
 TEMPLATE="" TEMPLATE_NAME="" ICNS="" PNG="" CATEGORY="public.app-category.graphics-design"
 case "$APP_ID" in
   craftdeck)
     SRC="$ROOT"; NAME=CraftDeck; EXES=(craftdeck)
-    # A placeholder logo (256 px) until the final one; a 1024 px PNG here makes a sharper icon.
-    PNG="$ROOT/assets/craftdeck.png"
+    # The logo's Mac icon (Apple's grid; tools/make-assets.ps1 copies it from the HD logos).
+    ICNS="$ROOT/assets/craftdeck.icns"
     CATEGORY="public.app-category.productivity" ;;
   sketchdeck)
     SRC="$ROOT/sketchdeck"; NAME=SketchDeck; EXES=(lumen)
-    PNG="$SRC/assets/app-icon/lumen-1024.png" ;;
+    ICNS="$SRC/assets/app-icon/lumen.icns" ;;
   framedeck)
     SRC="$ROOT/framedeck"; NAME=FrameDeck; EXES=(videokit videokit-cli)
     TEMPLATE="$SRC/packaging/macos/Info.plist.in"; TEMPLATE_NAME=Video
@@ -186,7 +187,8 @@ put CFBundleLocalizations array
 pb "Add :CFBundleLocalizations:0 string en"
 
 if [[ "$APP_ID" = sketchdeck ]]; then
-  # SketchDeck opens .lumen files from Finder (apps/lumen/src/apple_events.rs).
+  # SketchDeck opens .sketchdeck files (and the older .lumen ones) from Finder
+  # (apps/lumen/src/apple_events.rs).
   pb "Delete :CFBundleDocumentTypes" 2>/dev/null || true
   pb "Delete :UTExportedTypeDeclarations" 2>/dev/null || true
   cat >"$WORK/types.plist" <<'TYPES'
@@ -223,7 +225,7 @@ if [[ "$APP_ID" = sketchdeck ]]; then
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>lumen</string></array>
+        <array><string>sketchdeck</string><string>lumen</string></array>
       </dict>
     </dict>
   </array>

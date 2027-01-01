@@ -4,7 +4,7 @@ Caption files and caption burn-in for Video (layer L2: depends on `videokit-time
 `videokit-color`, `videokit-project`, `videokit-text` and dojo-libs' `dojo-captions`).
 
 The caption *model* (caption tracks in a sequence, captions, track style) lives in
-`videokit-project` (`caption.rs`) because it is part of the `.fcproj` document. This crate
+`videokit-project` (`caption.rs`) because it is part of the project (`.framedeck`) document. This crate
 converts caption files to and from caption tracks, and draws captions.
 
 ## Formats

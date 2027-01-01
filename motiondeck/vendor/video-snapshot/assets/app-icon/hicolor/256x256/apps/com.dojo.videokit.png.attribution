@@ -1,8 +1,0 @@
-asset:        com.dojo.videokit.png
-title:        Video app icon, Linux hicolor theme 256 px
-author:       the Dojo team (Video owner), for the Video project
-source:       original work (drawn by the owner in Dojo, then vectorised)
-license:      MIT OR Apache-2.0
-license-file: assets/app-icon/LICENSE.txt
-added:        2026-10-02 by Claude (agent) for the Dojo team
-notes:        Rendered from videokit.svg with resvg by packaging/icons.sh.

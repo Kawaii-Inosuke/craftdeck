@@ -737,7 +737,7 @@ export function showDeviceLost(message, kept) {
   save.onclick = () =>
     self.motionkit
       .execute("file.save", {})
-      .catch(() => self.motionkit.execute("file.saveAs", { path: "/Untitled Project.ecproj" }))
+      .catch(() => self.motionkit.execute("file.saveAs", { path: "/Untitled Project.motiondeck" }))
       .catch((e) => (text.textContent = `Saving failed: ${e?.message || e}`));
   const reload = document.createElement("button");
   reload.textContent = "Reload";

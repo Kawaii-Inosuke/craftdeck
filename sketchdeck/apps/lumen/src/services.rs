@@ -679,8 +679,8 @@ fn clipboard_text(read: Result<String, arboard::Error>) -> Result<Option<String>
 
 /// Native Save as filters; other callers keep their existing combined filter.
 fn save_filters<'a>(exts: &'a [&'a str]) -> Vec<(&'static str, &'a [&'a str])> {
-    if exts == ["lumen", "fig"] {
-        vec![("SketchDeck (.lumen)", &exts[..1]), (lumen_ui_egui::i18n::tr(".fig (experimental)"), &exts[1..])]
+    if exts == [lumen_format::PROJECT_EXT, "fig"] {
+        vec![("SketchDeck (.sketchdeck)", &exts[..1]), (lumen_ui_egui::i18n::tr(".fig (experimental)"), &exts[1..])]
     } else {
         vec![("File", exts)]
     }
@@ -882,7 +882,7 @@ impl Services for Desktop {
 pub fn window_icon() -> Option<egui::IconData> {
     // macOS wants Apple's padded grid; the other platforms the rounded tile edge to edge.
     #[cfg(target_os = "macos")]
-    let bytes = include_bytes!("../../../assets/app-icon/lumen-256.png");
+    let bytes = include_bytes!("../../../assets/app-icon/lumen-macos-512.png");
     #[cfg(not(target_os = "macos"))]
     let bytes = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/local.lumen.png");
     let img = image::load_from_memory(bytes).ok()?.to_rgba8();
@@ -978,16 +978,16 @@ mod save_filter_tests {
 
     #[test]
     fn native_and_fig_save_filters_are_separate_with_native_first() {
-        let extensions = ["lumen", "fig"];
+        let extensions = ["sketchdeck", "fig"];
         assert_eq!(
             save_filters(&extensions),
-            vec![("SketchDeck (.lumen)", &extensions[..1]), (lumen_ui_egui::i18n::tr(".fig (experimental)"), &extensions[1..])]
+            vec![("SketchDeck (.sketchdeck)", &extensions[..1]), (lumen_ui_egui::i18n::tr(".fig (experimental)"), &extensions[1..])]
         );
     }
 
     #[test]
     fn other_save_filters_keep_one_combined_group() {
-        for extensions in [&["lumen"][..], &["fig"][..], &["png"][..], &["png", "jpg", "webp"][..], &[][..]] {
+        for extensions in [&["sketchdeck"][..], &["lumen"][..], &["lumen", "fig"][..], &["fig"][..], &["png"][..], &["png", "jpg", "webp"][..], &[][..]] {
             assert_eq!(save_filters(extensions), vec![("File", extensions)]);
         }
     }

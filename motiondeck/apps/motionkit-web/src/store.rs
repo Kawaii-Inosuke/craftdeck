@@ -46,7 +46,8 @@ pub const PRIOR: &str = "prior";
 /// the page mid-replacement cannot strand the stored revision's prior.
 pub const PRIOR_AGAINST: &str = "prior-against";
 /// The session snapshot (project + editor state), written while the app runs and restored
-/// on the next visit.
+/// on the next visit. An internal storage key, not a file name people see: it keeps its old
+/// name so sessions stored by earlier versions are still restored.
 pub const SNAPSHOT: &str = "session.ecproj";
 /// Its metadata ([`SnapshotMeta`]).
 pub const SNAPSHOT_META: &str = "session.json";
@@ -531,8 +532,9 @@ pub fn key_path(key: &str) -> Option<&str> {
 
 /// The project file name typed in the web's Save As prompt (#2788): `None` when it was cancelled or
 /// left empty; folders are dropped (the file table is flat) and a name without the default's
-/// extension gets it (`Intro copy` → `Intro copy.ecproj`, `Intro.v2` → `Intro.v2.ecproj`), so the
-/// browser still opens and keeps it as a project.
+/// extension gets it (`Intro copy` → `Intro copy.motiondeck`, `Intro.v2` → `Intro.v2.motiondeck`), so the
+/// browser still opens and keeps it as a project. A typed project extension (the new `.motiondeck`
+/// or an old `.ecproj` / `.ecprojx`) is kept as typed.
 pub fn typed_save_name(default: &str, typed: Option<String>) -> Option<String> {
     let typed = typed?;
     let name = typed.trim().rsplit(['/', '\\']).next().unwrap_or("").trim();
@@ -540,7 +542,10 @@ pub fn typed_save_name(default: &str, typed: Option<String>) -> Option<String> {
         return None;
     }
     let ext = Path::new(default).extension().map(|e| e.to_string_lossy().to_string()).unwrap_or_default();
-    if ext.is_empty() || Path::new(name).extension().is_some_and(|e| e.eq_ignore_ascii_case(&ext)) {
+    let typed_ext = Path::new(name).extension().map(|e| e.to_string_lossy().to_string());
+    let both_projects = motionkit_engine::project::is_openable_project_ext(&ext)
+        && typed_ext.as_deref().is_some_and(motionkit_engine::project::is_openable_project_ext);
+    if ext.is_empty() || both_projects || typed_ext.is_some_and(|e| e.eq_ignore_ascii_case(&ext)) {
         Some(name.to_string())
     } else {
         Some(format!("{name}.{ext}"))
@@ -878,18 +883,18 @@ impl Store {
 /// What a stored file is (Settings ▸ Disk ▸ Browser Storage).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FileKind {
-    /// A saved project (`.ecproj` outside the auto-save folder).
+    /// A saved project (`.motiondeck`, or an old `.ecproj`, outside the auto-save folder).
     Project,
     /// Imported footage and everything else.
     Media,
-    /// Auto-saves (`/MotionDeck Auto-Save/…`, or `… auto-save N.ecproj`).
+    /// Auto-saves (`/MotionDeck Auto-Save/…`, or `… auto-save N.motiondeck` / old `.ecproj`).
     AutoSave,
 }
 
 impl FileKind {
     pub fn of(path: &str) -> FileKind {
         let lower = path.to_ascii_lowercase();
-        if !lower.ends_with(".ecproj") {
+        if !motionkit_engine::project::is_project_path(&lower) {
             return FileKind::Media;
         }
         let name = lower.rsplit('/').next().unwrap_or(&lower);
@@ -1056,6 +1061,12 @@ mod tests {
         assert_eq!(typed_save_name("Intro.ecproj", t("   ")), None);
         assert_eq!(typed_save_name("Intro.ecproj", t("folder/")), None);
         assert_eq!(typed_save_name("Intro.ecproj", None), None);
+        // New projects: `.motiondeck`; a typed old or new project extension is kept as typed.
+        assert_eq!(typed_save_name("Intro.motiondeck", t("Intro copy")).as_deref(), Some("Intro copy.motiondeck"));
+        assert_eq!(typed_save_name("Intro.motiondeck", t("Old.ecproj")).as_deref(), Some("Old.ecproj"));
+        assert_eq!(typed_save_name("Intro.motiondeck", t("Old.ecprojx")).as_deref(), Some("Old.ecprojx"));
+        assert_eq!(typed_save_name("Intro.ecproj", t("New.motiondeck")).as_deref(), Some("New.motiondeck"));
+        assert_eq!(typed_save_name("Intro.motiondeck", t("Intro.v2")).as_deref(), Some("Intro.v2.motiondeck"));
     }
 
     fn store() -> Arc<Store> {
@@ -1268,6 +1279,9 @@ mod tests {
         assert_eq!(u["autoSaves"], serde_json::json!({"count": 1, "bytes": 4}));
         assert_eq!(FileKind::from_name("autoSaves"), Some(FileKind::AutoSave));
         assert_eq!(FileKind::of("/x/My auto-save 3.ecproj"), FileKind::AutoSave);
+        assert_eq!(FileKind::of("/x/My auto-save 3.motiondeck"), FileKind::AutoSave);
+        assert_eq!(FileKind::of("/x/New.MotionDeck"), FileKind::Project);
+        assert_eq!(FileKind::of("/x/Old.ecproj"), FileKind::Project);
         s.lock().take_pending();
         assert_eq!(s.clear_kind(FileKind::Media), (2, 12));
         assert!(s.file("/clip.mp4").is_none() && s.file("/a.ecproj").is_some() && s.file("/render.gif").is_some());
@@ -1749,7 +1763,7 @@ mod tests {
         a.execute("comp.new", json!({"name": "C"})).unwrap();
         // Untitled: the auto-save lands in the store's file table.
         let p = a.autosave_now().unwrap();
-        assert_eq!(Path::new(&p), Path::new("/MotionDeck Auto-Save/Untitled Project auto-save 1.ecproj"));
+        assert_eq!(Path::new(&p), Path::new("/MotionDeck Auto-Save/Untitled Project auto-save 1.motiondeck"));
         assert!(s.file(&path_str(Path::new(&p))).is_some());
         // The tab closes without a clean exit: the next visit offers the auto-save.
         let mut b = Session { config: Some(Arc::new(WebConfig::new(s.clone()))), ..Default::default() };

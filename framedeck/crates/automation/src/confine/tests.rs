@@ -178,6 +178,12 @@ fn a_project_may_only_name_media_inside_the_folders() {
     let absolute = project("absolute.fcproj", &s(&f.outside.join("secret.png")));
     refused(c.check_command("file.open", &json!({"path": s(&absolute)})));
     refused(c.check_command("file.import", &json!({"paths": [s(&absolute)]})));
+    // A new `.framedeck` project is checked the same way as an older `.fcproj`.
+    let own_new = project("own.framedeck", "own.png");
+    assert!(c.check_command("file.open", &json!({"path": s(&own_new)})).is_ok());
+    let absolute_new = project("absolute.FrameDeck", &s(&f.outside.join("secret.png")));
+    refused(c.check_command("file.open", &json!({"path": s(&absolute_new)})));
+    refused(c.check_command("file.import", &json!({"paths": [s(&absolute_new)]})));
     // Timelines from other editors aren't opened for agents.
     std::fs::write(f.read.join("cut.edl"), "TITLE: cut\n").unwrap();
     let e = refused(c.check_command("file.import", &json!({"paths": [s(&f.read.join("cut.edl"))]})));

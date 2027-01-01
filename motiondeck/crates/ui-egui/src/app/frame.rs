@@ -1406,7 +1406,7 @@ mod tests {
 
         assert!(app.project_reload_pending.is_some(), "the external change is still held");
         assert_eq!(std::fs::read(&project).unwrap(), external, "the external project must survive untouched");
-        let recovery = dir.path().join(motionkit_engine::autosave::AUTOSAVE_FOLDER).join("Live auto-save 1.ecproj");
+        let recovery = dir.path().join(motionkit_engine::autosave::AUTOSAVE_FOLDER).join("Live auto-save 1.motiondeck");
         let saved = std::fs::read_to_string(&recovery).expect("the local work has a recovery copy");
         assert!(saved.contains("local edit"), "the recovery copy holds the unsaved local work");
         assert!(!saved.contains("external edit"), "the recovery copy is the local session, not the disk file");

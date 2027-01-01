@@ -27,19 +27,19 @@
 //!     [--allow-missing-effects]  render although the project uses effects that are not installed (default: exit 1)
 //! motionkit-cli render --template T.ectemplate [--values V.json] --out FILE
 //! motionkit-cli render-frame --template T.ectemplate [--values V.json] [--time S] [--out F.png]
-//! motionkit-cli render F.ecproj --queue                    render the project's Render Queue
+//! motionkit-cli render F.motiondeck --queue                    render the project's Render Queue
 //! motionkit-cli bench [--comp C] [--time S] [--scale K] [--n N] [--play N] [--gpu [--adv3d]]   render timings
 //!     (--gpu: CPU vs GPU ms/frame for every comp at Full and Half)
 //! motionkit-cli bench --ops [--small] [--layers N] [--comps N] [--footage N]   everyday-operation timings
 //!     on a large generated project (open, save, auto-save, undo/redo, timeline, Project panel)
 //! motionkit-cli bench --roto [--frames N] [--sam2 model.safetensors] [--mobilesam mobile_sam.pt] [--fixes] [--clip FRAMES --truth MASKS] [--json]   Roto Brush trackers on synthetic clips with known mattes
 //!     (classical engine, MobileSAM and SAM 2.1 (any installed size) when installed; IoU, flicker, re-appearance, seconds per frame)
-//! motionkit-cli script FILE.jsx [F.ecproj] | --eval CODE    run an After Effects-style script
+//! motionkit-cli script FILE.jsx [F.motiondeck] | --eval CODE    run an After Effects-style script
 //! motionkit-cli replay SCRIPT.jsonl [--keep-going]        replay a repro script (docs/agents.md)
 //! motionkit-cli mcp [--headless] [--when-closed launch|headless|error] [--autosave]   MCP server on stdio
 //!
-//! Project:  --project F.ecproj (or a positional *.ecproj) | --demo | --empty   (default: demo; mcp: empty)
-//! Saving:   --save (back to --project) | --save-as F.ecproj
+//! Project:  --project F.motiondeck (or a positional *.motiondeck; old *.ecproj too) | --demo | --empty   (default: demo; mcp: empty)
+//! Saving:   --save (back to --project, keeping its extension) | --save-as F.motiondeck
 //! GPU:      --gpu renders on the GPU compositor (GPU Acceleration) when an adapter exists;
 //!           the default is the CPU (Software Rendering)
 //! Bridge:   --bridge PORT drives a running `motionkit --control PORT` instead of a headless session,
@@ -151,7 +151,7 @@ const USAGE: &str = "usage: motionkit-cli <info|commands|exec|run|props|get|set|
   bench --roto [--frames N] [--sam2 FILE] [--mobilesam FILE] [--fixes] [--clip FRAMES_DIR --truth MASKS_DIR] [--json]
                                            Roto Brush trackers on synthetic clips with known mattes: movement,
                                            lighting change, occlusion, leaving and re-entering the frame
-  script FILE.jsx [F.ecproj] | --eval CODE run JavaScript with the After Effects-style object model
+  script FILE.jsx [F.motiondeck] | --eval CODE run JavaScript with the After Effects-style object model
                                            (app.project, comps, layers, properties…); prints writeLn
                                            output and the result; errors exit 1 with file:line:col
   replay SCRIPT.jsonl [--keep-going]       replay a repro script headless (journal.export, crash repros):
@@ -169,7 +169,7 @@ const USAGE: &str = "usage: motionkit-cli <info|commands|exec|run|props|get|set|
                                            --headless); without a root, that direction is denied in a
                                            session without a window; scripts are refused
       [--bridge PORT]                      deprecated: drives `motionkit --control PORT`
-options: --project F.ecproj | --demo | --empty   --save | --save-as F   --bridge PORT   --json   --gpu
+options: --project F.motiondeck | --demo | --empty   --save | --save-as F   --bridge PORT   --json   --gpu
 <comp>: id or name, '-' = active comp; <layer>: id, '#n' or name; <value>: JSON or bare string";
 
 /// Options that take a value.
@@ -260,7 +260,7 @@ const FLAGS: &[&str] = &[
 struct Args {
     pos: Vec<String>,
     opts: Vec<(String, Option<String>)>,
-    /// `--project F` or a positional `*.ecproj`.
+    /// `--project F` or a positional `*.motiondeck` (or an old `*.ecproj`).
     project: Option<String>,
 }
 
@@ -297,7 +297,7 @@ impl Args {
         let mut a = Args { pos, opts, project: None };
         a.project = match a.opt("--project") {
             Some(p) => Some(p.to_string()),
-            None => a.pos.iter().position(|x| x.ends_with(".ecproj")).map(|i| a.pos.remove(i)),
+            None => a.pos.iter().position(|x| motionkit_engine::project::is_project_path(x)).map(|i| a.pos.remove(i)),
         };
         Ok(a)
     }
@@ -1496,7 +1496,7 @@ fn bench_ops(args: &Args) -> Result<(), Failure> {
     let host_ms = t0.elapsed().as_secs_f64() * 1000.0;
     let (mut m, _) = perf::ops_bench(&spec, &dir, &motionkit_host::session);
     m.insert(0, perf::Measure { name: "hostSession", ms: host_ms, note: "a fully wired session (media, expressions, scripting, export)".into() });
-    let path = dir.join("bench-large.ecproj").to_string_lossy().to_string();
+    let path = dir.join("bench-large.motiondeck").to_string_lossy().to_string();
     m.extend(motionkit_ui_egui::bench::ui_ops(|| {
         let mut s = motionkit_host::session();
         if let Err(e) = s.execute("file.open", json!({"path": path})) {
@@ -1945,6 +1945,8 @@ mod tests {
         let a = parse(&["render", "t.ecproj", "--comp=Main", "--work-area", "--out", "x.mp4", "--json"]).unwrap();
         assert_eq!((a.project.as_deref(), a.opt("--comp"), a.opt("--out")), (Some("t.ecproj"), Some("Main"), Some("x.mp4")));
         assert!(a.flag("--work-area") && a.flag("--json"));
+        let a = parse(&["render", "New.MotionDeck", "--comp=Main", "--out", "x.mp4"]).unwrap();
+        assert_eq!(a.project.as_deref(), Some("New.MotionDeck"), "a positional .motiondeck is the project too");
     }
 
     /// `std::env::args` panicked on an argument that is not Unicode; it is a usage error naming

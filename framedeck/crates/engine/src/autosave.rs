@@ -2,7 +2,7 @@
 //!
 //! **Auto Save** (Premiere behaviour, Preferences ▸ Auto Save): every *interval* minutes, if the
 //! project changed since the last auto-save, a copy is written to the `Auto-Save` folder next to the
-//! project as `<name>-YYYY-MM-DD_HH-MM-SS.fcproj`, keeping at most *Maximum Project Versions* files.
+//! project as `<name>-YYYY-MM-DD_HH-MM-SS.framedeck`, keeping at most *Maximum Project Versions* files.
 //! Optionally the project file itself is saved too.
 //!
 //! **Recovery journal** (Video addition): while the project has unsaved changes, a snapshot is
@@ -681,6 +681,8 @@ pub struct RecoveryCandidate {
     pub meta: JournalMeta,
 }
 
+/// The crash-recovery copy inside the app's own data folder (never a file the user sees or opens by name).
+/// It keeps its old name so sessions left by an older build are still found and recovered.
 const SNAPSHOT: &str = "snapshot.fcproj";
 const META: &str = "session.json";
 const LOCK: &str = "lock";
@@ -1357,7 +1359,7 @@ impl Worker {
             Ok(path) => {
                 self.autosaved = s.revision;
                 let _ = self.events.send(WorkerEvent::AutoSaved { path: path.clone(), revision: s.revision, unix, serialize_ms, write_ms, bytes: bytes.len() });
-                // An ordinary version is a complete .fcproj. Only a checked folder
+                // An ordinary version is a complete project file. Only a checked folder
                 // revision can replace the manifest.
                 if self.prefs.save_current_project
                     && let Some(p) = &s.path

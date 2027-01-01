@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 /// `videokit --help`.
 pub const USAGE: &str = "\
-Usage: videokit [options] [project.fcproj | media files...]
+Usage: videokit [options] [project.framedeck | media files...]
 
 Options:
   --control <port>   start the localhost JSON-lines control server
@@ -147,10 +147,11 @@ fn resolve_control_with(launch: &mut Launch, token_var: &str, resolve: impl Fn(C
     Ok(())
 }
 
-/// Whether a launch file is a Video project. The extension's case does not matter: Windows file
-/// associations and the Linux MIME glob start the app for `CUT.FCPROJ` too (#850).
+/// Whether a launch file is a Video project: a `.framedeck`, an older `.fcproj` or a `.fcmod`.
+/// The extension's case does not matter: Windows file associations and the Linux MIME glob start
+/// the app for `CUT.FCPROJ` too (#850).
 pub fn is_project(path: &str) -> bool {
-    Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("fcproj") || e.eq_ignore_ascii_case("fcmod"))
+    videokit_format::is_project_file(path) || Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("fcmod"))
 }
 
 /// An experimental project must not prevent a normal launch from reopening a standard one.
@@ -380,7 +381,10 @@ mod tests {
         for p in ["cut.fcproj", "CUT.FCPROJ", "Cut.FcProj", "/edits/a b.fcproj", r"C:\Edits\CUT.FCPROJ"] {
             assert!(is_project(p), "{p}");
         }
-        for p in ["cut.mp4", "fcproj", ".fcproj", "a.fcproj.mov", "a.fcprojx", ""] {
+        for p in ["cut.framedeck", "CUT.FRAMEDECK", "/edits/a b.FrameDeck", r"C:\Edits\Cut.framedeck"] {
+            assert!(is_project(p), "{p}");
+        }
+        for p in ["cut.mp4", "fcproj", ".fcproj", "a.fcproj.mov", "a.fcprojx", "framedeck", "a.framedeck.mov", ""] {
             assert!(!is_project(p), "{p}");
         }
     }

@@ -23,7 +23,7 @@ pub struct RecentProject {
     pub name: String,
     /// The folder the file is in.
     pub folder: String,
-    /// The file name's extension, lower case (`fcproj`); empty when it has none.
+    /// The file name's extension, lower case (`framedeck`, or `fcproj` for an older project); empty when it has none.
     pub extension: String,
     /// The file is there: `Some(false)` when the host found nothing at the path, `None` when it
     /// cannot tell.

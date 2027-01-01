@@ -545,7 +545,7 @@ fn open_project(b: &mut Backend, a: &Value) -> Result<Reply> {
     } else if get(a, "new").and_then(Value::as_bool) == Some(true) {
         b.exec("file.newProject", json!({}))?;
     } else {
-        return Err(Error::BadArgs("give `path` (.ecproj), `demo: true` or `new: true`".into()));
+        return Err(Error::BadArgs("give `path` (.motiondeck, or an old .ecproj), `demo: true` or `new: true`".into()));
     }
     get_project(b, &json!({}))
 }
@@ -900,18 +900,18 @@ static TOOLS: &[ToolDef] = &[
     },
     ToolDef {
         name: "open_project",
-        description: "Open a project: `path` to an .ecproj file, `demo: true` for the built-in demo project, or `new: true` for an empty project. Returns the project overview.",
+        description: "Open a project: `path` to a .motiondeck file (old .ecproj and .ecprojx files open too), `demo: true` for the built-in demo project, or `new: true` for an empty project. Returns the project overview.",
         bridge_only: false,
         schema: || {
-            schema(json!({"path": {"type": "string", "description": "Path of an .ecproj file."}, "demo": {"type": "boolean"}, "new": {"type": "boolean"}}), &[])
+            schema(json!({"path": {"type": "string", "description": "Path of a .motiondeck file (or an old .ecproj / .ecprojx)."}, "demo": {"type": "boolean"}, "new": {"type": "boolean"}}), &[])
         },
         run: open_project,
     },
     ToolDef {
         name: "save_project",
-        description: "Save the project to its current file, or to `path` (Save As, .ecproj).",
+        description: "Save the project to its current file, or to `path` (Save As, .motiondeck). An opened old .ecproj file is saved back as .ecproj.",
         bridge_only: false,
-        schema: || schema(json!({"path": {"type": "string", "description": "Destination .ecproj path (Save As)."}}), &[]),
+        schema: || schema(json!({"path": {"type": "string", "description": "Destination .motiondeck path (Save As)."}}), &[]),
         run: save_project,
     },
     ToolDef {

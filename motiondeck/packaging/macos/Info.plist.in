@@ -78,7 +78,8 @@
       <array><string>com.ninetyoneninjas.motiondeck.document</string></array>
     </dict>
   </array>
-  <!-- Motion's own format: the project (.ecproj) and its XML copy (.ecprojx). -->
+  <!-- Motion's own format: the project (.motiondeck; .ecproj from earlier versions) and the old
+       XML copy (.ecprojx). New XML copies are plain .xml, which stays the system's type. -->
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
@@ -97,6 +98,7 @@
       <dict>
         <key>public.filename-extension</key>
         <array>
+          <string>motiondeck</string>
           <string>ecproj</string>
           <string>ecprojx</string>
         </array>

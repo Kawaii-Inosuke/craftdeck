@@ -569,7 +569,7 @@ fn concurrent_writers_of_one_name_each_keep_their_version() {
         assert!(seen.insert(path), "every writer got its own file");
     }
     assert_eq!(videokit_format::autosave::list_auto_saves(&dir, "Same").len(), 8);
-    let stray: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().filter(|e| !e.file_name().to_string_lossy().ends_with(".fcproj")).collect();
+    let stray: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().filter(|e| !e.file_name().to_string_lossy().ends_with(".framedeck")).collect();
     assert!(stray.is_empty(), "no staging files left: {stray:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }

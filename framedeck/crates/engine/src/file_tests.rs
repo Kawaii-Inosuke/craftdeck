@@ -1,4 +1,4 @@
-//! `.fcproj` save/open through the command interface: schema envelope, legacy upgrade, Save a Copy,
+//! `.framedeck` (and older `.fcproj`) save/open through the command interface: schema envelope, legacy upgrade, Save a Copy,
 //! Revert.
 
 use super::*;
@@ -74,6 +74,38 @@ fn legacy_project_opens_and_first_save_keeps_a_backup() {
     let e = Session::default().execute("file.open", json!({"path": p})).unwrap_err().to_string();
     assert!(e.contains("newer version of FrameDeck"), "{e}");
     let _ = std::fs::remove_dir_all(&d);
+}
+
+/// New projects are `.framedeck`; an older `.fcproj` still opens, and Save writes back to that same
+/// file (no `.framedeck` beside it, no rename).
+#[test]
+fn new_framedeck_and_old_fcproj_both_open_and_save_in_place() {
+    let d = temp_dir("exts");
+    let new = d.join("Cut.framedeck").to_string_lossy().to_string();
+    let mut s = demo();
+    s.execute("file.saveAs", json!({"path": new})).unwrap();
+    assert_eq!(s.project.name, "Cut", "the extension isn't part of the name");
+    let mut t = Session::default();
+    t.execute("file.open", json!({"path": new})).unwrap();
+    assert_eq!(*t.project, *s.project);
+    // an older file: opened, edited, saved, still the same `.fcproj`
+    let old = d.join("Old.fcproj").to_string_lossy().to_string();
+    s.execute("file.saveCopy", json!({"path": old})).unwrap();
+    let mut o = Session::default();
+    o.execute("file.open", json!({"path": old})).unwrap();
+    o.execute("sequence.addEdit", json!({"seconds": 1.0})).unwrap();
+    let r = o.execute("file.save", json!({})).unwrap();
+    assert_eq!(r["path"].as_str(), Some(old.as_str()));
+    assert_eq!(o.path.as_deref(), Some(old.as_str()));
+    assert!(!d.join("Old.framedeck").exists(), "no copy under the new extension");
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn schema_backup_keeps_the_files_own_extension() {
+    assert_eq!(crate::commands::schema_backup_path("/p/old.fcproj", 1), "/p/old (schema v1 backup).fcproj");
+    assert_eq!(crate::commands::schema_backup_path("/p/new.framedeck", 3), "/p/new (schema v3 backup).framedeck");
+    assert_eq!(crate::commands::schema_backup_path("/p/OLD.FCPROJ", 1), "/p/OLD (schema v1 backup).FCPROJ");
 }
 
 #[test]
@@ -400,7 +432,7 @@ fn open_demo_project_clears_saved_path_so_save_does_not_overwrite() {
 }
 
 /// The Demo Project's name, which its auto-save versions are named after.
-const DEMO: &str = "Video – Demo Project";
+const DEMO: &str = "FrameDeck – Demo Project";
 
 fn snapshot_session(tag: &str) -> (Session, std::path::PathBuf) {
     let d = std::env::temp_dir().join(format!("fc-{tag}-{}", std::process::id()));

@@ -1,4 +1,4 @@
-//! The native `.lumen` format.
+//! The native `.sketchdeck` format (older files: `.lumen`, the same format).
 //!
 //! A zip archive holding `document.json` (the [`Document`] as JSON, with a `format`/`version`
 //! header; layer fields at their default values are left out and read back as those defaults,
@@ -70,6 +70,34 @@ pub use craft_figcraft_format::{
     MAX_VERSION_INDEX, MAX_VERSION_NAME, MAX_VERSIONS, ReadBudget, VERSION, VersionEntry as NativeVersionEntry, VersionIndex as NativeVersionIndex,
     clip, document_limit, is_valid_version_id,
 };
+/// The extension new SketchDeck files are saved with (no dot).
+pub const PROJECT_EXT: &str = "sketchdeck";
+/// Older extensions of the same native format: they still open, and an opened one is saved back
+/// under its own name.
+pub const LEGACY_PROJECT_EXTS: &[&str] = &["lumen"];
+/// Every native file extension, the new one first (open filters, drops, folder scans).
+pub const PROJECT_EXTS: &[&str] = &["sketchdeck", "lumen"];
+
+/// Whether `ext` (no dot, any case) is a native SketchDeck file extension, new or old.
+pub fn is_project_ext(ext: &str) -> bool {
+    PROJECT_EXTS.iter().any(|e| e.eq_ignore_ascii_case(ext))
+}
+
+/// Whether `path` names a native SketchDeck file (`.sketchdeck`, or the older `.lumen`).
+pub fn is_project_file(path: impl AsRef<std::path::Path>) -> bool {
+    path.as_ref().extension().and_then(|e| e.to_str()).is_some_and(is_project_ext)
+}
+
+/// Whether a file name (or path text) ends in a native extension, new or old.
+pub fn is_project_name(name: &str) -> bool {
+    name.rsplit_once('.').is_some_and(|(stem, ext)| !stem.is_empty() && !ext.contains(['/', '\\']) && is_project_ext(ext))
+}
+
+/// `name` with the native extension new files get: `Poster` → `Poster.sketchdeck`.
+pub fn project_file_name(name: &str) -> String {
+    format!("{name}.{PROJECT_EXT}")
+}
+
 #[cfg(test)]
 const JSON_LEVEL: i64 = 3;
 /// The export warning for colour calculations that resolve to nothing (an operand missing, or more
@@ -1314,6 +1342,19 @@ mod video_web_stub;
 mod tests {
     use super::*;
     use lumen_doc::NodeKind;
+
+    #[test]
+    fn project_extensions_new_and_old() {
+        assert_eq!(project_file_name("Poster"), "Poster.sketchdeck");
+        for name in ["a.sketchdeck", "a.SketchDeck", "a.lumen", "dir/a.LUMEN"] {
+            assert!(is_project_file(name), "{name}");
+            assert!(is_project_name(name), "{name}");
+        }
+        for name in ["a.fig", "a.json", "lumen", "sketchdeck", ".lumen", "a.lumen/b"] {
+            assert!(!is_project_name(name), "{name}");
+        }
+        assert!(is_project_ext("lumen") && is_project_ext("SKETCHDECK") && !is_project_ext("fig"));
+    }
 
     fn png() -> Vec<u8> {
         let img = image::RgbaImage::from_pixel(3, 2, image::Rgba([255, 0, 0, 255]));

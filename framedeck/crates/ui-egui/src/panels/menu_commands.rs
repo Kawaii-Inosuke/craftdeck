@@ -146,7 +146,7 @@ pub(crate) fn route(app: &mut VideoApp, ctx: &egui::Context, id: &str, params: &
             let (filter, ext, name) = if id == "file.exportAle" {
                 (tl!("Avid Log Exchange"), "ale", format!("{}.ale", app.session.project.name))
             } else {
-                (tl!("Video Project"), "fcproj", tlf!("{name} Selection.fcproj", name = app.session.project.name))
+                (tl!("FrameDeck Project"), videokit_engine::PROJECT_EXT, videokit_engine::project_file_name(&tlf!("{name} Selection", name = app.session.project.name)))
             };
             let mut p = params.as_object().cloned().unwrap_or_default();
             let id = id.to_string();

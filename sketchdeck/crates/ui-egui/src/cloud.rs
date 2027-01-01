@@ -426,7 +426,9 @@ fn keep_copy(me: &Me, path: &str, bytes: &[u8]) {
     let Some(dir) = &me.copies else { return };
     let safe = |s: &str| s.chars().map(|c| if c.is_alphanumeric() || " -_.()".contains(c) { c } else { '_' }).collect::<String>();
     let folder = dir.join(safe(brand_of(path)));
-    let file = folder.join(format!("{}{}", safe(&display_name(path)), github::FILE_EXT));
+    // The copy keeps the cloud file's own extension (an older `.lumen` stays one).
+    let ext = github::file_ext_of(path).unwrap_or(github::FILE_EXT);
+    let file = folder.join(format!("{}{ext}", safe(&display_name(path))));
     let tmp = folder.join(".saving.tmp");
     let r = std::fs::create_dir_all(&folder).and_then(|_| std::fs::write(&tmp, bytes)).and_then(|_| std::fs::rename(&tmp, &file));
     if let Err(e) = r {
@@ -627,13 +629,16 @@ pub fn status(app: &mut FigApp) -> Value {
     json!({"ready": ready, "listing": listing, "files": c.files, "brands": c.brands, "opening": c.opening, "open": open, "writesLastHour": c.writes.len()})
 }
 
-/// `Brand/Name.lumen` → `Name`.
+/// `Brand/Name.sketchdeck` (or an older `Brand/Name.lumen`) → `Name`.
 pub fn display_name(path: &str) -> String {
     let file = path.rsplit('/').next().unwrap_or(path);
-    file.strip_suffix(github::FILE_EXT).unwrap_or(file).to_string()
+    match github::file_ext_of(file) {
+        Some(ext) => file.get(..file.len() - ext.len()).unwrap_or(file).to_string(),
+        None => file.to_string(),
+    }
 }
 
-/// `Brand/Name.lumen` → `Brand`.
+/// `Brand/Name.sketchdeck` → `Brand`.
 pub fn brand_of(path: &str) -> &str {
     path.split('/').next().unwrap_or("")
 }
@@ -763,7 +768,9 @@ pub fn create(app: &mut FigApp, brand: &str, name: &str, ctx: &egui::Context) ->
     // The brand's own spelling when it exists already ("aptiva" → "APTIVA").
     let brand = app.ui.cloud.brands.iter().find(|b| b.eq_ignore_ascii_case(&brand)).cloned().unwrap_or(brand);
     let path = format!("{brand}/{name}{}", github::FILE_EXT);
-    if app.ui.cloud.files.iter().any(|f| f.eq_ignore_ascii_case(&path)) {
+    // A file of that name made before the rename (`Brand/Name.lumen`) counts as there already.
+    let taken = |f: &String| brand_of(f).eq_ignore_ascii_case(&brand) && display_name(f).eq_ignore_ascii_case(&name);
+    if app.ui.cloud.files.iter().any(taken) {
         return Err(trf("{name} is there already: open it, or pick another name", &[("name", &name)]));
     }
     app.run("file.new", json!({"name": name})).ok_or_else(|| tr("A new file couldn't be made").to_string())?;
@@ -826,7 +833,7 @@ fn replies(app: &mut FigApp, ctx: &egui::Context, now: f64) {
                 app.ui.cloud.wrote(now, 4);
                 app.ui.cloud.opening.retain(|p| *p != path);
                 let data = base64::engine::general_purpose::STANDARD.encode(&bytes);
-                let name = format!("{}{}", display_name(&path), github::FILE_EXT);
+                let name = format!("{}{}", display_name(&path), github::file_ext_of(&path).unwrap_or(github::FILE_EXT));
                 if app.run("file.open", json!({"data": data, "name": name})).is_none() {
                     continue;
                 }
@@ -1370,7 +1377,19 @@ mod tests {
         let file = dir.join("Test Brand").join("aptiva test.lumen");
         assert_eq!(std::fs::read(&file).unwrap(), b"two", "one copy, replaced on each save");
         assert!(!dir.join("Test Brand").join(".saving.tmp").exists());
+        super::keep_copy(&me, "Test Brand/new one.sketchdeck", b"three");
+        assert_eq!(std::fs::read(dir.join("Test Brand").join("new one.sketchdeck")).unwrap(), b"three");
+        assert!(!dir.join("Test Brand").join("new one.lumen").exists(), "each copy keeps its own extension");
+        assert!(!dir.join("Test Brand").join("aptiva test.sketchdeck").exists(), "an older file isn't renamed");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn cloud_file_names_new_and_old() {
+        assert_eq!(super::display_name("Brand/Poster.sketchdeck"), "Poster");
+        assert_eq!(super::display_name("Brand/Poster.lumen"), "Poster");
+        assert_eq!(super::display_name("Brand/Poster.fig"), "Poster.fig");
+        assert_eq!(super::brand_of("Brand/Poster.lumen"), "Brand");
     }
 
     #[test]

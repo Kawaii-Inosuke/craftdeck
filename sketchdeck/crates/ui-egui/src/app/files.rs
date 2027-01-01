@@ -12,17 +12,18 @@ impl FigApp {
             return;
         }
         let Ok(name) = self.session.doc().map(|d| d.name.clone()) else { return };
-        self.pick_save(i18n::tr("Save as"), &format!("{name}.lumen"), &["lumen", "fig"], |app, mut p| {
+        // A Save As proposes the current extension, also for a file opened under the older `.lumen`.
+        self.pick_save(i18n::tr("Save as"), &lumen_format::project_file_name(&name), &[lumen_format::PROJECT_EXT, "fig"], |app, mut p| {
             if p.extension().is_none_or(OsStr::is_empty) {
-                if !p.set_extension("lumen") {
-                    app.toast(i18n::tr("Use the .lumen or .fig extension."));
+                if !p.set_extension(lumen_format::PROJECT_EXT) {
+                    app.toast(i18n::tr("Use the .sketchdeck or .fig extension."));
                     return;
                 }
                 // This name wasn't confirmed by the system dialog: don't replace an existing file.
                 match p.try_exists() {
                     Ok(false) => {}
                     Ok(true) => {
-                        app.toast(i18n::tr("A .lumen file with this name already exists. Choose its full name to confirm replacement."));
+                        app.toast(i18n::tr("A .sketchdeck file with this name already exists. Choose its full name to confirm replacement."));
                         return;
                     }
                     Err(e) => {
@@ -30,8 +31,8 @@ impl FigApp {
                         return;
                     }
                 }
-            } else if !p.extension().and_then(OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case("lumen") || e.eq_ignore_ascii_case("fig")) {
-                app.toast(i18n::tr("Use the .lumen or .fig extension."));
+            } else if !p.extension().and_then(OsStr::to_str).is_some_and(|e| lumen_format::is_project_ext(e) || e.eq_ignore_ascii_case("fig")) {
+                app.toast(i18n::tr("Use the .sketchdeck or .fig extension."));
                 return;
             }
             if let Some(r) = app.run("file.saveAs", json!({"path": p.to_string_lossy()})) {
@@ -144,7 +145,7 @@ impl FigApp {
         let exts: &[&str] = if place {
             &["png", "jpg", "jpeg", "webp", "gif", "tif", "tiff", "heic", "heif", "avif"]
         } else {
-            &["penpot", "svg", "png", "jpg", "jpeg", "webp", "gif", "tif", "tiff", "heic", "heif", "avif", "lumen", "fig", "jam", "sketch", "xd"]
+            &["penpot", "svg", "png", "jpg", "jpeg", "webp", "gif", "tif", "tiff", "heic", "heif", "avif", "sketchdeck", "lumen", "fig", "jam", "sketch", "xd"]
         };
         // Camera raw files place as the image they develop to; videos as a layer with a video fill.
         let exts: Vec<&str> =
@@ -389,7 +390,7 @@ impl FigApp {
     }
 }
 
-/// A `.lumen` file name: the document format a Save writes (a `.fig` is an export copy).
+/// A `.sketchdeck` (or older `.lumen`) file name: the document format a Save writes (a `.fig` is an export copy).
 fn is_document_file(name: &str) -> bool {
-    Path::new(name).extension().and_then(OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case("lumen"))
+    lumen_format::is_project_file(Path::new(name))
 }

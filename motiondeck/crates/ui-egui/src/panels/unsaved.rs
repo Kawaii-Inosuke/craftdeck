@@ -75,14 +75,14 @@ pub fn close_decision(app: &mut MotionApp) -> dojo_ui::shell::embed::CloseDecisi
     crate::framework::decide(!ask(app, "app.quit", &json!({})))
 }
 
-/// The project's display name: its file name, or `Untitled Project.ecproj`.
+/// The project's display name: its file name, or `Untitled Project.motiondeck`.
 pub fn project_name(app: &MotionApp) -> String {
     app.session
         .path
         .as_deref()
         .and_then(|p| std::path::Path::new(p).file_name())
         .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "Untitled Project.ecproj".into())
+        .unwrap_or_else(|| motionkit_project::project_file_name("Untitled Project"))
 }
 
 /// The window title: the project's path (or name) and `*` while it has unsaved changes, under the
@@ -267,7 +267,7 @@ mod tests {
         crate::menus::invoke(&mut app, &ctx, "file.newProject", json!({})).unwrap();
         assert!(app.dialog.is_none());
         modified(&mut app);
-        assert!(window_title(&app).ends_with("Untitled Project.ecproj *"), "{}", window_title(&app));
+        assert!(window_title(&app).ends_with("Untitled Project.motiondeck *"), "{}", window_title(&app));
         // The channel's own name leads the title, in both its clean and dirty form.
         assert_eq!(title_for("MotionDeck Nightly", "Shot.ecproj", false), "MotionDeck Nightly - Shot.ecproj");
         assert_eq!(title_for("MotionDeck Nightly", "Shot.ecproj", true), "MotionDeck Nightly - Shot.ecproj *");

@@ -19,6 +19,8 @@ fn refusal(m: Value) -> String {
 fn only_plain_lumen_names_from_api_8_with_write_access() {
     let m = Manifest::from_value(&manifest(8, "write", json!(["Icons.lumen", "ui-kit.LUMEN"]))).unwrap();
     assert_eq!(m.permissions.libraries, ["Icons.lumen", "ui-kit.LUMEN"]);
+    let m = Manifest::from_value(&manifest(8, "write", json!(["Icons.sketchdeck", "Old.lumen"]))).unwrap();
+    assert_eq!(m.permissions.libraries, ["Icons.sketchdeck", "Old.lumen"], "new and older library files");
     assert!(refusal(manifest(7, "write", json!(["Icons.lumen"]))).contains("API 8"));
     assert!(refusal(manifest(8, "read", json!(["Icons.lumen"]))).contains("write"));
     for name in ["../Icons.lumen", "assets/Icons.lumen", r"C:\Icons.lumen", "/tmp/Icons.lumen", "Icons.fig", "notes.txt", ""] {

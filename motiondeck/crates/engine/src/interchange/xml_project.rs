@@ -1,6 +1,7 @@
-//! File ▸ Save a Copy As XML…: the project as an XML document (`.ecprojx`), the counterpart of
-//! After Effects' `.aepx`. It is a lossless, element-per-value encoding of the `.ecproj` JSON, so
-//! File ▸ Open reads it back (and saving to a `.ecprojx` path writes XML again):
+//! File ▸ Save a Copy As XML…: the project as an XML document (`.xml`; `.ecprojx` from earlier
+//! versions), the counterpart of After Effects' `.aepx`. It is a lossless, element-per-value
+//! encoding of the project JSON (`.motiondeck`, old `.ecproj`), so File ▸ Open reads it back (by
+//! its content, the `<MotionProject>` root) and saving to a `.xml` / `.ecprojx` path writes XML again:
 //!
 //! ```xml
 //! <?xml version="1.0" encoding="UTF-8"?>
@@ -29,10 +30,9 @@ pub fn is_xml(text: &str) -> bool {
     t.starts_with("<?xml") || t.starts_with(&format!("<{ROOT}"))
 }
 
-/// Whether a path names an XML project copy.
+/// Whether a path names an XML project copy (`.xml`, or an old `.ecprojx`).
 pub fn is_xml_path(path: &str) -> bool {
-    let p = path.to_ascii_lowercase();
-    p.ends_with(".ecprojx") || p.ends_with(".xml")
+    motionkit_project::is_xml_project_path(path)
 }
 
 fn esc(s: &str, out: &mut String) {

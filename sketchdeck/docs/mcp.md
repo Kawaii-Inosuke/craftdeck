@@ -489,7 +489,7 @@ whatever Lumen's settings say, as above.
   `keepOriginal`; one undo step. Returns `{ids}` (the groups), which become the selection.
   `image.editInPhotoCraft {ids? (one layer), index?, path?}` (Edit in PhotoCraft) writes the
   layer's top image fill (or fill `index`) as its original file to `path` (default a new file in
-  a `Lumen image edits` folder only this user can reach: the temporary folder, or on Linux and the BSDs the runtime folder (`XDG_RUNTIME_DIR`) or `~/.cache`, which the write root must allow) and links the file to that fill;
+  a `SketchDeck image edits` folder only this user can reach: the temporary folder, or on Linux and the BSDs the runtime folder (`XDG_RUNTIME_DIR`) or `~/.cache`, which the write root must allow) and links the file to that fill;
   it returns `{path, image, format}`. Linking the same fill again reopens its file. The desktop app opens the file in PhotoCraft; over MCP the
   agent edits the file itself. `image.syncEdits` then puts every linked file saved since into its
   fill, one undo step, keeping the fill's mode, crop and adjustments, and returns

@@ -217,7 +217,7 @@ pub enum TemplateError {
     ForeignPackage,
     #[error("not a FrameDeck graphics template: {0}")]
     NotTemplate(String),
-    #[error("this graphics template was made by a newer Video (format version {0}; this build reads up to {TEMPLATE_VERSION})")]
+    #[error("this graphics template was made by a newer FrameDeck (format version {0}; this build reads up to {TEMPLATE_VERSION})")]
     TooNew(u32),
     #[error("invalid graphics template: {0}")]
     Invalid(String),

@@ -1,6 +1,10 @@
 # Project files
 
-Video projects are `.fcproj` files: UTF-8 JSON with an explicit schema version. Reading and
+FrameDeck projects are `.framedeck` files: UTF-8 JSON with an explicit schema version. Projects
+saved by older builds are `.fcproj` files in the same format: they still open (File ▸ Open, a
+double-click, a drop, the command line, Recent Files), and saving one writes back to that same
+`.fcproj` file. Only a new file (a new project, Save As, Save a Copy, a collected copy) gets the
+`.framedeck` extension. Reading and
 writing them is `crates/format` (`videokit-format`); the engine's `file.*` commands use it.
 
 ## Format
@@ -54,7 +58,7 @@ Video warns on export when this will change a saved effect.
 
 ### Reuse work from another project
 
-Choose **File ▸ Import…** and select a `.fcproj`, or import it from the Media Browser.
+Choose **File ▸ Import…** and select a `.framedeck` (or older `.fcproj`) project, or import it from the Media Browser.
 Its bins and items appear in the current Project panel bin. Open an imported sequence from
 that panel to edit its existing tracks, effects, transitions, keyframes, and graphics.
 The current project's name, settings, notes, and open tabs stay in place. Each imported
@@ -64,8 +68,8 @@ Video reads media and proxy paths relative to the source project. It references 
 original files in place. Missing originals and proxies are listed under File ▸ Link Media….
 The source project file and its media are left untouched.
 
-Use `file.import {paths: ["source.fcproj"], bin?}` through automation or
-`videokit-cli --project destination.fcproj --save import source.fcproj` from the shell.
+Use `file.import {paths: ["source.framedeck"], bin?}` through automation or
+`videokit-cli --project destination.framedeck --save import source.framedeck` from the shell.
 The result lists new timeline IDs in `sequences`. Each native-project entry under
 `documents` includes `path`, `items`, `sequences`, and `missingMedia`.
 
@@ -133,7 +137,7 @@ build would load the file but silently drop new fields on its next save.
 
 When you open an older file Video says so ("Upgraded project from schema v1 to v2"). The file
 on disk is unchanged until you save. The **first save over it** keeps the original next to it as
-`<name> (schema v1 backup).fcproj`, so an older Video can still open your work.
+`<name> (schema v1 backup).fcproj` (the backup keeps the file's own extension), so an older Video can still open your work.
 
 ### Newer files
 
@@ -151,7 +155,7 @@ For a local trial, start the desktop editor with
 as shown below. File → Open (All files) and the `file.open` command accept the same
 manifest with this flag. Save publishes changed records and a new manifest together.
 Another writer changing the revision blocks the save. Save As switches to a standard
-`.fcproj`, and Save a Copy leaves the folder open. Use a destination outside the folder.
+`.framedeck` file, and Save a Copy leaves the folder open. Use a destination outside the folder.
 
 During editing, crash recovery writes a local checkpoint. The first checkpoint records
 every item. Later checkpoints append changed items, metadata and an index, periodically
@@ -392,10 +396,10 @@ like Premiere's:
 | Update it at least every N second(s) | `autoSave.recoveryIntervalSeconds` | 5 (1–600) |
 
 At each interval, if the project changed since the last auto-save, a copy is written to the
-`Auto-Save` folder next to the project as `<name>-YYYY-MM-DD_HH-MM-SS-<unix seconds>.fcproj` (local time, then the real time that orders
+`Auto-Save` folder next to the project as `<name>-YYYY-MM-DD_HH-MM-SS-<unix seconds>.framedeck` (local time, then the real time that orders
 the copies, so a clock change at the end of daylight saving time cannot reorder them). An
 unsaved project uses `<data dir>/Auto-Save/`. After each write the oldest copies beyond the limit are
-deleted. Only files named exactly `<name>-<timestamp>.fcproj` or `<name>-<timestamp>-<unix seconds>.fcproj` are ever deleted. An auto-save is an
+deleted. Only files named exactly `<name>-<timestamp>.framedeck` or `<name>-<timestamp>-<unix seconds>.framedeck` (or the same with `.fcproj`, as older builds wrote them) are ever deleted. An auto-save is an
 ordinary project file: open it with File ▸ Open Project. `file.listAutoSaves` lists them, newest
 first.
 
@@ -517,7 +521,7 @@ unsaved changes; on a clean project it reverts without a prompt.
 Premiere's Settings dialog (app menu ▸ Settings ▸ <category> on macOS, Edit ▸ Preferences
 elsewhere; General is Cmd+,; the window is titled "Preferences"). The values are user preferences,
 not project data: they live in `preferences.json` in the per-user data directory (written
-atomically on every change) and never touch the `.fcproj` schema. The file carries a `version`
+atomically on every change) and never touch the project file schema. The file carries a `version`
 (currently 2); older files are migrated on load, unknown dropdown values, bad colours and
 out-of-range numbers are repaired to defaults/limits, and an unreadable file falls back to the
 defaults.
@@ -936,7 +940,7 @@ stays attached to its corresponding take.
 - **dryRun** returns the plan and the disk-space estimate (`originalBytes`, `resultBytes`, `files`)
   without writing anything.
 
-The copy runs as a job. The project file (`<destination>/<name>.fcproj`) is written last, with the
+The copy runs as a job. The project file (`<destination>/<name>.framedeck`) is written last, with the
 new paths and fingerprints, so it opens with no missing media.
 
 Dialog ids: `pm.seq.<id>`, `pm.mode.<collect|consolidate>`, `pm.preset.<id>`, `pm.excludeUnused`,

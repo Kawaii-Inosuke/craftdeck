@@ -478,7 +478,7 @@ pub fn paint_wordmark(painter: &egui::Painter, left_center: egui::Pos2, size: f3
     painter.text(left_center, egui::Align2::LEFT_CENTER, crate::app_info::NAME, brand(size), t.text);
 }
 
-/// Paint the owner's original chameleon icon from the existing app asset.
+/// Paint SketchDeck's app icon (the same picture as the window and desktop icon).
 pub fn paint_app_icon(ui: &egui::Ui, rect: egui::Rect) {
     static ICON: OnceLock<Option<egui::ColorImage>> = OnceLock::new();
     let image = ICON.get_or_init(|| {
@@ -487,12 +487,11 @@ pub fn paint_app_icon(ui: &egui::Ui, rect: egui::Rect) {
     });
     let Some(image) = image else {
         ui.painter().rect_filled(rect, egui::CornerRadius::same(5), BRAND);
-        crate::icons::paint(ui.painter(), rect.shrink(rect.width() * 0.22), crate::icons::Icon::Logo, ACCENT_ON);
         return;
     };
-    let id = egui::Id::unique("lumen_original_app_icon");
+    let id = egui::Id::unique("sketchdeck_app_icon");
     let texture = ui.ctx().data(|data| data.get_temp::<egui::TextureHandle>(id)).unwrap_or_else(|| {
-        let texture = ui.ctx().load_texture("lumen-original-app-icon", image.clone(), egui::TextureOptions::LINEAR);
+        let texture = ui.ctx().load_texture("sketchdeck-app-icon", image.clone(), egui::TextureOptions::LINEAR);
         ui.ctx().data_mut(|data| data.insert_temp(id, texture.clone()));
         texture
     });

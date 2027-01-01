@@ -254,6 +254,8 @@ mod tests {
     fn the_lock_sits_next_to_the_project() {
         assert_eq!(lock_path(Path::new("/a/b/p.fcproj")), Path::new("/a/b/.p.fcproj.lock"));
         assert_eq!(lock_path(Path::new("p.fcproj")), Path::new(".p.fcproj.lock"));
+        assert_eq!(lock_path(Path::new("/a/b/p.framedeck")), Path::new("/a/b/.p.framedeck.lock"));
+        assert_eq!(lock_path(Path::new("p.framedeck")), Path::new(".p.framedeck.lock"));
     }
 
     #[test]

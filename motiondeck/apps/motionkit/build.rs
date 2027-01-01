@@ -68,7 +68,8 @@ fn main() {
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
         .set("ProductName", if nightly { "MotionDeck Nightly" } else { "MotionDeck" })
-        .set("FileDescription", if nightly { "MotionDeck Nightly motion graphics" } else { "MotionDeck motion graphics and visual effects" })
+        .set("FileDescription", if nightly { "MotionDeck Nightly" } else { "MotionDeck" })
+        .set("CompanyName", "91Ninjas")
         .set("LegalCopyright", "Copyright (c) 2026 The MotionDeck contributors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "motionkit.exe")
         .set("InternalName", "motionkit");

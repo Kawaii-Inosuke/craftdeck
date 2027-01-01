@@ -188,7 +188,7 @@ fn recent_projects_list_their_details_and_open_on_a_click() {
         d.frames(1);
     }
     let texts = d.texts();
-    assert!(texts.contains("Video Project"), "the type column: {texts}");
+    assert!(texts.contains("FrameDeck Project"), "the type column: {texts}");
     assert!(texts.contains(&dir.to_string_lossy().into_owned()), "the location column");
     assert!(texts.contains("Missing"), "a missing project is marked in words");
     let size = std::fs::metadata(&a).unwrap().len();

@@ -236,6 +236,8 @@ impl Recovery {
     /// Copy every document with unsaved changes; `wait`: before returning (after a panic).
     pub fn write(&mut self, s: &Session, wait: bool) {
         for d in &s.docs {
+            // The hidden copy keeps the older `.lumen` name (never opened by name; older runs'
+            // copies use it too); recovery reads `.sketchdeck` copies as well.
             let path = self.dir.join(format!("{}.lumen", d.uid));
             let note = path.with_extension(ONLINE);
             if !needs_copy(s, d) {
@@ -495,7 +497,7 @@ pub fn recover_all(root: &Path, s: &mut Session) -> Recovered {
     let mut out = Recovered::default();
     let Ok(entries) = std::fs::read_dir(root) else { return out };
     let mut open = |file: &Path, lock: Option<&Arc<File>>, s: &mut Session| {
-        if file.extension().is_none_or(|e| e != "lumen") {
+        if !lumen_format::is_project_file(file) {
             return;
         }
         // One of your online files comes back from its server, its copy kept until then.
@@ -553,7 +555,7 @@ pub fn recover_all(root: &Path, s: &mut Session) -> Recovered {
             }
         }
         // The notes go with their copies (one whose copy stays, stays with it).
-        for f in files.iter().filter(|f| f.extension().is_some_and(|e| e == ONLINE) && !f.with_extension("lumen").exists()) {
+        for f in files.iter().filter(|f| f.extension().is_some_and(|e| e == ONLINE) && !lumen_format::PROJECT_EXTS.iter().any(|e| f.with_extension(e).exists())) {
             settle(std::fs::remove_file(f), f);
         }
         // Empty now unless a copy couldn't be read, or is kept (its lock held).

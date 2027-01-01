@@ -57,7 +57,7 @@ fn main() {
         }
         res.set("ProductName", if nightly { "SketchDeck Nightly" } else { "SketchDeck" })
             .set("FileDescription", if nightly { "SketchDeck Nightly" } else { "SketchDeck" })
-            .set("CompanyName", "SketchDeck")
+            .set("CompanyName", "91Ninjas")
             .set("OriginalFilename", "lumen.exe")
             .set("InternalName", "lumen");
         if nightly {

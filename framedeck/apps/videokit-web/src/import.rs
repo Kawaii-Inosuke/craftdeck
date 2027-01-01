@@ -161,13 +161,13 @@ async fn import_files_into(files: Vec<web_sys::File>, bin: Option<u64>) -> Value
     result
 }
 
-/// Open a `.fcproj` file picked or dropped by the user.
+/// Open a `.framedeck` (or older `.fcproj`) file picked or dropped by the user.
 pub async fn open_project_file(file: web_sys::File) -> Result<Value, String> {
     let buf = JsFuture::from(file.array_buffer()).await.map_err(|e| format!("{e:?}"))?;
     open_project_bytes(format!("/projects/{}", file.name()), js_sys::Uint8Array::new(&buf).to_vec()).await
 }
 
-/// Open a `.fcproj` handed over as bytes (a host's `videokit:open`) at a virtual `/projects/`
+/// Open a `.framedeck` (or older `.fcproj`) handed over as bytes (a host's `videokit:open`) at a virtual `/projects/`
 /// path, like a picked or dropped project: into the file table, then `file.open`. Both wait for the
 /// UI thread, which hands over what was saved before first: that may be at the same path.
 pub async fn open_project_bytes(path: String, bytes: Vec<u8>) -> Result<Value, String> {

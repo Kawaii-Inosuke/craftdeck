@@ -9,7 +9,7 @@
 //! comments):
 //!
 //! ```text
-//! {"start": "new" | "demo" | {"project": "path.ecproj"}, "allow_errors"?: bool}   optional, first
+//! {"start": "new" | "demo" | {"project": "path.motiondeck"}, "allow_errors"?: bool}   optional, first
 //! {"command": "comp.new", "params": {...}, "expect_error"?: true | "substring"}
 //! {"expect": {"query": "prop.get", "params": {...}, "pointer"?: "/value", "equals"?: ...}}
 //! {"expect_no_error": true}

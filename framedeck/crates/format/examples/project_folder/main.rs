@@ -82,7 +82,7 @@ fn run() -> io::Result<()> {
     }
     Err(io::Error::new(
         io::ErrorKind::InvalidInput,
-        "usage: project_folder inspect FOLDER | pack SOURCE.fcproj NEW_FOLDER | unpack FOLDER NEW_FILE.fcproj | checkout FOLDER NEW_FILE.fcproj | save FOLDER BASE_REVISION EDITED.fcproj | history FOLDER | move-backups FOLDER | clean-up FOLDER | restore-copy FOLDER BASE_REVISION HISTORICAL_REVISION SEQUENCE_ID | rescue FOLDER REVISION SEQUENCE_ID NEW_FILE.fcproj",
+        "usage: project_folder inspect FOLDER | pack SOURCE.framedeck NEW_FOLDER | unpack FOLDER NEW_FILE.framedeck | checkout FOLDER NEW_FILE.framedeck | save FOLDER BASE_REVISION EDITED.framedeck | history FOLDER | move-backups FOLDER | clean-up FOLDER | restore-copy FOLDER BASE_REVISION HISTORICAL_REVISION SEQUENCE_ID | rescue FOLDER REVISION SEQUENCE_ID NEW_FILE.framedeck",
     ))
 }
 

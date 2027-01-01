@@ -114,11 +114,11 @@ SUBCOMMANDS
   --version                     print the version
 
 OPTIONS
-  --project <p.fcproj>          open this project first (headless)
+  --project <p.framedeck>       open this project first (headless; an older .fcproj opens too)
   --demo                        open the built-in demo project (headless)
   --save                        save the project back to --project when done; runs saving one
                                 project take turns, so each edits what the last one saved
-  --save-as <p.fcproj>          save the project to this path when done
+  --save-as <p.framedeck>       save the project to this path when done
   --bridge <127.0.0.1:PORT>     send commands to the running app (`videokit --control PORT`);
                                 needs VIDEOKIT_CONTROL_TOKEN, 64 hex characters, the same value
                                 as the app's (see docs/control-protocol.md)

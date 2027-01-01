@@ -53,7 +53,7 @@ modules:
       - install -Dm755 bin/videokit /app/bin/videokit
       - install -Dm755 bin/videokit-cli /app/bin/videokit-cli
       - install -Dm644 share/applications/com.ninetyoneninjas.framedeck.desktop /app/share/applications/com.ninetyoneninjas.framedeck.desktop
-      # The same MIME file the deb/rpm install: it defines the .fcproj project type (the
+      # The same MIME file the deb/rpm install: it defines the .framedeck project type (and older .fcproj) (the
       # runtime's shared-mime-info already knows the video and audio formats).
       - install -Dm644 share/mime/packages/com.ninetyoneninjas.framedeck.xml /app/share/mime/packages/com.ninetyoneninjas.framedeck.xml
       # Already has the release's version and date substituted by package.sh.

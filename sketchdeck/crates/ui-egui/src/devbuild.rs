@@ -207,7 +207,9 @@ fn copy_file(app: &mut FigApp, dir: &Path, name: &str) {
     let Ok(ds) = app.session.ds() else { return };
     let snapshot = lumen_engine::cmd::file::FileSnapshot::of(ds);
     let safe: String = name.chars().map(|c| if c.is_alphanumeric() || " -_.()".contains(c) { c } else { '_' }).collect();
-    let file = dir.join(format!("{safe}.lumen"));
+    // A copy made before the rename (`.lumen`) is kept up to date rather than joined by a second one.
+    let older = lumen_format::LEGACY_PROJECT_EXTS.iter().map(|e| dir.join(format!("{safe}.{e}"))).find(|f| f.exists());
+    let file = older.unwrap_or_else(|| dir.join(lumen_format::project_file_name(&safe)));
     let tmp = dir.join(".saving.tmp");
     let _ = std::thread::Builder::new().name("lumen-dev-copy".into()).spawn(move || {
         let r = snapshot
@@ -931,14 +933,14 @@ mod tests {
         sync(&mut u.app, &dir).unwrap();
         assert_eq!(std::fs::read_to_string(dir.join("site/home.html")).unwrap(), "built");
         // The design file's copy is written off the UI thread.
-        let copy = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).any(|e| e.path().extension().is_some_and(|x| x == "lumen"));
+        let copy = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).any(|e| e.path().extension().is_some_and(|x| x == "sketchdeck"));
         let mut copied = copy;
         for _ in 0..100 {
             if copied {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(50));
-            copied = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).any(|e| e.path().extension().is_some_and(|x| x == "lumen"));
+            copied = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).any(|e| e.path().extension().is_some_and(|x| x == "sketchdeck"));
         }
         assert!(copied, "the design file is copied");
         let _ = std::fs::remove_dir_all(&dir);

@@ -63,7 +63,8 @@ pub fn repaint() {
 
 /// Open a project or import media from table paths (picked or dropped files).
 pub(crate) fn open_or_import(app: &mut MotionApp, paths: Vec<String>) {
-    let (projects, media): (Vec<String>, Vec<String>) = paths.into_iter().partition(|p| p.to_ascii_lowercase().ends_with(".ecproj"));
+    // Projects: `.motiondeck`, or an old `.ecproj` / `.ecprojx`.
+    let (projects, media): (Vec<String>, Vec<String>) = paths.into_iter().partition(|p| motionkit_engine::project::is_openable_project_path(p));
     if let Some(p) = projects.last()
         && let Err(e) = app.session.execute("file.open", json!({"path": p}))
     {
@@ -218,7 +219,7 @@ fn install_hooks(app: &mut MotionApp) {
         Vec::new()
     }));
     app.hooks.pick_open_project = Some(Box::new(|| {
-        if let Err(e) = files::pick(".ecproj", false, |paths| post(move |app| open_or_import(app, paths))) {
+        if let Err(e) = files::pick(".motiondeck,.ecproj,.ecprojx", false, |paths| post(move |app| open_or_import(app, paths))) {
             log::warn!("file picker: {e:?}");
         }
         None
@@ -228,8 +229,11 @@ fn install_hooks(app: &mut MotionApp) {
     // Save As would replace the open project's file; Cancel cancels. A name that is already in
     // browser storage asks before replacing it, as the desktop's save dialogs do.
     app.hooks.pick_save = Some(Box::new(|name: &str| {
-        let name = if name.is_empty() { "Untitled Project.ecproj" } else { name };
-        if !std::path::Path::new(name).extension().is_some_and(|e| e.eq_ignore_ascii_case("ecproj") || e.eq_ignore_ascii_case("ecprojx")) {
+        let untitled = motionkit_engine::project::project_file_name("Untitled Project");
+        let name = if name.is_empty() { untitled.as_str() } else { name };
+        // Projects (`.motiondeck`, old `.ecproj` / `.ecprojx`) ask for a name. A plain `.xml`
+        // (a new XML copy, or a timeline export) downloads under its default name.
+        if !motionkit_engine::project::is_openable_project_path(name) {
             return Some(files::path_for(name));
         }
         let window = web_sys::window()?;

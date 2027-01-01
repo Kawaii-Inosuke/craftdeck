@@ -31,8 +31,9 @@ What it does:
   Default: `%LOCALAPPDATA%\Programs\CraftDeck`. Folders they can't write to are refused, because
   CraftDeck updates the apps by running the installer again.
 - Start menu: CraftDeck, SketchDeck, FrameDeck, MotionDeck. Desktop: CraftDeck (ticked by default).
-- File types (ticked by default, this person only): `.lumen` → SketchDeck, `.fcproj` → FrameDeck,
-  `.ecproj` / `.ecprojx` → MotionDeck.
+- File types (ticked by default, this person only): `.sketchdeck` → SketchDeck, `.framedeck` →
+  FrameDeck, `.motiondeck` → MotionDeck. Files saved by older versions keep opening in the same
+  apps: `.lumen` → SketchDeck, `.fcproj` → FrameDeck, `.ecproj` / `.ecprojx` → MotionDeck.
 - One "CraftDeck" entry in Settings › Apps. Uninstalling removes the programs only; documents and
   settings stay.
 - Updates: CraftDeck downloads `CraftDeck-Setup.exe` from the public `Kawaii-Inosuke/craftdeck-releases`,

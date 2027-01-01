@@ -22,8 +22,9 @@
 ;   installer again, so the folder must be one they can write to; a protected folder such as
 ;   C:\Program Files is refused with a message.
 ; - Start menu shortcuts for all four apps; CraftDeck on the desktop (ticked by default).
-; - File types (ticked by default): .lumen (SketchDeck), .fcproj (FrameDeck), .ecproj/.ecprojx
-;   (MotionDeck), for this person only; removed again on uninstall.
+; - File types (ticked by default): .sketchdeck (SketchDeck), .framedeck (FrameDeck), .motiondeck
+;   (MotionDeck), plus the older .lumen, .fcproj and .ecproj/.ecprojx, for this person only;
+;   removed again on uninstall.
 ; - One "CraftDeck" entry in Settings > Apps. Uninstalling removes the four programs, never the
 ;   person's files or settings (%APPDATA%\Lumen, %APPDATA%\FrameDeck, %APPDATA%\MotionDeck, ...).
 ; - Updates: CraftDeck downloads this installer, closes itself and runs it with
@@ -152,19 +153,26 @@ Name: "{autodesktop}\CraftDeck"; Filename: "{app}\CraftDeck\craftdeck.exe"; Work
 
 [Registry]
 ; File types, for this person only (HKA is HKEY_CURRENT_USER here). Each app opens the file it is given.
-; SketchDeck: .lumen
+; SketchDeck: .sketchdeck (new files) and .lumen (files saved by older versions)
+Root: HKA; Subkey: "Software\Classes\.sketchdeck"; ValueType: string; ValueName: ""; ValueData: "SketchDeck.Design"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\.sketchdeck\OpenWithProgids"; ValueType: string; ValueName: "SketchDeck.Design"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\.lumen"; ValueType: string; ValueName: ""; ValueData: "SketchDeck.Design"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\.lumen\OpenWithProgids"; ValueType: string; ValueName: "SketchDeck.Design"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\SketchDeck.Design"; ValueType: string; ValueName: ""; ValueData: "SketchDeck design"; Flags: uninsdeletekey; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\SketchDeck.Design\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\SketchDeck\lumen.exe,0"; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\SketchDeck.Design\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\SketchDeck\lumen.exe"" ""%1"""; Tasks: fileassoc
-; FrameDeck: .fcproj
+; FrameDeck: .framedeck (new projects) and .fcproj (projects saved by older versions)
+Root: HKA; Subkey: "Software\Classes\.framedeck"; ValueType: string; ValueName: ""; ValueData: "FrameDeck.Project"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\.framedeck\OpenWithProgids"; ValueType: string; ValueName: "FrameDeck.Project"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\.fcproj"; ValueType: string; ValueName: ""; ValueData: "FrameDeck.Project"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\.fcproj\OpenWithProgids"; ValueType: string; ValueName: "FrameDeck.Project"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\FrameDeck.Project"; ValueType: string; ValueName: ""; ValueData: "FrameDeck project"; Flags: uninsdeletekey; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\FrameDeck.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\FrameDeck\videokit.exe,0"; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\FrameDeck.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\FrameDeck\videokit.exe"" ""%1"""; Tasks: fileassoc
-; MotionDeck: .ecproj and its XML copy .ecprojx
+; MotionDeck: .motiondeck (new projects), and .ecproj and its XML copy .ecprojx (saved by older
+; versions). New XML copies are plain .xml, which is left to whatever opens .xml.
+Root: HKA; Subkey: "Software\Classes\.motiondeck"; ValueType: string; ValueName: ""; ValueData: "MotionDeck.Project"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\.motiondeck\OpenWithProgids"; ValueType: string; ValueName: "MotionDeck.Project"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\.ecproj"; ValueType: string; ValueName: ""; ValueData: "MotionDeck.Project"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\.ecproj\OpenWithProgids"; ValueType: string; ValueName: "MotionDeck.Project"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\.ecprojx"; ValueType: string; ValueName: ""; ValueData: "MotionDeck.Project"; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: fileassoc

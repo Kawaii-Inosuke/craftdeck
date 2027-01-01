@@ -27,12 +27,12 @@ fn save_downloads_the_lumen_file() {
     app.save();
     let got = got.lock().unwrap();
     let [(name, bytes)] = got.as_slice() else { panic!("one download, got {}", got.len()) };
-    assert_eq!(name, "Untitled.lumen");
+    assert_eq!(name, "Untitled.sketchdeck");
     let mut reopened = Session::new();
     let data = base64::engine::general_purpose::STANDARD.encode(bytes);
     reopened.execute("file.open", &json!({"data": data, "name": name})).unwrap();
     assert!(!app.session.ds().unwrap().is_dirty());
-    assert_eq!(toast(&app), "Saved Untitled.lumen");
+    assert_eq!(toast(&app), "Saved Untitled.sketchdeck");
 }
 
 #[test]
@@ -51,7 +51,7 @@ fn a_refused_download_says_so() {
     let (mut app, got, _) = browser(false);
     app.save_as_dialog();
     assert_eq!(got.lock().unwrap().len(), 1);
-    assert_eq!(toast(&app), "Couldn't download Untitled.lumen");
+    assert_eq!(toast(&app), "Couldn't download Untitled.sketchdeck");
     assert!(app.session.ds().unwrap().is_dirty(), "no file arrived: closing must still warn about the edits");
 }
 

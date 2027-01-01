@@ -440,7 +440,18 @@ fn collect_files(s: &mut Session, p: &Value) -> Result<Value> {
         .and_then(|p| std::path::Path::new(p).file_stem())
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_else(|| "Untitled Project".into());
-    let out = format!("{folder}/{stem}.ecproj");
+    // A collected project is a new file (`.motiondeck`). Collected into the project's own folder,
+    // it is aimed at the project file itself, whatever its extension, so the check below refuses
+    // it as before instead of leaving a second project (an old `.ecproj` beside a new copy).
+    // (A project opened through a link counts by the file the link leads to.)
+    let real = |p: &std::path::Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let own = s.path.as_deref().map(|p| real(std::path::Path::new(p))).filter(|p| {
+        p.parent().is_some_and(|d| real(d) == real(std::path::Path::new(&folder)))
+    });
+    let out = match own {
+        Some(p) => p.to_string_lossy().trim_start_matches(r"\\?\").to_string(),
+        None => format!("{folder}/{}", motionkit_project::project_file_name(&stem)),
+    };
     // Where every copy goes, before anything is made: a copy never lands on a file the project
     // reads (other footage, a proxy, the project file itself), and then nothing is written.
     let protected = s.protected_files();

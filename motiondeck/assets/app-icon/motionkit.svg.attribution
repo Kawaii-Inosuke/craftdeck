@@ -1,8 +1,5 @@
 asset:        motionkit.svg
-title:        Motion app icon, master vector
-author:       Motion contributors (drawing by the project owner in Dojo)
-source:       original work
-license:      MIT OR Apache-2.0
-license-file: assets/app-icon/LICENSE.txt
-added:        2026-10-02 by Motion contributors (Claude agent, app icon)
-notes:        The owner's Dojo drawing of an engraved unicorn bust, vectorised at 2048 px (potrace; three colours). Canonical artwork; the other icon files derive from it.
+title:        MotionDeck app icon, SVG holding the 512 px PNG
+author:       91Ninjas
+source:       CraftDeck app icon (the HD logos in CraftDeck logo/final/hd), sized by tools/make-assets.ps1 in the CraftDeck repo
+added:        2026-12-31

@@ -12,7 +12,7 @@
 //! const {data} = await videokit.screenshot()            // the canvas as PNG (base64; also `pngBase64`)
 //! await videokit.importUrl("/clip.mp4")                   // fetch + import (tests)
 //! await videokit.importFiles(input.files)                 // File / FileList / File[]
-//! await videokit.openProject(file)                        // .fcproj File or URL
+//! await videokit.openProject(file)                        // .framedeck (or older .fcproj) File or URL
 //! videokit.files(); await videokit.readFile("/exports/a.mp4"); videokit.info()
 //! ```
 //!
@@ -59,7 +59,7 @@ fn send(method: &str, params: Value) -> Pin<Box<dyn Future<Output = Value>>> {
     let future = dojo_video91::web_api::page::reply(rx);
     let sent = TX.with(|t| t.borrow().as_ref().map(|tx| tx.send(req).is_ok()).unwrap_or(false));
     if !sent {
-        return Box::pin(async { json!({"ok": false, "error": "Video is not running yet"}) });
+        return Box::pin(async { json!({"ok": false, "error": "FrameDeck is not running yet"}) });
     }
     crate::repaint();
     future

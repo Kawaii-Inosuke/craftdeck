@@ -180,14 +180,15 @@ fn closed_settings(d: &mut Driver) {
 
 fn save_as(d: &mut Driver) {
     let dir = fresh_dir("save-as");
-    let path = dir.path().join("project.fcproj");
+    let path = dir.path().join("project.framedeck");
     assert_eq!(d.ok("ui.menu.invoke", json!({"id": "file.saveAs"})), json!({"dialog": "open"}));
     d.frames(2);
     let requests = d.files.requests();
     let request = requests.last().unwrap();
     assert_eq!(request.kind, PickKind::Save);
-    assert_eq!(request.suggested_extension.as_deref(), Some("fcproj"));
-    assert!(request.filters.iter().any(|f| f.extensions.iter().any(|e| e == "fcproj")));
+    assert_eq!(request.suggested_extension.as_deref(), Some("framedeck"), "a new name takes the new extension");
+    assert!(request.filters.iter().any(|f| f.extensions.iter().any(|e| e == "framedeck")));
+    assert!(request.file_name.as_deref().is_some_and(|n| n.ends_with(".framedeck")), "{:?}", request.file_name);
     d.answer(Picked::Saved { path: path.clone(), file_type: None });
     assert!(path.is_file());
     assert_eq!(d.app().session.path.as_deref(), Some(s(&path).as_str()));
@@ -202,7 +203,11 @@ fn open(d: &mut Driver) {
     d.ok("engine.execute", json!({"command": "file.newProject", "params": {"force": true}}));
     assert_eq!(d.ok("ui.menu.invoke", json!({"id": "file.open"})), json!({"dialog": "open"}));
     d.frames(2);
-    assert_eq!(d.files.requests().last().unwrap().kind, PickKind::Open);
+    let request = d.files.requests().last().unwrap().clone();
+    assert_eq!(request.kind, PickKind::Open);
+    // the open panel offers new `.framedeck` and older `.fcproj` projects alike
+    let project_filter = &request.filters[0].extensions;
+    assert!(project_filter.iter().any(|e| e == "framedeck") && project_filter.iter().any(|e| e == "fcproj"), "{project_filter:?}");
     d.answer(Picked::Paths(vec![path.clone()]));
     assert_eq!(d.app().session.path.as_deref(), Some(s(&path).as_str()));
     d.frames(3);

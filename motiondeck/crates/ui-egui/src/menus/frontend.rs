@@ -695,11 +695,13 @@ pub(super) fn file_dialog_with_presets(
     let (key, ask) = match id {
         // Projects too, as After Effects' File… takes an .aep: they import as projects
         // (`run_with_picked`, and `file.import` for Motion projects).
-        "file.import" | "file.importMultiple" => ("paths", Ask::Import(&["aep", "aepx", "ecproj", "ecprojx"])),
+        "file.import" | "file.importMultiple" => ("paths", Ask::Import(&["aep", "aepx", "motiondeck", "ecproj", "ecprojx"])),
         "file.open" => ("path", Ask::OpenProject),
-        "file.save" if app.session.path.is_none() => ("path", Ask::Save(project_as("", "ecproj"))),
-        "file.saveAs" => ("path", Ask::Save(project_as("", "ecproj"))),
-        "file.saveCopy" => ("path", Ask::Save(project_as(" copy", "ecproj"))),
+        // New files get `.motiondeck`, Save As of an old `.ecproj` too (a plain Save writes the
+        // opened file back under its own name and extension: no dialog).
+        "file.save" if app.session.path.is_none() => ("path", Ask::Save(project_as("", motionkit_project::PROJECT_EXT))),
+        "file.saveAs" => ("path", Ask::Save(project_as("", motionkit_project::PROJECT_EXT))),
+        "file.saveCopy" => ("path", Ask::Save(project_as(" copy", motionkit_project::PROJECT_EXT))),
         "comp.saveFrameAs" => ("path", Ask::Save("Frame.png".into())),
         "comp.saveFrameAsPsd" => ("path", Ask::Save("Frame.psd".into())),
         "comp.saveFrameAsExr" => ("path", Ask::Save("Frame.exr".into())),
@@ -714,7 +716,7 @@ pub(super) fn file_dialog_with_presets(
         "file.exportAep" => ("path", Ask::Save("Project.aep".into())),
         "file.importLottie" => ("path", Ask::Open(&["json", "lottie"])),
         "file.importAep" => ("path", Ask::Open(&["aep", "aepx"])),
-        "file.importProject" => ("path", Ask::Open(&["ecproj", "ecprojx"])),
+        "file.importProject" => ("path", Ask::Open(motionkit_project::OPEN_PROJECT_EXTS)),
         "file.importTimeline" => ("path", Ask::Open(&["xml", "fcpxml", "otio", "edl", "aaf", "omf"])),
         "render.saveCurrentPreview" => ("path", Ask::Save("Preview.mp4".into())),
         "file.runScript" if params.get("name").is_none() && params.get("recent").is_none() => ("path", Ask::Open(&["jsx", "js", "jsonl", "json", "txt"])),
@@ -726,10 +728,11 @@ pub(super) fn file_dialog_with_presets(
         "file.replaceFootage" => ("path", Ask::Import(&[])),
         "file.relinkFootage" => ("folder", Ask::Folder),
         "file.collectFiles" => ("folder", Ask::Save("Collected Files".into())),
-        // An open XML project gets ` copy` too: the copy never writes over the open file.
+        // An open XML project gets ` copy` too: the copy never writes over the open file. New
+        // XML copies are plain `.xml` (old `.ecprojx` copies still open).
         "file.saveCopyAsXml" => {
-            let xml = app.session.path.as_deref().and_then(|p| std::path::Path::new(p).extension()).is_some_and(|e| e.eq_ignore_ascii_case("ecprojx"));
-            ("path", Ask::Save(project_as(if xml { " copy" } else { "" }, "ecprojx")))
+            let xml = app.session.path.as_deref().is_some_and(motionkit_project::is_xml_project_path);
+            ("path", Ask::Save(project_as(if xml { " copy" } else { "" }, motionkit_project::XML_PROJECT_EXT)))
         }
         "keys.rpfCameraImport" => ("path", Ask::Open(&["json", "csv", "txt"])),
         "essential.exportTemplate" => ("path", Ask::Save("Template.ectemplate".into())),

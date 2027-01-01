@@ -7,6 +7,8 @@
     <comment>FrameDeck project</comment>
     <sub-class-of type="application/json"/>
     <icon name="com.ninetyoneninjas.framedeck"/>
+    <glob pattern="*.framedeck"/>
+    <!-- projects saved by older builds -->
     <glob pattern="*.fcproj"/>
   </mime-type>
 </mime-info>

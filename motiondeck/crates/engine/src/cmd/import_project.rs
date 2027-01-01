@@ -1,4 +1,4 @@
-//! File ▸ Import ▸ Motion Project: merge another `.ecproj` (or its XML copy) into the
+//! File ▸ Import ▸ Motion Project: merge another `.motiondeck` / `.ecproj` (or its XML copy) into the
 //! current project, as After Effects imports an `.aep` into the open project. The imported
 //! items land in a folder named after the file; every id is shifted past the current project's
 //! so nothing collides, and the whole import is one undo step.
@@ -12,10 +12,10 @@ use crate::{EngineError, Result, Session, cmd};
 
 const C: &str = "file.importProject";
 
-/// Whether `path` names a project Motion imports as a project (not as footage).
+/// Whether `path` names a project Motion imports as a project (not as footage): `.motiondeck`,
+/// or an old `.ecproj` / `.ecprojx`.
 pub fn is_project_path(path: &str) -> bool {
-    let lower = path.to_ascii_lowercase();
-    lower.ends_with(".ecproj") || lower.ends_with(".ecprojx")
+    motionkit_project::is_openable_project_path(path)
 }
 
 /// Read a project file (JSON or its XML copy), as File ▸ Open does, with the document its footage
@@ -61,7 +61,7 @@ fn root_comps(project: &Project) -> Vec<ItemId> {
 }
 
 fn import_project(s: &mut Session, p: &Value) -> Result<Value> {
-    let path = str_p(p, "path").ok_or_else(|| bad(C, "missing `path` (.ecproj)"))?.to_string();
+    let path = str_p(p, "path").ok_or_else(|| bad(C, "missing `path` (.motiondeck)"))?.to_string();
     let (mut sub, saved_by, document) = read_project(s, &path)?;
     // (channel selection can't be animated, as in After Effects: said with the import's warnings)
     let lost = crate::upgrade_effects(&mut sub);
@@ -136,7 +136,7 @@ pub fn specs() -> Vec<CommandSpec> {
         "MotionDeck Project...",
         ["File", "Import"],
         None,
-        "{path (.ecproj or .ecprojx)} — merges the project into a folder named after the file; returns {folder, items, comps, rootComps, primaryComp (the only root comp, else null), missingMedia, warnings}",
+        "{path (.motiondeck, or an old .ecproj or .ecprojx)} — merges the project into a folder named after the file; returns {folder, items, comps, rootComps, primaryComp (the only root comp, else null), missingMedia, warnings}",
         always,
         import_project
     )]

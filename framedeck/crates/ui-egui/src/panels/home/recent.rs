@@ -139,7 +139,7 @@ impl ItemSource<String> for Rows<'_> {}
 /// The Type column's text.
 fn kind_text(row: &RecentProject) -> String {
     match row.extension.as_str() {
-        "fcproj" => tl!("Video Project").to_string(),
+        ext if videokit_engine::is_project_ext(ext) => tl!("FrameDeck Project").to_string(),
         "" => tl!("Project").to_string(),
         ext => tlf!("{ext} Project", ext = ext.to_uppercase()),
     }
@@ -296,5 +296,21 @@ mod tests {
         assert!(!read.stale(&paths, landed + REFRESH / 2));
         assert!(read.stale(&paths, landed + REFRESH));
         assert!(read.stale(&[], landed), "a changed list is read at once");
+    }
+
+    /// New `.framedeck` and older `.fcproj` projects both read as FrameDeck projects in the Type column.
+    #[test]
+    fn both_project_extensions_are_framedeck_projects() {
+        let row = |extension: &str| RecentProject {
+            path: String::new(),
+            name: String::new(),
+            folder: String::new(),
+            extension: extension.into(),
+            exists: None,
+            size: None,
+            modified: None,
+        };
+        assert_eq!(kind_text(&row("framedeck")), kind_text(&row("fcproj")));
+        assert_ne!(kind_text(&row("framedeck")), kind_text(&row("prproj")));
     }
 }

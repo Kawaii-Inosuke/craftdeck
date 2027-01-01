@@ -72,7 +72,8 @@ mod windows {
         let mut res = winresource::WindowsResource::new();
         res.set_icon(super::build_channel::windows_icon_path(nightly))
             .set("ProductName", if nightly { "FrameDeck Nightly" } else { "FrameDeck" })
-            .set("FileDescription", if nightly { "FrameDeck Nightly video editor" } else { "FrameDeck video editor" })
+            .set("FileDescription", if nightly { "FrameDeck Nightly" } else { "FrameDeck" })
+            .set("CompanyName", "91Ninjas")
             .set("LegalCopyright", "Copyright (c) the FrameDeck contributors. MIT OR Apache-2.0.")
             .set("OriginalFilename", "videokit.exe")
             .set("InternalName", "videokit");

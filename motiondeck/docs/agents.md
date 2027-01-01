@@ -14,7 +14,10 @@ limits. This guard does not change ordinary-file overwrite defaults or add anoth
 | **CLI** (`motionkit-cli exec/get/set/...`) | one-shot scripting and CI; JSON output with `--json` | no |
 | **Control channel** (`motionkit --control 9877`) | driving and seeing the live UI; see [control-protocol.md](control-protocol.md) | yes |
 
-While the desktop app is open, a `.ecproj` saved by another process (CLI, headless MCP, an editor)
+Project files: new projects are `.motiondeck` (XML copies: `.xml`); `.ecproj` / `.ecprojx` files
+from earlier versions open too and save back under their own extension. Examples below use either.
+
+While the desktop app is open, a project file saved by another process (CLI, headless MCP, an editor)
 is detected by the project watcher (1 s while the window is in front, 5 s otherwise) and reloaded
 into the running session once it is clean and idle. Unsaved GUI work is never discarded: the change
 is held and the status line asks for File ▸ Revert. Prefer the open window (below) for agent edits
@@ -256,7 +259,7 @@ refused the same way.
 2. `execute_command {"command":"layer.newText","params":{"text":"Hello","size":160,"fill":"#ffffff"}}` returns `{"layer": 2}`.
 3. `add_keyframe {"layer":2,"path":"transform/position","keys":[{"time":0,"value":[-300,540]},{"time":1.5,"value":[960,540]}],"interpolation":"easyEase"}`
 4. `execute_command {"command":"effect.apply","params":{"layer":2,"effect":"Gaussian Blur"}}`, then `set_property {"layer":2,"path":"effects/#1/blurriness","value":8}`
-5. `render_frame {"time":1.0}` lets you look at the result, and `save_project {"path":"intro.ecproj"}` saves it.
+5. `render_frame {"time":1.0}` lets you look at the result, and `save_project {"path":"intro.motiondeck"}` saves it.
 
 ### Cookbook
 
@@ -276,7 +279,7 @@ Short recipes; every step is one tool call.
 | Check the result | `render_frame {"time":1.5,"max_side":640}`; in bridge mode `screenshot {"panel":"Timeline"}` |
 | Undo a mistake | `undo {}`, or `history {}` then `history {"goto": n}` |
 | Missing media after opening | `execute_command footage.check {"wait":true}` → `{checked, missing, probed}` (and `errors`: files that are there but can't be read); then `file.findMissing {"what":"footage"}` |
-| Save | `save_project {"path":"out.ecproj"}` |
+| Save | `save_project {"path":"out.motiondeck"}` |
 
 The desktop app checks footage in the background after every open (a "Checking footage" job in
 the Progress panel, `jobs.list`); headless sessions run `footage.check` when they want it.
@@ -417,7 +420,7 @@ build real projects through these interfaces; they are worked examples of everyt
   `comp` that names another.
 * **Gradients**: `set_property {"path":"contents/gfill/colors","value":["#0080ff","#ffff00"]}` or
   `{"colors":[[0,"#0080ff"],[1,[1,1,0]]],"opacities":[[0,1],[1,0.5]]}`.
-* **Projects**: `file.import` takes `.ecproj` / `.ecprojx` and After Effects projects (`.aep`, `.aepx`)
+* **Projects**: `file.import` takes `.motiondeck`, `.ecproj` / `.ecprojx` and After Effects projects (`.aep`, `.aepx`)
   too, each into a folder named after it (`projects` in the result). An After Effects project that
   would lose parts is refused (an `errors` entry, nothing imported): `file.importAep {"path": …,
   "dryRun": true}` lists the losses, `"allowLosses": true` imports the rest.

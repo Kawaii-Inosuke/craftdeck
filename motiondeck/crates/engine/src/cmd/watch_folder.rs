@@ -1,5 +1,5 @@
 //! File ▸ Watch Folder…: render farm without a farm. Motion watches a folder for project
-//! files (`.ecproj`, at the top level or one folder down, e.g. the folders File ▸ Dependencies ▸
+//! files (`.motiondeck` or `.ecproj`, at the top level or one folder down, e.g. the folders File ▸ Dependencies ▸
 //! Collect Files writes) whose Render Queue has queued items, renders them, and writes a status
 //! file next to each project (`<project>.status.json`: `rendering`, then `done` or `failed`, with
 //! every item's status and output path). A project with a status file is not picked up again;
@@ -33,7 +33,7 @@ pub fn pending(folder: &Path) -> std::io::Result<Vec<PathBuf>> {
             let p = e?.path();
             if p.is_dir() {
                 subdirs.push(p);
-            } else if p.extension().is_some_and(|x| x.eq_ignore_ascii_case("ecproj")) && !status_path(&p).exists() {
+            } else if motionkit_project::is_project_file(&p) && !status_path(&p).exists() {
                 out.push(p);
             }
         }
@@ -141,7 +141,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Watch Folder...",
             ["File"],
             None,
-            "{folder, stop?: bool} → watches the folder for .ecproj files with queued renders, renders them and writes `<project>.status.json`",
+            "{folder, stop?: bool} → watches the folder for .motiondeck (and old .ecproj) files with queued renders, renders them and writes `<project>.status.json`",
             always,
             watch
         ),
@@ -155,4 +155,25 @@ pub fn specs() -> Vec<CommandSpec> {
             poll_cmd
         ),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    /// A watched folder picks up new `.motiondeck` projects and old `.ecproj` ones alike, at the
+    /// top level and one folder down; other files and projects with a status file are skipped.
+    #[test]
+    fn pending_finds_new_and_old_project_files() {
+        let dir = std::env::temp_dir().join(format!("ec-watch-exts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("Job")).unwrap();
+        for name in ["a.motiondeck", "b.ecproj", "C.MotionDeck", "Job/d.motiondeck", "clip.mov", "notes.xml", "done.motiondeck"] {
+            std::fs::write(dir.join(name), b"{}").unwrap();
+        }
+        std::fs::write(super::status_path(&dir.join("done.motiondeck")), b"{}").unwrap();
+        let mut found: Vec<String> =
+            super::pending(&dir).unwrap().iter().map(|p| p.strip_prefix(&dir).unwrap().to_string_lossy().replace('\\', "/")).collect();
+        found.sort();
+        assert_eq!(found, ["C.MotionDeck", "Job/d.motiondeck", "a.motiondeck", "b.ecproj"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

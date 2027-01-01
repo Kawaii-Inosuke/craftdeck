@@ -1,4 +1,4 @@
-//! `.fcproj` project files.
+//! `.framedeck` project files (older builds saved `.fcproj`; those still open and save in place).
 //!
 //! A project file is UTF-8 JSON with an explicit schema version:
 //!
@@ -13,7 +13,7 @@
 //! - **Atomic saves.** [`atomic_write`] writes a temp file in the destination directory, fsyncs it,
 //!   renames it over the target and fsyncs the directory: a crash or power cut during a save leaves
 //!   either the old file or the new one, never a torn mix.
-//! - **Auto-save naming/rotation** lives in [`autosave`] (`<name>-YYYY-MM-DD_HH-MM-SS.fcproj` in an
+//! - **Auto-save naming/rotation** lives in [`autosave`] (`<name>-YYYY-MM-DD_HH-MM-SS.framedeck` in an
 //!   `Auto-Save` folder next to the project, oldest pruned beyond the version limit).
 //!
 //! Schema history:
@@ -63,6 +63,43 @@ use serde_json::Value;
 pub use atomic::{atomic_write, atomic_write_new, atomic_write_no_follow, atomic_write_with};
 
 pub use dojo_fcproj_format::{FORMAT_ID, FormatError, MIGRATIONS, Migration, OLDEST_SCHEMA, SCHEMA_VERSION, detect_version, migrate_with};
+
+/// The extension new project files are saved with (`Name.framedeck`).
+pub const PROJECT_EXT: &str = "framedeck";
+/// Extensions older builds saved projects with. They still open, and a project opened from one
+/// keeps saving to its own file (and extension).
+pub const LEGACY_PROJECT_EXTS: &[&str] = &["fcproj"];
+/// Every extension a project file can have: [`PROJECT_EXT`] first, then [`LEGACY_PROJECT_EXTS`].
+pub const PROJECT_EXTS: &[&str] = &["framedeck", "fcproj"];
+
+/// Whether `ext` (without the dot, any case) is a project file's extension, new or old.
+pub fn is_project_ext(ext: &str) -> bool {
+    PROJECT_EXTS.iter().any(|e| e.eq_ignore_ascii_case(ext))
+}
+
+/// Whether `path` names a project file (`.framedeck`, or an older `.fcproj`), by its extension.
+pub fn is_project_file(path: impl AsRef<std::path::Path>) -> bool {
+    path.as_ref().extension().and_then(|e| e.to_str()).is_some_and(is_project_ext)
+}
+
+/// `name` with a project extension (new or old, any case) taken off its end, if it has one.
+pub fn strip_project_ext(name: &str) -> &str {
+    for ext in PROJECT_EXTS {
+        let at = name.len().saturating_sub(ext.len() + 1);
+        if let (Some(stem), Some(end)) = (name.get(..at), name.get(at..))
+            && end.len() == ext.len() + 1
+            && end.strip_prefix('.').is_some_and(|e| e.eq_ignore_ascii_case(ext))
+        {
+            return stem;
+        }
+    }
+    name
+}
+
+/// `stem` as a new project file name: `stem.framedeck`.
+pub fn project_file_name(stem: &str) -> String {
+    format!("{stem}.{PROJECT_EXT}")
+}
 
 /// Largest project file this build will read (256 MiB). Project JSON is read whole, so
 /// larger files would commit several times their size in memory before validation.
@@ -239,6 +276,23 @@ fn next_id(project: &Project) -> Result<u64, FormatError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn project_extensions_new_and_old() {
+        assert_eq!(PROJECT_EXT, "framedeck");
+        assert_eq!(project_file_name("Cut"), "Cut.framedeck");
+        for p in ["cut.framedeck", "CUT.FRAMEDECK", "cut.fcproj", "Cut.FcProj", "/a b/c.fcproj"] {
+            assert!(is_project_file(p), "{p}");
+        }
+        for p in ["cut.mp4", "framedeck", ".framedeck.mov", "a.fcprojx", "a.framedeckx", ""] {
+            assert!(!is_project_file(p), "{p}");
+        }
+        assert_eq!(strip_project_ext("Cut.framedeck"), "Cut");
+        assert_eq!(strip_project_ext("Cut v1.2.FCPROJ"), "Cut v1.2");
+        assert_eq!(strip_project_ext("Cut.mp4"), "Cut.mp4");
+        assert_eq!(strip_project_ext(".fcproj"), "");
+        assert_eq!(strip_project_ext("日本語"), "日本語");
+    }
 
     /// The schema this build writes is the last row of the schema history in docs/project-files.md, whose rows run
     /// 1, 2, … without a gap: a schema bump (here or in dojo-fcproj-format) fails until the table records it, with

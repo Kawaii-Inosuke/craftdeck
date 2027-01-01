@@ -723,8 +723,8 @@ impl OutputFormat {
     }
 }
 
-/// Project file extensions: never a render's output.
-const PROJECT_EXTENSIONS: [&str; 2] = ["ecproj", "ecprojx"];
+/// Project file extensions (new and old): never a render's output.
+const PROJECT_EXTENSIONS: &[&str] = crate::file_ext::OPEN_PROJECT_EXTS;
 
 /// An output `path` without the project extensions a save dialog filtered to projects appended
 /// to it (`Comp 1.mov.ecproj` → `Comp 1.mov`, #293).
@@ -1997,6 +1997,7 @@ mod tests {
             ("/out/Comp 1.mov.ecproj", ProRes, "/out/Comp 1.mov"),
             ("/out/Comp 1_[#####].png.ecproj", PngSequence, "/out/Comp 1_[#####].png"),
             ("/out/Comp 1.mov.ecprojx.ecproj", ProRes, "/out/Comp 1.mov"),
+            ("/out/Comp 1.mov.motiondeck", ProRes, "/out/Comp 1.mov"),
             ("/out/Comp 2.mov.mov", ProRes, "/out/Comp 2.mov"),
             ("/out/Comp 2.mov.mov.mov", ProRes, "/out/Comp 2.mov"),
             ("/out/render", ProRes, "/out/render.mov"),

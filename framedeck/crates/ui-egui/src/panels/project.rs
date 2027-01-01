@@ -793,8 +793,16 @@ fn show_body(app: &mut VideoApp, ui: &mut egui::Ui, panel: Panel) {
     let top = top_of(app, panel);
     let prefix = prefix_of(panel);
     // A bin panel's path starts at the project file as the Project panel's does, as production's header reads
-    // ("Demo.fcproj / Footage"); its first crumb is the bin the panel opened on, which is as far up as it goes.
-    let mut root_label = format!("{}.fcproj", app.session.project.name);
+    // ("Demo.framedeck / Footage"); its first crumb is the bin the panel opened on, which is as far up as it goes.
+    // The file's own name when it is a project file (an older `.fcproj` keeps its extension), else a new `.framedeck`'s.
+    let mut root_label = app
+        .session
+        .path
+        .as_deref()
+        .filter(|path| videokit_engine::is_project_file(path))
+        .and_then(|path| std::path::Path::new(path).extension())
+        .map(|ext| format!("{}.{}", app.session.project.name, ext.to_string_lossy()))
+        .unwrap_or_else(|| videokit_engine::project_file_name(&app.session.project.name));
     for name in bin_path(&app.session.project.root, top) {
         root_label.push_str(" / ");
         root_label.push_str(&name);

@@ -124,7 +124,8 @@ impl VideoApp {
                     .chain(videokit_media::AUDIO_EXTENSIONS)
                     .chain(videokit_media::STILL_EXTENSIONS)
                     .chain(&videokit_engine::interchange::EXTENSIONS)
-                    .chain(&["srt", "vtt", "scc", "prfpset", "fcproj"])
+                    .chain(&["srt", "vtt", "scc", "prfpset"])
+                    .chain(videokit_engine::PROJECT_EXTS)
                     .copied()
                     .collect();
                 let bin = params.get("bin").cloned();
@@ -147,11 +148,16 @@ impl VideoApp {
                 })
             }
             "file.saveAs" | "file.save" | "file.saveCopy" => {
-                let suggested =
-                    if id == "file.saveCopy" { format!("{} copy.fcproj", self.session.project.name) } else { format!("{}.fcproj", self.session.project.name) };
+                // a new name always takes the new extension, also when the open project is an older `.fcproj`
+                let name = &self.session.project.name;
+                let suggested = videokit_engine::project_file_name(&if id == "file.saveCopy" { format!("{name} copy") } else { name.clone() });
                 let cmd = if id == "file.saveCopy" { "file.saveCopy" } else { "file.saveAs" };
                 let request =
-                    PickRequest::save("project").filter(tl!("Video Project"), &["fcproj"]).file_name(suggested).suggested_extension("fcproj").save_as(true);
+                    PickRequest::save("project")
+                    .filter(tl!("FrameDeck Project"), &[videokit_engine::PROJECT_EXT])
+                    .file_name(suggested)
+                    .suggested_extension(videokit_engine::PROJECT_EXT)
+                    .save_as(true);
                 self.pick_save(ctx, request, "/projects", move |app, picked| {
                     let Some(path) = picked_paths(&picked).into_iter().next() else { return };
                     let r = app.session.execute(cmd, json!({"path": path})).map_err(|e| e.to_string());
@@ -163,9 +169,9 @@ impl VideoApp {
                 })
             }
             "file.open" => {
-                // where the system's type database lacks `.fcproj`, "All files" keeps saved projects reachable
+                // both `.framedeck` and older `.fcproj` projects; where the system's type database lacks them, "All files" keeps saved projects reachable
                 // By reference: a browser answers with the file's handle, which opens like a dropped project.
-                let request = PickRequest::open("project").filter(tl!("Video Project"), &["fcproj"]).filter(tl!("All files"), &["*"]).by_reference();
+                let request = PickRequest::open("project").filter(tl!("FrameDeck Project"), videokit_engine::PROJECT_EXTS).filter(tl!("All files"), &["*"]).by_reference();
                 let ctx = ctx.clone();
                 self.pick_by_reference(
                     request,

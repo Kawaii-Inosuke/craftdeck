@@ -9,7 +9,7 @@
 //!   parent, or a parent on another origin, there is no bridge: the normal app with downloads.
 //! - `videokit:ready` once the app is running and listening; send a file now. Video reads
 //!   bytes, so it says `file: false` and a host sends `bytes`.
-//! - `videokit:open` (from the host): `{ name, bytes }`. A `.fcproj` opens like a project picked
+//! - `videokit:open` (from the host): `{ name, bytes }`. A `.framedeck` (or older `.fcproj`) opens like a project picked
 //!   with File › Open or dropped on the page; any other file imports like a dropped one. Over
 //!   [`MAX_OPEN_BYTES`] (512 MiB), or a project over [`PROJECT_OPEN_MAX`] (256 MiB, the whole-file
 //!   read), refused before any byte is copied; anything malformed is a message in the app's
@@ -62,16 +62,15 @@ const APP: &str = "videokit";
 
 /// The file name used when an open request carries no usable one: an untitled project — what
 /// a host that never names a file still opens (Video's document is its project file).
-const DEFAULT_OPEN_NAME: &str = "Untitled.fcproj";
-
-/// The extension that makes a host's file open like File › Open; anything else imports like a
-/// file dropped on the page.
-const PROJECT_EXT: &str = ".fcproj";
+const DEFAULT_OPEN_NAME: &str = "Untitled.framedeck";
 
 /// Is this host file a project (open like File › Open) rather than media to import (like a
-/// drop)? The app's own drop rule: the name's extension, case-insensitive.
+/// drop)? The app's own drop rule: the name's extension, case-insensitive — `.framedeck`, or
+/// `.fcproj` as older builds saved ([`videokit_format::PROJECT_EXTS`]); anything else imports like
+/// a file dropped on the page.
 pub fn is_project(name: &str) -> bool {
-    name.to_ascii_lowercase().ends_with(PROJECT_EXT)
+    let lower = name.to_ascii_lowercase();
+    videokit_format::PROJECT_EXTS.iter().any(|ext| lower.strip_suffix(ext).is_some_and(|rest| rest.ends_with('.')))
 }
 
 /// The largest `videokit:open` payload, refused before any byte is copied. Video has no
@@ -84,7 +83,7 @@ fn open_size_ok(len: u64) -> bool {
     len <= MAX_OPEN_BYTES
 }
 
-/// The largest project read whole, the same bound as `fs::WHOLE_FILE_MAX`. A larger `.fcproj`
+/// The largest project read whole, the same bound as `fs::WHOLE_FILE_MAX`. A larger project
 /// is refused before its bytes are copied; media up to [`MAX_OPEN_BYTES`] stays a `Blob`.
 const PROJECT_OPEN_MAX: u64 = 256 << 20;
 

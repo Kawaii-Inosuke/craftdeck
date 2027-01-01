@@ -30,7 +30,7 @@ Usage:
   lumen-server check                          check the settings (after editing the --config file)
   lumen-server healthcheck                    exit 0 if the server on the listen address answers /healthz
   lumen-server files [list] [--sort size|age|idle]  the files kept (biggest, oldest or longest unopened first)
-  lumen-server files add PATH [--name TEXT]   publish a .lumen file (prints its id and an edit and a view link)
+  lumen-server files add PATH [--name TEXT]   publish a .sketchdeck/.lumen file (prints its id and an edit and a view link)
   lumen-server files remove FILE              remove a file and its links for good
   lumen-server links list FILE                a file's share links
   lumen-server links create FILE --access edit|comment|view [--label TEXT]

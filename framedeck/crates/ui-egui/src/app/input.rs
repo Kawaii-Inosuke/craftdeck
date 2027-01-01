@@ -147,7 +147,7 @@ impl VideoApp {
     }
 }
 
-/// Whether a dropped file is a Video project (opened, not imported).
+/// Whether a dropped file is a Video project (opened, not imported): `.framedeck`, or an older `.fcproj`.
 fn is_project_file(path: &str) -> bool {
-    std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("fcproj"))
+    videokit_engine::is_project_file(path)
 }

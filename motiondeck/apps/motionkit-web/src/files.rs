@@ -549,7 +549,8 @@ fn mime(name: &str) -> &'static str {
         "mp4" => "video/mp4",
         "mov" => "video/quicktime",
         "zip" => "application/zip",
-        "ecproj" => "application/json",
+        "motiondeck" | "ecproj" => "application/json",
+        "ecprojx" | "xml" => "application/xml",
         _ => "application/octet-stream",
     }
 }

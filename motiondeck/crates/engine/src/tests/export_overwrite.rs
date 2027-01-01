@@ -121,6 +121,7 @@ never_replaces!(save_frame_as_photoshop_layers, "comp.saveFrameAsPsd", "psd", no
 never_replaces!(save_frame_as_proexr, "comp.saveFrameAsExr", "exr", nothing);
 never_replaces!(export_lottie_json, "file.exportLottie", "json", nothing);
 never_replaces!(save_a_copy, "file.saveCopy", "ecproj", nothing);
+never_replaces!(save_a_copy_motiondeck, "file.saveCopy", "motiondeck", nothing);
 never_replaces!(save_a_copy_as_xml, "file.saveCopyAsXml", "ecprojx", nothing);
 never_replaces!(export_timeline, "file.exportTimeline", "xml", nothing);
 never_replaces!(export_template, "essential.exportTemplate", "ectemplate", expose_opacity);
@@ -169,7 +170,7 @@ fn collect_is_refused(mut f: Fixture, original: &str, there: &str, source: &str)
     assert!(e.contains(original) && e.contains(source), "{e}");
     assert_eq!(f.read(there), b"NOT TO BE REPLACED", "the file the project reads is as it was");
     assert_eq!(f.read(&format!("in/{original}")), SOURCE, "the original is as it was");
-    assert!(!f.path("out/Project.ecproj").exists(), "the collected project was not written");
+    assert!(!f.path("out/Project.motiondeck").exists(), "the collected project was not written");
     assert_eq!(listing(&f.path("out/(Footage)")), listed, "nothing else was copied");
 }
 
@@ -263,7 +264,8 @@ fn collect_files_copies_into_a_free_folder() {
     assert_eq!((r["copied"].as_u64(), &r["errors"]), (Some(1), &json!([])), "{r}");
     assert_eq!(f.read("out/(Footage)/a.mov"), SOURCE);
     assert_eq!(f.read("in/a.mov"), SOURCE, "the original stays");
-    assert!(f.path("out/Project.ecproj").exists());
+    assert!(f.path("out/Project.motiondeck").exists(), "a collected project is a new file: .motiondeck");
+    assert!(!f.path("out/Project.ecproj").exists());
 }
 
 /// Footage that is where its copy would go is already collected: it is not copied onto itself.
