@@ -117,6 +117,8 @@ jobs:
               # Official packages include the natural voices (downloaded on first use).
               args=(-p videokit -p videokit-cli --features videokit/neural-voices)
               export VIDEOKIT_BUILD_CHANNEL=stable VIDEOKIT_BUILD_SHA="$GITHUB_SHA" VIDEOKIT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+              # The one release version all four apps show (tags only).
+              if [[ $tagged = 1 ]]; then export CRAFTDECK_RELEASE="$VERSION"; fi
               if [[ "$RUNNER_OS" == Windows ]]; then
                 # The icon and version details must be in videokit.exe; no Visual C++ runtime needed.
                 export VIDEOKIT_REQUIRE_WINRES=1 CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
@@ -125,6 +127,8 @@ jobs:
               dir=repo/motiondeck; bins=(motionkit motionkit-cli)
               args=(-p motionkit -p motionkit-cli)
               export MOTIONKIT_BUILD_CHANNEL=stable MOTIONKIT_BUILD_SHA="$GITHUB_SHA" MOTIONKIT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+              # The one release version all four apps show (tags only).
+              if [[ $tagged = 1 ]]; then export CRAFTDECK_RELEASE="$VERSION"; fi
               if [[ "$RUNNER_OS" == Windows ]]; then
                 export MOTIONKIT_REQUIRE_WINRES=1 CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
               fi ;;
@@ -211,6 +215,8 @@ jobs:
               # Official packages include the natural voices (downloaded on first use).
               args=(-p videokit -p videokit-cli --features videokit/neural-voices)
               export VIDEOKIT_BUILD_CHANNEL=stable VIDEOKIT_BUILD_SHA="$GITHUB_SHA" VIDEOKIT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+              # The one release version all four apps show (tags only).
+              if [[ $tagged = 1 ]]; then export CRAFTDECK_RELEASE="$VERSION"; fi
               if [[ "$RUNNER_OS" == Windows ]]; then
                 # The icon and version details must be in videokit.exe; no Visual C++ runtime needed.
                 export VIDEOKIT_REQUIRE_WINRES=1 CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
@@ -219,6 +225,8 @@ jobs:
               dir=repo/motiondeck; bins=(motionkit motionkit-cli)
               args=(-p motionkit -p motionkit-cli)
               export MOTIONKIT_BUILD_CHANNEL=stable MOTIONKIT_BUILD_SHA="$GITHUB_SHA" MOTIONKIT_BUILD_DATE="$(date -u +%Y-%m-%d)"
+              # The one release version all four apps show (tags only).
+              if [[ $tagged = 1 ]]; then export CRAFTDECK_RELEASE="$VERSION"; fi
               if [[ "$RUNNER_OS" == Windows ]]; then
                 export MOTIONKIT_REQUIRE_WINRES=1 CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="-C target-feature=+crt-static"
               fi ;;

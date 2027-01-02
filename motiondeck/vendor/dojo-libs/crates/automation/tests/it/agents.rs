@@ -790,7 +790,7 @@ fn shows(fixture: &Fixture, text: &str) -> bool {
 /// With the flag the page names the launcher's switch, has no switch of its own, and says where the link stands.
 #[trial]
 fn with_the_flag_the_page_points_to_the_launcher() {
-    let intro_part = "Dojo Launcher › Settings › AI agents › Let AI agents use DojoEffects91 apps";
+    let intro_part = "CraftDeck › AI agents › Let AI agents work in your apps";
     let off = page(true, AgentLinkStatus::default());
     let intro = off
         .fixture
@@ -800,7 +800,7 @@ fn with_the_flag_the_page_points_to_the_launcher() {
         .filter_map(|node| off.fixture.tree().name_of(node).map(str::to_owned))
         .find(|name| name.contains(intro_part));
     assert!(intro.is_some(), "the intro names the launcher's switch");
-    assert!(shows(&off.fixture, "Off: turn on AI agents in Dojo Launcher › Settings › AI agents."));
+    assert!(shows(&off.fixture, "Off: turn on AI agents in CraftDeck › AI agents › Let AI agents work in your apps."));
     assert!(shows(&off.fixture, "Folder agents can open from") && shows(&off.fixture, "Folder agents can save to"));
     assert!(!shows(&off.fixture, "Allow Agent Control"), "no switch of its own");
     assert!(!shows(&off.fixture, "Let AI agents connect (MCP)"));
@@ -815,7 +815,7 @@ fn without_the_flag_only_the_earlier_settings_show() {
     let legacy = page(false, AgentLinkStatus::default());
     assert!(shows(&legacy.fixture, "Allow Agent Control") && shows(&legacy.fixture, "Control Port"));
     assert!(!shows(&legacy.fixture, "Folder agents can open from"));
-    assert!(!shows(&legacy.fixture, "Off: turn on AI agents in Dojo Launcher › Settings › AI agents."));
+    assert!(!shows(&legacy.fixture, "Off: turn on AI agents in CraftDeck › AI agents › Let AI agents work in your apps."));
 }
 
 /// Browse on the open-from folder asks the host for a folder; the answer lands in that key of the draft only.

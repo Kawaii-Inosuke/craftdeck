@@ -424,6 +424,14 @@ const MAX_COMMANDS_STEPS: usize = 100_000;
 /// The text of `--commands source`: the file `source`, or standard input for `-`, refused past
 /// [`MAX_COMMANDS_BYTES`]. This reader, [`parse_commands`] and [`command_step`] are ported from
 /// vectordojo-cli's (dojo/vectordojo#3630), with a tuple in place of its `Step` enum.
+/// `text` without a leading UTF-8 byte order mark.
+fn without_bom(text: String) -> String {
+    match text.strip_prefix('\u{feff}') {
+        Some(rest) => rest.to_owned(),
+        None => text,
+    }
+}
+
 fn read_commands(source: &str) -> Result<String, String> {
     use std::io::Read;
     let mut bytes = vec![];
@@ -436,7 +444,8 @@ fn read_commands(source: &str) -> Result<String, String> {
     if bytes.len() as u64 > MAX_COMMANDS_BYTES {
         return Err(format!("--commands {source}: more than {} MiB of steps", MAX_COMMANDS_BYTES / (1024 * 1024)));
     }
-    String::from_utf8(bytes).map_err(|_| format!("--commands {source}: not UTF-8 text"))
+    // A file saved with a UTF-8 byte order mark (PowerShell adds one) reads the same as one without.
+    String::from_utf8(bytes).map(without_bom).map_err(|_| format!("--commands {source}: not UTF-8 text"))
 }
 
 /// The steps of `--commands source` from its `text`: a JSON array of `{"command": ID, "params":
@@ -588,7 +597,7 @@ fn tool(b: &mut Backend, name: &str, a: Value) -> Result<Value, Failure> {
 fn script_cmd(args: &Args, json_out: bool) -> Result<(), Failure> {
     let (code, name) = match (args.opt("--eval"), args.pos.first()) {
         (Some(c), _) => (c.to_string(), "eval".to_string()),
-        (None, Some(f)) => (std::fs::read_to_string(f).map_err(|e| Failure::Error(format!("cannot read {f}: {e}")))?, f.clone()),
+        (None, Some(f)) => (std::fs::read_to_string(f).map(without_bom).map_err(|e| Failure::Error(format!("cannot read {f}: {e}")))?, f.clone()),
         (None, None) => return usage_err("script needs a .jsx/.js file or --eval CODE"),
     };
     let _lock = project_lock::for_save(args)?;
@@ -641,6 +650,7 @@ fn replay_cmd(args: &Args, json_out: bool) -> Result<(), Failure> {
     // Bound the read itself: metadata can be stale or describe a pipe rather than its contents.
     let mut script = String::new();
     input.take(replay::MAX_SCRIPT_BYTES as u64 + 1).read_to_string(&mut script).map_err(|e| Failure::Error(format!("cannot read {file}: {e}")))?;
+    let script = without_bom(script);
     if script.len() > replay::MAX_SCRIPT_BYTES {
         return Err(Failure::Error(format!("{file} is larger than {} MB", replay::MAX_SCRIPT_BYTES >> 20)));
     }
@@ -762,7 +772,7 @@ fn run(cmd: &str, args: &Args, json_out: bool) -> Result<(), Failure> {
             let mut pairs = args.pos.clone();
             // Windows caps a command line at 32 767 characters: long batches come from a file.
             if let Some(f) = args.opt("--args-file") {
-                let text = std::fs::read_to_string(f).map_err(|e| Failure::Usage(format!("--args-file {f}: {e}")))?;
+                let text = std::fs::read_to_string(f).map(without_bom).map_err(|e| Failure::Usage(format!("--args-file {f}: {e}")))?;
                 pairs.extend(text.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from));
             }
             let sources = args.opts("--commands");

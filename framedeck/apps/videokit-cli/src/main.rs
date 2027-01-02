@@ -1,4 +1,4 @@
-//! Video headless CLI: every engine command is one shell call away, for scripts and AI agents.
+//! FrameDeck headless CLI: every engine command is one shell call away, for scripts and AI agents.
 //!
 //! Run `videokit-cli help` for the full reference (also in docs/agents.md).
 
@@ -62,7 +62,7 @@ fn stdout_failed(e: std::io::Error) {
 }
 
 const HELP: &str = "\
-videokit-cli: drive Video from the shell (headless engine, or the open app)
+videokit-cli: drive FrameDeck from the shell (headless engine, or the open app)
 
 USAGE
   videokit-cli [OPTIONS] <SUBCOMMAND> [ARGS]
@@ -78,7 +78,7 @@ SUBCOMMANDS
   commands [filter] [--json]    list commands (id, label, shortcut, params)
   describe <id>                 one command as JSON (menu, shortcut, params, enabled now)
   inspect [project|sequence]    project tree or active sequence as JSON (default: both)
-  import <file>...              import media or Video projects into the current project
+  import <file>...              import media or FrameDeck projects into the current project
   export <out> [--preset name] [--format f] [--range r] [--start s --end s] [--settings json]
          [--gpu-rendering auto|off]
          [--scale f] [--quality 0-100] [--no-audio] [--queue] [--allow-offline]
@@ -99,15 +99,15 @@ SUBCOMMANDS
   probe <media> [--image-sequence]
                                 media info as JSON, with MXF / Ogg / BWF details; with
                                 --image-sequence <media> is the first numbered still of a sequence
-                                Top-level duration is integer Video ticks (254016000000 per second).
+                                Top-level duration is integer FrameDeck ticks (254016000000 per second).
                                 Convert to seconds: duration / 254016000000.0.
   bench-decode <media> [--frames N]
   mcp [--headless] [--when-closed launch|headless|error]
-                                MCP server on stdio. While agents may use Video (Settings ›
+                                MCP server on stdio. While agents may use FrameDeck (Settings ›
                                 AI Integrations), each tool call goes to the open window (found by
                                 itself: no port or token to configure); otherwise, and
                                 with --headless, --project or --demo, to a session without a window.
-                                While Video is closed, Settings › AI Integrations › When Video
+                                While FrameDeck is closed, Settings › AI Integrations › When FrameDeck
                                 Is Closed decides (--when-closed overrides it): open it, work without
                                 a window, or report an error. `mcp --bridge` is deprecated
   help                          this text
@@ -166,7 +166,16 @@ async fn read_file(path: impl Into<std::path::PathBuf>) -> std::io::Result<Vec<u
 /// `read_file` for UTF-8 text.
 async fn read_text(path: impl Into<std::path::PathBuf>) -> std::io::Result<String> {
     let path = path.into();
-    tokio::task::spawn_blocking(move || std::fs::read_to_string(path)).await.map_err(std::io::Error::other)?
+    // A file saved with a UTF-8 byte order mark (PowerShell adds one) reads the same as one without.
+    tokio::task::spawn_blocking(move || std::fs::read_to_string(path)).await.map_err(std::io::Error::other)?.map(without_bom)
+}
+
+/// `text` without a leading UTF-8 byte order mark.
+fn without_bom(text: String) -> String {
+    match text.strip_prefix('\u{feff}') {
+        Some(rest) => rest.to_owned(),
+        None => text,
+    }
 }
 
 /// Write a file off the runtime thread; see `read_file`.
@@ -505,7 +514,7 @@ fn save_target(a: &Args) -> Option<String> {
 async fn cli_run(a: &Args) {
     let script = a.pos(1).unwrap_or_else(|| usage("run <script.jsonl | ->"));
     let text = if script == "-" {
-        std::io::read_to_string(std::io::stdin()).unwrap_or_else(|e| fail(e))
+        std::io::read_to_string(std::io::stdin()).map(without_bom).unwrap_or_else(|e| fail(e))
     } else {
         read_text(script).await.unwrap_or_else(|e| fail(format!("{script}: {e}")))
     };

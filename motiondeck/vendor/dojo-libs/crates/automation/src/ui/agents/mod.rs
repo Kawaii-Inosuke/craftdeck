@@ -36,6 +36,9 @@ pub struct AgentsPageOutput {
     pub changed: bool,
     /// A folder row's Browse filed this pick through the host's file service; its answer lands in the draft.
     pub browsing: Option<PickId>,
+    /// Which folder row's Browse was pressed this pass (`"readRoot"` or `"writeRoot"`), for a host that picks the
+    /// folder itself.
+    pub browsing_folder: Option<&'static str>,
 }
 
 impl Outcome for AgentsPageOutput {
@@ -86,6 +89,7 @@ impl<'a> AgentsPage<'a> {
         let defaults = AgentSettings::default();
         let mut changed = false;
         let mut browsing = None;
+        let mut browsing_folder = None;
         let shown = Stack::new().show(ui, |ui, _| {
             if mcp_flag {
                 Text::new(words.intro.clone()).shade(Shade::Muted).show(ui);
@@ -130,6 +134,9 @@ impl<'a> AgentsPage<'a> {
                 let out =
                     PathSetting::new(label.clone(), &folder_key, draft, PickRequest::folder(PICK_PURPOSE)).placeholder(words.none.clone()).show(ui);
                 changed |= out.changed;
+                if out.browsing.is_some() {
+                    browsing_folder = browsing_folder.or(Some(name));
+                }
                 browsing = browsing.or(out.browsing);
             }
 
@@ -156,7 +163,7 @@ impl<'a> AgentsPage<'a> {
                 changed = true;
             }
         });
-        AgentsPageOutput { response: shown.output, changed, browsing }
+        AgentsPageOutput { response: shown.output, changed, browsing, browsing_folder }
     }
 }
 

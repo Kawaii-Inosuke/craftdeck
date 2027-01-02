@@ -820,14 +820,28 @@ fn agents_page(app: &mut MotionApp, ui: &mut egui::Ui, t: &Tokens, acts: &mut Ve
         return;
     }
     let out = AgentsPage::new(KEY, &mut draft, &status).mcp_flag(true).show(ui);
-    if out.browsing.is_some() {
-        // Motion gives the shared page no file service yet: say so rather than do nothing.
-        app.ui.status = tr("Browse… isn't available on this page yet: type the folder's path.").to_string();
+    // Browse…: the page has no file service here, so MotionDeck's own folder picker answers it.
+    let mut picked = None;
+    if let Some(folder) = out.browsing_folder {
+        match app.hooks.pick_folder.as_ref() {
+            Some(pick) => picked = pick().map(|path| (folder, path)),
+            None => app.ui.status = tr("Browse… isn't available here: type the folder's path.").to_string(),
+        }
     }
-    if !out.changed {
+    if !out.changed && picked.is_none() {
         return;
     }
-    let Some(next) = draft.get::<AgentSettings>(KEY).filter(|next| *next != settings) else { return };
+    let Some(mut next) = draft.get::<AgentSettings>(KEY) else { return };
+    if let Some((folder, path)) = picked {
+        if folder == "readRoot" {
+            next.read_root = path;
+        } else {
+            next.write_root = path;
+        }
+    }
+    if next == settings {
+        return;
+    }
     acts.push(Act::Run(
         crate::agents::SETTINGS_COMMAND.into(),
         json!({"controlPort": next.control_port, "readRoot": next.read_root, "writeRoot": next.write_root, "whenAppClosed": next.when_app_closed}),

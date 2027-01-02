@@ -33,6 +33,7 @@ fn main() {
     };
     println!("cargo:rerun-if-env-changed=VIDEOKIT_BUILD_SHA");
     println!("cargo:rerun-if-env-changed=VIDEOKIT_BUILD_DATE");
+    println!("cargo:rerun-if-env-changed=CRAFTDECK_RELEASE");
     // The version the binary reports: the exact nightly feed identity, or the workspace version.
     let built_version = if nightly {
         let version = match std::env::var("VIDEOKIT_VERSION") {
@@ -56,7 +57,8 @@ fn main() {
         println!("cargo:rustc-env=VIDEOKIT_BUILT_COMMIT={sha}");
         version
     } else {
-        std::env::var("CARGO_PKG_VERSION").unwrap_or_default()
+        // A CraftDeck release build carries the one release version all four apps show.
+        std::env::var("CRAFTDECK_RELEASE").ok().filter(|v| !v.trim().is_empty()).unwrap_or_else(|| std::env::var("CARGO_PKG_VERSION").unwrap_or_default())
     };
     println!("cargo:rustc-env=VIDEOKIT_BUILT_VERSION={built_version}");
 

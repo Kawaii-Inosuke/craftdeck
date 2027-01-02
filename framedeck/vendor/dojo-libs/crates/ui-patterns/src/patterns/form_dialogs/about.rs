@@ -443,15 +443,16 @@ impl Shown<'_> {
     /// of a tab is kept in `view`.
     fn tabs(&self, ui: &mut Ui, title: &Label, app: &[Label], view: &RefCell<View>) {
         let words = self.words;
-        let mut tabs = vec![
-            (AboutTab::About, words.about_tab.clone()),
-            (AboutTab::Contributors, words.contributors_tab.clone()),
-            (AboutTab::Models, words.models_tab.clone()),
-        ];
+        // CraftDeck: no Contributors or Models tabs, only the version page.
+        let mut tabs = vec![(AboutTab::About, words.about_tab.clone())];
         if !self.licenses.is_empty() {
             tabs.push((AboutTab::Licenses, words.licenses_tab.clone()));
         }
         tabs.extend(app.iter().enumerate().filter_map(|(at, title)| u8::try_from(at).ok().map(|at| (AboutTab::App(at), title.clone()))));
+        // A single page needs no tab strip.
+        if tabs.len() == 1 {
+            return;
+        }
         let source = keyed(&tabs[..], |tab: &(AboutTab, Label)| tab.0).with_text(|tab| Cow::Borrowed(tab.1.as_str()));
         let shown = view.borrow().tab;
         // The strip sits in the stack's header, which is as tall as what it holds: it takes its tabs' height. The listed

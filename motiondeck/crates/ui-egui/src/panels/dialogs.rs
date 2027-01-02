@@ -418,47 +418,14 @@ pub fn show(app: &mut MotionApp, ctx: &egui::Context) {
     }
 }
 
-/// About tabs: About · Contributors · Models.
-const ABOUT_TABS: [(&str, &str); 3] = [("About", "about"), ("Contributors", "contributors"), ("Models", "models")];
-
-/// The About dialog: tabs for the name/version/blurb, the contributors and the models (the last
-/// two scroll in a fixed-height body), the licence and bundled-font line, and Close. The tab is
-/// kept in egui temp data. Close clears `app.dialog`.
+/// The About dialog: the name, version and blurb, the licence and bundled-font line, and Close.
+/// No Contributors or Models tabs. Close clears `app.dialog`.
 fn about(app: &mut MotionApp, ctx: &egui::Context, t: &Tokens) {
     let mut close = false;
-    let tab_id = egui::Id::unique("about_tab");
-    // Wide enough for every Contributors column at its natural width, and resizable by its corner.
-    modal_resizable(ctx, "About MotionDeck", vec2(900.0, 560.0), vec2(560.0, 360.0), t, |ui, body_h| {
-        let mut tab = ui.data_mut(|d| d.get_temp::<usize>(tab_id)).unwrap_or(0);
-        ui.horizontal(|ui| {
-            for (i, (label, id)) in ABOUT_TABS.iter().enumerate() {
-                let r = ui.selectable_label(tab == i, *label);
-                app.auto.add(&format!("about.tab.{id}"), r.rect, label);
-                if r.clicked() {
-                    tab = i;
-                }
-            }
-        });
-        ui.data_mut(|d| d.insert_temp(tab_id, tab));
-        ui.separator();
-        match tab {
-            1 | 2 => {
-                let h = (body_h - 68.0).max(0.0);
-                ui.allocate_ui(vec2(ui.available_width(), h), |ui| {
-                    ui.set_max_height(h);
-                    if tab == 1 {
-                        crate::credits::contributors_ui(ui, &mut app.auto);
-                    } else {
-                        crate::credits::models_ui(ui);
-                    }
-                });
-            }
-            _ => {
-                // Scrolls on a short window, so the footer (Close) stays in view.
-                let h = (body_h - 68.0).max(0.0);
-                egui::ScrollArea::vertical().max_height(h).min_scrolled_height(0.0).auto_shrink([false, true]).show(ui, |ui| about_main(ui, t));
-            }
-        }
+    modal_resizable(ctx, "About MotionDeck", vec2(620.0, 340.0), vec2(460.0, 280.0), t, |ui, body_h| {
+        // Scrolls on a short window, so the footer (Close) stays in view.
+        let h = (body_h - 40.0).max(0.0);
+        egui::ScrollArea::vertical().max_height(h).min_scrolled_height(0.0).auto_shrink([false, true]).show(ui, |ui| about_main(ui, t));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new(tr("MIT OR Apache-2.0 • Fonts: Inter, JetBrains Mono (OFL)")).small().color(t.text_faint));

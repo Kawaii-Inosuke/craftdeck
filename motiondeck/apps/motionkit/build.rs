@@ -32,6 +32,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=MOTIONKIT_OVERRIDE_VERSION");
     println!("cargo:rerun-if-env-changed=MOTIONKIT_BUILD_SHA");
     println!("cargo:rerun-if-env-changed=MOTIONKIT_BUILD_DATE");
+    println!("cargo:rerun-if-env-changed=CRAFTDECK_RELEASE");
     // A nightly build refuses a version the feed would not have produced: the same identity the
     // Linux, macOS and Windows packaging checks require. Stable keeps its Cargo version.
     let cargo_version = std::env::var("CARGO_PKG_VERSION").unwrap_or_default();
@@ -55,7 +56,8 @@ fn main() {
             }
         }
     } else {
-        cargo_version
+        // A CraftDeck release build carries the one release version all four apps show.
+        std::env::var("CRAFTDECK_RELEASE").ok().filter(|v| !v.trim().is_empty()).unwrap_or(cargo_version)
     };
     println!("cargo:rustc-env=MOTIONKIT_BUILT_VERSION={built_version}");
     let commit =

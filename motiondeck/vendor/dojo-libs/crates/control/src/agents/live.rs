@@ -333,7 +333,7 @@ impl<W: Clone, H: Clone> Live<W, H> {
             }
             if (self.cfg.now)() >= deadline {
                 return Err(format!(
-                    "{app} didn't accept agents within {} s of starting. If it's still opening, try again in a moment; otherwise check that AI agents are on in Dojo Launcher › Settings › AI agents.",
+                    "{app} didn't accept agents within {} s of starting. If it's still opening, try again in a moment; otherwise check that CraftDeck › AI agents › Let AI agents work in your apps is on.",
                     timeout.as_secs()
                 ));
             }
